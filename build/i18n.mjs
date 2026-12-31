@@ -18,9 +18,10 @@ export const PAGE_NAMES_ZH = {
   'store.home': '商店首页', 'store.app': '游戏详情', 'store.wishlist': '愿望单',
   'store.licenses': '账户许可', 'store.history': '消费历史', 'store.registerkey': '激活产品',
   'store.cart': '购物车', 'store.checkout': '结算', 'store.points': '点数商店',
-  'store.calendar': '个人日历', 'store.replay': '年度回顾',
+  'store.calendar': '个人日历', 'store.replay': '年度回顾', 'store.cloud': '云存档',
   market: '社区市场', 'market.listings': '挂单详情', inventory: '库存', tradeoffer: '交易报价',
   badges: '徽章', friends: '好友', activity: '好友动态', workshop: '创意工坊', profile: '个人主页',
+  'community.guide': '指南编辑', 'community.any': '社区其他页面',
   steamdb: 'SteamDB', nexusmods: 'Nexus Mods', epic: 'Epic', ea: 'EA', keylol: 'Keylol',
 };
 
@@ -33,6 +34,8 @@ const MODULE_NAMES_EN = {
   points: 'Points Shop', calendar: 'Personal Calendar', replay: 'Replay Dashboard',
   review: 'Review Editor', freelib: 'Free Library Helper', ai: 'Steam AI Agent',
   steamdb: 'SteamDB Enhanced', nexusmods: 'Nexus Mods Enhanced', epic: 'Epic Enhanced', ea: 'EA Enhanced',
+  cloud: 'Cloud Save Downloader', guide: 'Guide Editor', showcase: 'Showcase Uploader',
+  collection: 'Collection Manager', notes: 'Notes Manager', inventory: 'Inventory Enhance (3rd-party)',
 };
 
 export const UI_ZH = {
@@ -55,14 +58,14 @@ export const UI_ZH = {
   'ui.popup.pageAllOn': '本页全开', 'ui.popup.pageAllOff': '本页全关', 'ui.popup.currentPage': '当前页面',
   'ui.popup.count': '{n} 项 · 已加载 {m}', 'ui.popup.refreshNote': '开关即时保存，刷新对应页面后生效。',
   'ui.popup.unmatched': '未匹配到已知页面 · 显示全部 {n} 项功能点', 'ui.popup.allFeatures': '全部功能点',
-  'ui.settings.title': 'SteamKit 设置', 'ui.settings.subtitle': '脚本管理器',
+  'ui.settings.title': 'SteamPlus 设置', 'ui.settings.subtitle': '脚本管理器',
   'ui.domain.store': '商店', 'ui.domain.community': '社区', 'ui.domain.tools': '第三方站点',
   'ui.module.totalOn': '全开', 'ui.module.totalOff': '全关', 'ui.module.partial': '部分开启', 'ui.module.pageCount': '本页 {n}/{m}',
   'ui.about.version': '版本', 'ui.about.license': '许可证', 'ui.about.authors': '作者与来源', 'ui.about.changelog': '更新记录', 'ui.about.diagnostics': '诊断',
   'ui.err.unknownFeature': '未知功能点：{id}', 'ui.err.missingKey': '缺失文案：{key}',
   // —— 设置中心 v2.20 视觉与布局扩展 ——
   'ui.tab.modules': '功能模块', 'ui.langSwitch': 'English',
-  'ui.settings.heroSub': 'Steam 功能点增强工具箱 · 25 个模块 / 100 项功能点自由组合',
+  'ui.settings.heroSub': 'Steam 功能点增强工具箱 · 31 个模块 / 106 项功能点自由组合',
   'ui.settings.currentTab': '当前标签页', 'ui.settings.noPage': '非匹配页面',
   'ui.ov.modules': '功能模块', 'ui.ov.groupsUnit': '个功能领域', 'ui.ov.enabled': '已开启功能点',
   'ui.ov.rate': '开启率 {n}%', 'ui.ov.loaded': '当前页已加载', 'ui.ov.authors': '上游开源作者', 'ui.ov.mit': '全量 MIT 开源许可',
@@ -76,9 +79,9 @@ export const UI_ZH = {
   'ui.about.licenseNote': 'family 模块原为 GPL-3.0，作者 SmallRob 于 2026-12-23 改为 MIT 统一授权；逐项来源见仓库 NOTICE。',
   'ui.about.colCount': '功能点数', 'ui.about.colModules': '所属模块',
   'ui.feat.list': '一行列表', 'ui.feat.cards': '卡片视图',
-  'ui.brand.slogan': '为 Steam 商店与社区打造的模块化增强工具箱：100 项功能点按领域聚合，独立三态开关、即关即隐、逐项署名上游作者。',
-  'ui.brand.tag1': 'Chrome / Edge 通用', 'ui.brand.tag2': '25 模块 · 100 功能点', 'ui.brand.tag3': '全量 MIT 开源',
-  'ui.brand.credit': '品牌徽标采用 SteamKit v5 立体玻璃工具箱设计 · 持续开源共建',
+  'ui.brand.slogan': '为 Steam 商店与社区打造的模块化增强工具箱：106 项功能点按领域聚合，独立三态开关、即关即隐、逐项署名上游作者。',
+  'ui.brand.tag1': 'Chrome / Edge 通用', 'ui.brand.tag2': '31 模块 · 106 功能点', 'ui.brand.tag3': '全量 MIT 开源',
+  'ui.brand.credit': '品牌徽标承自 SteamKit v5 立体玻璃工具箱设计 · SteamPlus 持续开源共建',
   'ui.copyrightNote': '感谢所有上游开源作者的无私贡献 · 每个功能点均可独立追溯作者与许可',
   'ui.mdesc.libview': 'SGLV 基线：顶栏游戏库浮窗、库内标记、全局搜索、橱窗/展柜、统计仪表、收藏与跨区比价。',
   'ui.mdesc.family': '家庭组共享库扫描与价值分析、成员洞察、增长趋势、家庭愿望单与共享预测。',
@@ -105,15 +108,22 @@ export const UI_ZH = {
   'ui.mdesc.nexusmods': 'Nexus Mods（N 网）界面与描述中文化、列表无限滚动与合集依赖批量下载。',
   'ui.mdesc.epic': 'Epic 商城每周免费游戏雷达提醒、库存分析与领取时间线账本。',
   'ui.mdesc.ea': 'EA 游戏库总览分析、游玩时长排行与入库时间线及订阅状态。',
+  'ui.mdesc.cloud': '账户云存档页并发下载、失败重试与 ZIP + CSV 清单导出。',
+  'ui.mdesc.guide': '指南章节 BBCode 工具栏、实时预览、传图与草稿恢复。',
+  'ui.mdesc.showcase': '经 Steam Chat 客户端通道批量上传展柜素材（免 F12，默认关闭）。',
+  'ui.mdesc.collection': '读取与写入 Steam 官方收藏夹（需自建 Hub 服务，默认关闭）。',
+  'ui.mdesc.notes': '游戏笔记的读取、检索与编辑（需自建 Hub 服务，默认关闭）。',
+  'ui.mdesc.inventory': '第三方归档脚本 Better_SEE_Inventory：库存页布局、筛选与市场信息重做（默认关闭）。',
 };
 
 const PAGE_NAMES_EN = {
   'store.home': 'Store Home', 'store.app': 'Game Details', 'store.wishlist': 'Wishlist',
   'store.licenses': 'Account Licenses', 'store.history': 'Purchase History', 'store.registerkey': 'Activate Product',
   'store.cart': 'Shopping Cart', 'store.checkout': 'Checkout', 'store.points': 'Points Shop',
-  'store.calendar': 'Personal Calendar', 'store.replay': 'Year in Review',
+  'store.calendar': 'Personal Calendar', 'store.replay': 'Year in Review', 'store.cloud': 'Cloud Saves',
   market: 'Community Market', 'market.listings': 'Market Listings', inventory: 'Inventory', tradeoffer: 'Trade Offers',
   badges: 'Badges', friends: 'Friends', activity: 'Friend Activity', workshop: 'Workshop', profile: 'Profile',
+  'community.guide': 'Guide Editor', 'community.any': 'Other Community Pages',
   steamdb: 'SteamDB', nexusmods: 'Nexus Mods', epic: 'Epic Games', ea: 'EA App', keylol: 'Keylol',
 };
 
@@ -137,13 +147,13 @@ export const UI_EN = {
   'ui.popup.pageAllOn': 'All on (page)', 'ui.popup.pageAllOff': 'All off (page)', 'ui.popup.currentPage': 'Current page',
   'ui.popup.count': '{n} features · {m} loaded', 'ui.popup.refreshNote': 'Changes are saved instantly. Reload the page to apply.',
   'ui.popup.unmatched': 'No matched page · showing all {n} features', 'ui.popup.allFeatures': 'All features',
-  'ui.settings.title': 'SteamKit Settings', 'ui.settings.subtitle': 'Script Manager',
+  'ui.settings.title': 'SteamPlus Settings', 'ui.settings.subtitle': 'Script Manager',
   'ui.domain.store': 'Store', 'ui.domain.community': 'Community', 'ui.domain.tools': 'Third-party',
   'ui.module.totalOn': 'All on', 'ui.module.totalOff': 'All off', 'ui.module.partial': 'Partial', 'ui.module.pageCount': '{n}/{m} on this page',
   'ui.about.version': 'Version', 'ui.about.license': 'License', 'ui.about.authors': 'Authors & Sources', 'ui.about.changelog': 'Changelog', 'ui.about.diagnostics': 'Diagnostics',
   'ui.err.unknownFeature': 'Unknown feature: {id}', 'ui.err.missingKey': 'Missing text: {key}',
   'ui.tab.modules': 'Modules', 'ui.langSwitch': '中文',
-  'ui.settings.heroSub': 'Feature-level Steam enhancement toolkit · 25 modules, 100 toggleable features',
+  'ui.settings.heroSub': 'Feature-level Steam enhancement toolkit · 31 modules, 106 toggleable features',
   'ui.settings.currentTab': 'Current tab', 'ui.settings.noPage': 'Unmatched page',
   'ui.ov.modules': 'Modules', 'ui.ov.groupsUnit': 'groups', 'ui.ov.enabled': 'Features enabled',
   'ui.ov.rate': '{n}% enabled', 'ui.ov.loaded': 'Loaded on page', 'ui.ov.authors': 'Upstream authors', 'ui.ov.mit': 'All MIT licensed',
@@ -157,9 +167,9 @@ export const UI_EN = {
   'ui.about.licenseNote': 'The family module was originally GPL-3.0 and was relicensed to MIT by its author SmallRob on 2026-12-23. See NOTICE for per-item sources.',
   'ui.about.colCount': 'Features', 'ui.about.colModules': 'Modules',
   'ui.feat.list': 'Row list', 'ui.feat.cards': 'Cards',
-  'ui.brand.slogan': 'A modular enhancement toolkit for Steam Store & Community: 100 features grouped by domain, independent tri-state switches, instant toggle and full upstream attribution.',
-  'ui.brand.tag1': 'For Chrome & Edge', 'ui.brand.tag2': '25 modules · 100 features', 'ui.brand.tag3': '100% MIT Licensed',
-  'ui.brand.credit': 'Featuring the SteamKit v5 3D glass toolbox emblem · Built with the open-source community',
+  'ui.brand.slogan': 'A modular enhancement toolkit for Steam Store & Community: 106 features grouped by domain, independent tri-state switches, instant toggle and full upstream attribution.',
+  'ui.brand.tag1': 'For Chrome & Edge', 'ui.brand.tag2': '31 modules · 106 features', 'ui.brand.tag3': '100% MIT Licensed',
+  'ui.brand.credit': 'Emblem inherited from the SteamKit v5 3D glass toolbox design · SteamPlus is built with the open-source community',
   'ui.copyrightNote': 'Thanks to all upstream open-source authors · Every feature credits its author and license',
   'ui.mdesc.libview': 'SGLV baseline: library overlay, ownership marks, global search, showcases, stats, collections & price compare.',
   'ui.mdesc.family': 'Family group library scan & valuation, member insights, growth trends, shared wishlist & sharing forecast.',
@@ -186,6 +196,12 @@ export const UI_EN = {
   'ui.mdesc.nexusmods': 'Nexus Mods UI & description translation, infinite scrolling and collection bulk downloads.',
   'ui.mdesc.epic': 'Weekly Epic free games radar, library insights and claim history ledger.',
   'ui.mdesc.ea': 'EA library overview, playtime rankings, acquisition timeline and subscription status.',
+  'ui.mdesc.cloud': 'Concurrent cloud save downloads with retries and ZIP + CSV manifest export.',
+  'ui.mdesc.guide': 'Guide section BBCode toolbar, live preview, image upload and draft recovery.',
+  'ui.mdesc.showcase': 'Bulk showcase asset upload through the Steam Chat channel (off by default).',
+  'ui.mdesc.collection': 'Read and write official Steam collections (self-hosted Hub service required, off by default).',
+  'ui.mdesc.notes': 'Read, search and edit game notes (self-hosted Hub service required, off by default).',
+  'ui.mdesc.inventory': 'Archived third-party script Better_SEE_Inventory: inventory layout, filters and market info (off by default).',
 };
 
 const GEN_PREFIX = /^(module|feature|page)\./;
@@ -235,8 +251,8 @@ export function buildI18n(root = ROOT, { check = CHECK } = {}) {
       '// GENERATED by build/i18n.mjs — 内联语言包供内容脚本 HUD 使用（DO NOT EDIT）\nexport const LOCALES = ' + JSON.stringify({ 'zh-CN': zhOut, 'en-US': enOut }) + ';\n', 'utf8');
     // _locales（浏览器菜单/商店展示用）
     for (const [locale, name, desc] of [
-      ['zh_CN', 'SteamKit — 按功能点开启的 Steam 增强套件', '按功能点开关的 Steam 商店/社区增强，支持 Chrome 与 Edge。'],
-      ['en_US', 'SteamKit — feature-level Steam enhancements', 'Feature-level Steam store and community enhancements for Chrome and Edge.'],
+      ['zh_CN', 'SteamPlus — 按功能点开启的 Steam 增强套件', '按功能点开关的 Steam 商店/社区增强，支持 Chrome 与 Edge。'],
+      ['en_US', 'SteamPlus — feature-level Steam enhancements', 'Feature-level Steam store and community enhancements for Chrome and Edge.'],
     ]) {
       const dir = path.join(P.root, '_locales', locale);
       fs.mkdirSync(dir, { recursive: true });

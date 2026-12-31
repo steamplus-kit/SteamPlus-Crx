@@ -66,7 +66,7 @@ function checkPermissions(P) {
 
 function main() {
   const P = paths(ROOT);
-  console.log(`SteamKit verify @ ${ROOT}\n`);
+  console.log(`SteamPlus verify @ ${ROOT}\n`);
 
   const version = checkVersion(P);
   checkPermissions(P);

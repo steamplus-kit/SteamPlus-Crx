@@ -51,4 +51,3 @@ npm test                  # node --test
 ## 许可
 
 MIT。上游来源与作者见 `NOTICE`（由 `build/notice.mjs` 从 `features.index.json` + `upstream/sources.json` 生成，勿手改）。
-其中 `family` 模块原为 GPL-3.0，作者 SmallRob 于 2026-12-23 改为 MIT 统一授权。

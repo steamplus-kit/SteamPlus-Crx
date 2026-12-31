@@ -1,7 +1,7 @@
 {
   "$schema": "./features.schema.json",
-  "version": "2.20.0",
-  "note": "功能点注册表（单一数据源）。id 发布后不可改名。split: A=文件级裁剪 / B=包内门控 / L=懒加载优先；load: eager|idle|lazy；license 指上游来源许可证。",
+  "version": "3.0.0",
+  "note": "功能点注册表（单一数据源）。id 发布后不可改名。split: A=文件级裁剪 / B=包内门控 / L=懒加载优先；load: eager|idle|lazy；license 指上游来源许可证。 3.0.0：主脚本源切换到组织上游 steam-scriptcat-scripts，新增 Steam 域脚本模块（cloud / guide / showcase / collection / notes / inventory）。",
   "pageRules": [
     {
       "id": "store.app",
@@ -108,6 +108,16 @@
       "domain": "store"
     },
     {
+      "id": "store.cloud",
+      "match": [
+        "^https://store\\.steampowered\\.com/account/remotestorageapp"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/account/remotestorageapp*"
+      ],
+      "domain": "store"
+    },
+    {
       "id": "store.home",
       "match": [
         "^https://store\\.steampowered\\.com/"
@@ -194,6 +204,17 @@
       "domain": "community"
     },
     {
+      "id": "community.guide",
+      "match": [
+        "^https://steamcommunity\\.com/sharedfiles/editguide"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/sharedfiles/editguide/*",
+        "https://steamcommunity.com/sharedfiles/editguidesubsection/*"
+      ],
+      "domain": "community"
+    },
+    {
       "id": "workshop",
       "match": [
         "^https://steamcommunity\\.com/(workshop|sharedfiles|my/myworkshopfiles|app/[^/]+/(images|screenshots|workshop))"
@@ -267,6 +288,17 @@
         "https://steamdb.keylol.com/*"
       ],
       "domain": "tools"
+    },
+    {
+      "id": "community.any",
+      "match": [
+        "^https://steamcommunity\\.com/"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/*"
+      ],
+      "fallback": true,
+      "domain": "community"
     }
   ],
   "modules": [
@@ -627,6 +659,91 @@
       "sourceFile": "ea-platform-enhancer",
       "sourceUrl": "",
       "namespace": ""
+    },
+    {
+      "id": "cloud",
+      "name": "云存档下载",
+      "group": "入库与消费",
+      "runAt": "document_end",
+      "source": "steam-account-cloud",
+      "authors": [
+        "DreamNya",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-account-cloud-save.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-account-cloud",
+      "namespace": "steam-account-cloud"
+    },
+    {
+      "id": "guide",
+      "name": "指南编辑器",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "steam-guide-editor",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-guide-editor.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-guide-editor",
+      "namespace": "steam-guide-editor"
+    },
+    {
+      "id": "showcase",
+      "name": "展柜上传器",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "steam-showcase-uploader",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-showcase-uploader.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-showcase-uploader",
+      "namespace": "steam-showcase-uploader"
+    },
+    {
+      "id": "collection",
+      "name": "收藏夹管理器",
+      "group": "入库与消费",
+      "runAt": "document_idle",
+      "source": "steam-collection-manager",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-collection-manager.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-client-helper",
+      "namespace": "steam-collection-manager"
+    },
+    {
+      "id": "notes",
+      "name": "笔记管理器",
+      "group": "入库与消费",
+      "runAt": "document_idle",
+      "source": "steam-notes-manager",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-notes-manager.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-client-helper",
+      "namespace": "steam-notes-manager"
+    },
+    {
+      "id": "inventory",
+      "name": "库存增强（第三方）",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "Better_SEE_Inventory",
+      "authors": [
+        "RayRoad"
+      ],
+      "license": "MIT",
+      "sourceFile": "Better_SEE_Inventory.user.js",
+      "sourceUrl": "https://scriptcat.org/zh-CN/script-show-page/9905",
+      "namespace": "https://scriptcat.org/zh-CN/users/222033"
     }
   ],
   "features": [
@@ -3222,6 +3339,170 @@
       "license": "MIT",
       "domains": [
         "tools"
+      ]
+    },
+    {
+      "id": "cloud.save",
+      "name": "云存档批量下载",
+      "module": "cloud",
+      "group": "入库与消费",
+      "desc": "账户云存档页并发下载、失败重试与 ZIP + CSV 清单导出",
+      "pages": [
+        "store.cloud"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "DreamNya",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "guide.editor",
+      "name": "指南编辑增强",
+      "module": "guide",
+      "group": "社区与社交",
+      "desc": "指南章节 BBCode 工具栏、实时预览、传图与草稿恢复",
+      "pages": [
+        "community.guide"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "showcase.upload",
+      "name": "展柜批量上传",
+      "module": "showcase",
+      "group": "社区与社交",
+      "desc": "经 Steam Chat 客户端通道批量上传展柜素材（免 F12）",
+      "pages": [
+        "community.any"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page",
+        "write:storage",
+        "action:account"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "collection.manage",
+      "name": "收藏夹读写",
+      "module": "collection",
+      "group": "入库与消费",
+      "desc": "读取与写入 Steam 官方收藏夹（需自建 Hub 服务，默认关闭）",
+      "pages": [
+        "store.home",
+        "community.any"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "write:page",
+        "write:storage"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "notes.manage",
+      "name": "游戏笔记管理",
+      "module": "notes",
+      "group": "入库与消费",
+      "desc": "游戏笔记的读取、检索与编辑（需自建 Hub 服务，默认关闭）",
+      "pages": [
+        "store.home",
+        "community.any"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "write:page",
+        "write:storage"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "inventory.enhance",
+      "name": "库存页增强",
+      "module": "inventory",
+      "group": "社区与社交",
+      "desc": "第三方归档脚本 Better_SEE_Inventory：库存页布局、筛选与市场信息重做（原作者维护，默认关闭）",
+      "pages": [
+        "inventory"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "RayRoad"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
       ]
     }
   ],

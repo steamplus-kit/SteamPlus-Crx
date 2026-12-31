@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "SteamKit",
-  "short_name": "SteamKit",
-  "version": "2.20.0",
-  "description": "SteamKit — 按功能点开关的 Steam 商店/社区增强（Chrome / Edge）",
+  "name": "SteamPlus",
+  "short_name": "SteamPlus",
+  "version": "3.0.0",
+  "description": "SteamPlus — 按功能点开关的 Steam 商店/社区增强（Chrome / Edge）",
   "default_locale": "zh_CN",
   "minimum_chrome_version": "111",
   "icons": {
@@ -29,7 +29,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "SteamKit",
+    "default_title": "SteamPlus",
     "default_popup": "ui/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

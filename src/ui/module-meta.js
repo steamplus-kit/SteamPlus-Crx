@@ -1,4 +1,4 @@
-// 25 个功能模块的视觉元数据：主题色、英文代号、渐变图标座样式。
+// 31 个功能模块的视觉元数据：主题色、英文代号、渐变图标座样式。
 // 纯数据与字符串工具，不依赖 DOM / 浏览器 API。
 
 export const MODULE_THEME = {
@@ -27,6 +27,12 @@ export const MODULE_THEME = {
   nexusmods:    { c1: '#fb923c', c2: '#ea580c', en: 'Nexus Mods' },
   epic:         { c1: '#a5f3fc', c2: '#0891b2', en: 'Epic Enhanced' },
   ea:           { c1: '#f87171', c2: '#dc2626', en: 'EA Enhanced' },
+  cloud:        { c1: '#7dd3fc', c2: '#0369a1', en: 'Cloud Save Downloader' },
+  guide:        { c1: '#fde047', c2: '#ca8a04', en: 'Guide Editor' },
+  showcase:     { c1: '#f0abfc', c2: '#c026d3', en: 'Showcase Uploader' },
+  collection:   { c1: '#93c5fd', c2: '#1d4ed8', en: 'Collection Manager' },
+  notes:        { c1: '#a5b4fc', c2: '#4338ca', en: 'Notes Manager' },
+  inventory:    { c1: '#fdba74', c2: '#ea580c', en: 'Inventory Enhance' },
 };
 
 export function hexToRgb(hex) {

@@ -1,21 +1,29 @@
-// 上游真实业务链同步与元数据生成（v2.20.0）
-// 输入：C:\workspace\SteamKit-Crx\ext（只读）+ C:\workspace\steam-userscripts（只读）
+// 上游真实业务链同步与元数据生成（SteamPlus 3.x）
+// 输入：
+//  - 组织上游 steam-scriptcat-scripts（主脚本源，按目录领域组织）
+//  - 旧扩展产物树 SteamKit-Crx/ext（只读：已 vendored 的依赖库 / 资源包 / gm-shim / scripts-meta / loopback）
+//  - 旧用户脚本仓 steam-userscripts（只读：新上游未收录的 tagfilter / wishlistpage）
+//  - 组织命名空间仓 steam-namespace（只读：steamplus-kit 自家 libs）
+//  - upstream/vendor（第三方 CDN 依赖本地缓存）
 // 输出：
-//  - OUT 下业务链文件（按原相对路径复制，主文件应用功能点补丁，剔除 state-precheck.js）
-//  - OUT/modules/vendor/ 下 3 个新脚本产物（tagfilter 拆为 library / wishlist 两个独立脚本）
+//  - OUT 下业务链文件（依赖库按原相对路径复制，主文件用上游最新源码 + 功能点门控补丁 + 启停守卫重写）
+//  - OUT/modules/vendor/ 下新脚本产物与第三方依赖
 //  - OUT/modules/bridge/sk-bridge.js（前置 __SK_UPSTREAM__ 元数据）与各链 mark 文件
 //  - src/background/chains.js（后台与内容内核共享的纯数据链规划，ESM）
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { HIDE, CODE_PATCHES, applyCodePatches } from './feature-gates.mjs';
 import { FEATURE_EFFECT } from '../src/core/effect-policy.js';
 import { FAB_SPECS } from '../src/core/fab-specs.js';
+import {
+  DIRS, requireDirs, LEGACY_PACK_SOURCES, CUSTOM_PACK_SOURCES, NEW_PACKS,
+  resolveRequire, buildResourceMap, readUpstreamFile, legacyKeyOf,
+} from './upstream-config.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_EXT_DIR = process.env.SK_UPSTREAM_EXT || 'C:/workspace/SteamKit-Crx/ext';
-export const DEFAULT_US_DIR = process.env.SK_USER_SCRIPTS || 'C:/workspace/steam-userscripts';
 
 const SIMPLE_MODULES = ['libview', 'family', 'wishlist', 'cart', 'market', 'listings', 'badges', 'profile', 'friend',
   'activity', 'workshop', 'points', 'calendar', 'replay', 'review', 'freelib', 'ai', 'steamdb', 'nexusmods', 'epic', 'ea'];
@@ -25,24 +33,14 @@ const ACCOUNT_SPLIT = [
   { pack: 'refund', key: 'm-account-refund', prefix: 'refund.' },
 ];
 
-/** 解析用户脚本文件头 @match */
-function parseAtMatches(code, fallback = []) {
-  const out = [];
-  for (const line of code.split('\n').slice(0, 80)) {
-    const m = line.match(/^\s*\/\/\s*@match\s+(\S+)/);
-    if (m && !out.includes(m[1])) out.push(m[1]);
-  }
-  return out.length ? out : fallback.slice();
-}
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+const isDepFile = (f) => f === 'gm-shim.js' || f.startsWith('data/');
 
-function copyFileEnsured(src, dst) {
-  fs.mkdirSync(path.dirname(dst), { recursive: true });
-  fs.copyFileSync(src, dst);
-}
-
-function writeTextEnsured(dst, text) {
-  fs.mkdirSync(path.dirname(dst), { recursive: true });
-  fs.writeFileSync(dst, text, 'utf8');
+/** 读取旧 ext 的 scripts-meta.js（包元数据 + 共享大资源） */
+export function loadLegacyMeta(extDir) {
+  const mctx = {};
+  vm.runInNewContext(fs.readFileSync(path.join(extDir, 'scripts-meta.js'), 'utf8'), mctx, { filename: 'scripts-meta.js' });
+  return { scripts: mctx.__SF_SCRIPTS__ || [], shared: mctx.__SF_SHARED__ || [] };
 }
 
 /** 从源码商店卡片注入上下文里提取自定义徽章 class（补全 sglv.marks / family.marks 的真实选择器） */
@@ -62,27 +60,158 @@ function extractStoreMarkSelectors(code) {
   return [...out].slice(0, 12);
 }
 
-/** 纯函数：由上游包元数据与注册表构建链规划（不读写文件，便于单测） */
-export function buildChainPlan(metaScripts, sharedMeta, registryFeatures) {
+/** MAIN world 极简 GM 存储兜底（仅在 GM_* 不存在时补齐 localStorage 存储，不覆盖已有 GM_*） */
+const MAIN_GM_STUB = `/* SteamPlus vendor safety shim (MIT, generated) */
+(function () {
+  if (typeof window !== 'undefined' && !window.unsafeWindow) window.unsafeWindow = window;
+  var NS = '__sk_tf_ls__';
+  function readAll() { try { return JSON.parse(localStorage.getItem(NS) || '{}'); } catch (e) { return {}; } }
+  function writeAll(o) { try { localStorage.setItem(NS, JSON.stringify(o)); } catch (e) {} }
+  if (typeof window !== 'undefined') {
+    if (typeof window.GM_getValue !== 'function') window.GM_getValue = function (k, d) { var o = readAll(); return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : d; };
+    if (typeof window.GM_setValue !== 'function') window.GM_setValue = function (k, v) { o = readAll(); o[k] = v; writeAll(o); };
+    if (typeof window.GM_deleteValue !== 'function') window.GM_deleteValue = function (k) { var o = readAll(); delete o[k]; writeAll(o); };
+    if (typeof window.GM_listValues !== 'function') window.GM_listValues = function () { return Object.keys(readAll()); };
+    if (typeof window.GM_registerMenuCommand !== 'function') window.GM_registerMenuCommand = function () { return 0; };
+  }
+})();
+`;
+
+/**
+ * 解析每个包的「主脚本源 + 依赖清单」。
+ * 返回 Map(packId → spec)；spec 字段：
+ *   pack, mainOut, srcPath, sourceKind('upstream'|'legacy-userscripts'|'legacy-ext'), header,
+ *   deps:[{outRel, srcPath, kind, key}], matches, runAt, world, guard(是否加启停守卫), badgesGridBase,
+ *   warnings:[...]
+ */
+export function buildPackSpecs(dirs, metaScripts, sharedMeta = []) {
+  const byPack = new Map(metaScripts.map((s) => [s.id, s]));
+  const resMap = buildResourceMap(dirs);
+  const sharedFiles = new Set((sharedMeta || []).map((s) => s.file));
+  const specs = new Map();
+
+  const resolveDeps = (header, baseDeps, spec) => {
+    const deps = baseDeps.map((d) => (typeof d === 'string'
+      ? { outRel: d, srcPath: path.join(dirs.legacyExt, d), kind: 'legacy', key: legacyKeyOf(d) }
+      : d));
+    const haveKeys = new Set(deps.map((d) => d.key));
+    for (const url of header.requires) {
+      const hit = resolveRequire(url, dirs);
+      if (!hit) { spec.warnings.push(`未映射的 @require：${url}`); continue; }
+      const familyKey = hit.key.replace(/-ns$/, '');
+      if (deps.some((d) => d.outRel === hit.outRel) || haveKeys.has(familyKey)) continue;
+      if (!fs.existsSync(hit.srcPath)) throw new Error(`依赖文件不存在：${hit.srcPath}（@require ${url}）`);
+      deps.push(hit);
+      haveKeys.add(hit.key);
+      spec.warnings.push(`按上游 @require 补入依赖：${hit.outRel}`);
+    }
+    for (const res of header.resources) {
+      const rel = resMap.get(res.name);
+      if (!rel) { spec.warnings.push(`未映射的 @resource：${res.name} ${res.url}`); continue; }
+      if (deps.some((d) => d.outRel === rel)) continue;
+      if (sharedFiles.has(rel)) { spec.warnings.push(`@resource ${res.name} 已由共享资源链提供（${rel}），不重复注入`); continue; }
+      deps.push({ outRel: rel, srcPath: path.join(dirs.legacyExt, rel), kind: 'legacy', key: rel });
+      spec.warnings.push(`按上游 @resource 补入资源：${rel}`);
+    }
+    return deps;
+  };
+
+  // ---- 旧包（scripts-meta 提供依赖顺序与页面匹配，主脚本换成新上游最新源码） ----
+  for (const packId of new Set([...SIMPLE_MODULES, ...ACCOUNT_SPLIT.map((a) => a.pack)])) {
+    const s = byPack.get(packId);
+    if (!s) throw new Error(`上游 scripts-meta 缺少包 ${packId}`);
+    const files = (s.js || []).filter((f) => f !== 'state-precheck.js' && f.endsWith('.js'));
+    const mainOut = files.filter((f) => !isDepFile(f)).pop();
+    if (!mainOut) throw new Error(`包 ${packId} 未找到主脚本文件`);
+    const baseDeps = files.filter((f) => f !== mainOut);
+    const spec = {
+      pack: packId, mainOut, sourceKind: 'legacy-ext', srcPath: path.join(dirs.legacyExt, mainOut),
+      header: null, deps: [], matches: (s.matches || []).slice(), excludeMatches: (s.excludeMatches || []).slice(),
+      runAt: s.runAt || 'document_idle', world: s.world === 'MAIN' ? 'MAIN' : 'ISOLATED',
+      guard: true, badgesGridBase: false, warnings: [],
+    };
+    const up = LEGACY_PACK_SOURCES[packId];
+    if (up) {
+      const src = readUpstreamFile(dirs, up.upstream);
+      spec.sourceKind = 'upstream';
+      spec.srcPath = src.abs;
+      spec.header = src.header;
+      spec.badgesGridBase = !!up.badgesGridBase;
+      if (src.header.matches.length) spec.matches = src.header.matches;
+      if (src.header.runAt) spec.runAt = src.header.runAt;
+      if (src.header.grantNone) spec.world = 'MAIN';
+      spec.deps = resolveDeps(src.header, baseDeps, spec);
+    } else {
+      spec.deps = baseDeps.map((outRel) => ({ outRel, srcPath: path.join(dirs.legacyExt, outRel), kind: 'legacy', key: outRel }));
+      spec.warnings.push(`新上游未收录 ${packId}，沿用旧 ext 产物`);
+    }
+    specs.set(packId, spec);
+  }
+
+  // ---- 自定义链（tagfilter / wishlistpage / registerkey） ----
+  for (const [packId, cfg] of Object.entries(CUSTOM_PACK_SOURCES)) {
+    const spec = {
+      pack: packId, mainOut: cfg.out || '', sourceKind: 'legacy-userscripts', srcPath: '', header: null,
+      deps: [], matches: [], excludeMatches: [], runAt: 'document_idle', world: 'ISOLATED',
+      guard: true, badgesGridBase: false, warnings: [],
+    };
+    if (cfg.upstream) {
+      const src = readUpstreamFile(dirs, cfg.upstream);
+      spec.sourceKind = 'upstream';
+      spec.srcPath = src.abs;
+      spec.header = src.header;
+      if (src.header.matches.length) spec.matches = src.header.matches;
+      if (src.header.runAt) spec.runAt = src.header.runAt;
+      spec.deps = resolveDeps(src.header, [], spec);
+    } else if (cfg.legacyUserscripts) {
+      const abs = path.join(dirs.legacyUserscripts, cfg.legacyUserscripts);
+      if (!fs.existsSync(abs)) throw new Error(`旧用户脚本不存在：${abs}`);
+      spec.srcPath = abs;
+    }
+    specs.set(packId, spec);
+  }
+
+  // ---- 新增 Steam 域脚本 ----
+  for (const np of NEW_PACKS) {
+    const src = readUpstreamFile(dirs, np.upstream);
+    const spec = {
+      pack: np.pack, mainOut: np.out, sourceKind: 'upstream', srcPath: src.abs, header: src.header,
+      deps: [], matches: src.header.matches.slice(), excludeMatches: [], runAt: src.header.runAt || 'document_idle',
+      world: src.header.grantNone ? 'MAIN' : 'ISOLATED', guard: true, badgesGridBase: false, warnings: [],
+    };
+    const baseDeps = spec.world === 'MAIN' ? [] : [{ outRel: 'gm-shim.js', srcPath: path.join(dirs.legacyExt, 'gm-shim.js'), kind: 'legacy', key: 'gm-shim' }];
+    spec.deps = resolveDeps(src.header, baseDeps, spec);
+    specs.set(np.pack, spec);
+  }
+
+  return specs;
+}
+
+/** 纯函数：由包元数据、specs 与注册表构建链规划（不读写文件，便于单测） */
+export function buildChainPlan(metaScripts, sharedMeta, registryFeatures, specs = new Map()) {
   const byPack = new Map(metaScripts.map((s) => [s.id, s]));
   const modFeatures = (mod) => registryFeatures.filter((f) => f.module === mod).map((f) => f.id);
   const chains = [];
 
-  function pushPackChain(key, module, packId, features, extraFilterJs) {
+  const normalizeRunAt = (r) => (r === 'document_end' ? 'document_idle' : (r || 'document_idle'));
+
+  function pushPackChain(key, module, packId, features) {
     const s = byPack.get(packId);
     if (!s) throw new Error(`上游 scripts-meta 缺少包 ${packId}`);
-    const world = s.world === 'MAIN' ? 'MAIN' : 'ISOLATED';
-    let files = (s.js || []).filter((f) => f !== 'state-precheck.js' && f.endsWith('.js'));
-    if (typeof extraFilterJs === 'function') files = extraFilterJs(files);
+    const spec = specs.get(packId);
+    if (!spec) throw new Error(`缺少包 ${packId} 的上游 spec`);
+    const world = spec.world;
+    const js = [];
+    if (world === 'MAIN') js.push('modules/bridge/sk-bridge.js');
+    for (const d of spec.deps) js.push(d.outRel);
+    js.push(spec.mainOut);
     const mark = `modules/bridge/mark-${key}.js`;
-    const js = [...files];
-    if (world === 'MAIN') js.unshift('modules/bridge/sk-bridge.js');
     js.push(mark);
-    const runAt = s.runAt === 'document_end' ? 'document_idle' : (s.runAt || 'document_idle');
     chains.push({
       key, regId: `sk-dyn-${key.replace(/^m-/, '')}`, module, pack: packId, features,
-      matches: (s.matches || []).slice(), excludeMatches: (s.excludeMatches || []).slice(),
-      runAt, world, js, mark,
+      matches: spec.matches.slice(), excludeMatches: spec.excludeMatches.slice(),
+      runAt: normalizeRunAt(spec.runAt), world, js, mark,
+      mainOut: spec.mainOut, spec,
     });
   }
 
@@ -91,7 +220,7 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures) {
     pushPackChain(a.key, 'account', a.pack, registryFeatures.filter((f) => f.id.startsWith(a.prefix)).map((f) => f.id));
   }
 
-  // 3 个新脚本（各自独立链；tagfilter 按 URL 分支拆为两条独立文件链，全关即 0 注入）
+  // 3 个自定义链（tagfilter 按 URL 分支拆为两条独立文件链，全关即 0 注入）
   const tagMatches = ['https://store.steampowered.com/wishlist/*', 'https://steamcommunity.com/id/*/games*', 'https://steamcommunity.com/profiles/*/games*', 'https://steamcommunity.com/my/games*'];
   chains.push({
     key: 'm-tagfilter-library', regId: 'sk-dyn-tagfilter-library', module: 'tagfilter', pack: 'tagfilter',
@@ -99,6 +228,7 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures) {
     runAt: 'document_idle', world: 'MAIN',
     js: ['modules/bridge/sk-bridge.js', 'modules/vendor/tag-filter-library.js', 'modules/bridge/mark-m-tagfilter-library.js'],
     mark: 'modules/bridge/mark-m-tagfilter-library.js',
+    mainOut: 'modules/vendor/tag-filter-library.js', spec: specs.get('tagfilter'),
   });
   chains.push({
     key: 'm-tagfilter-wishlist', regId: 'sk-dyn-tagfilter-wishlist', module: 'tagfilter', pack: 'tagfilter',
@@ -106,6 +236,7 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures) {
     runAt: 'document_idle', world: 'MAIN',
     js: ['modules/bridge/sk-bridge.js', 'modules/vendor/tag-filter-wishlist.js', 'modules/bridge/mark-m-tagfilter-wishlist.js'],
     mark: 'modules/bridge/mark-m-tagfilter-wishlist.js',
+    mainOut: 'modules/vendor/tag-filter-wishlist.js', spec: specs.get('tagfilter'),
   });
   chains.push({
     key: 'm-wishlistpage', regId: 'sk-dyn-wishlistpage', module: 'wishlistpage', pack: 'wishlistpage',
@@ -114,15 +245,35 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures) {
     runAt: 'document_idle', world: 'ISOLATED',
     js: ['gm-shim.js', 'modules/vendor/Steam-Wishlist-Enhancer.js', 'modules/bridge/mark-m-wishlistpage.js'],
     mark: 'modules/bridge/mark-m-wishlistpage.js',
+    mainOut: 'modules/vendor/Steam-Wishlist-Enhancer.js', spec: specs.get('wishlistpage'),
   });
+  const rk = specs.get('registerkey');
   chains.push({
     key: 'm-registerkey', regId: 'sk-dyn-registerkey', module: 'registerkey', pack: 'registerkey',
     features: modFeatures('registerkey'),
-    matches: ['*://store.steampowered.com/account/registerkey*'], excludeMatches: [],
-    runAt: 'document_idle', world: 'ISOLATED',
-    js: ['gm-shim.js', 'modules/vendor/Steam-Registerkey-Enhancer.js', 'modules/bridge/mark-m-registerkey.js'],
+    matches: rk.matches.length ? rk.matches : ['*://store.steampowered.com/account/registerkey*'], excludeMatches: [],
+    runAt: normalizeRunAt(rk.runAt), world: 'ISOLATED',
+    js: ['gm-shim.js', rk.mainOut, 'modules/bridge/mark-m-registerkey.js'],
     mark: 'modules/bridge/mark-m-registerkey.js',
+    mainOut: rk.mainOut, spec: rk,
   });
+
+  // 新增 Steam 域脚本链
+  for (const np of NEW_PACKS) {
+    const spec = specs.get(np.pack);
+    const key = `m-${np.pack}`;
+    const js = [];
+    if (spec.world === 'MAIN') js.push('modules/bridge/sk-bridge.js');
+    for (const d of spec.deps) js.push(d.outRel);
+    js.push(spec.mainOut);
+    const mark = `modules/bridge/mark-${key}.js`;
+    js.push(mark);
+    chains.push({
+      key, regId: `sk-dyn-${np.pack}`, module: np.module, pack: np.pack, features: modFeatures(np.module),
+      matches: spec.matches.slice(), excludeMatches: [], runAt: normalizeRunAt(spec.runAt), world: spec.world,
+      js, mark, mainOut: spec.mainOut, spec,
+    });
+  }
 
   // 旧包 id → 链 key 列表（共享大资源按开启链并集注册）
   const packChains = new Map();
@@ -156,121 +307,149 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures) {
   return { chains, sharedChains, featureChain, packFeatures };
 }
 
-/** MAIN world 极简 GM 存储兜底（仅在 GM_* 不存在时补齐 localStorage 存储，不覆盖已有 GM_*） */
-const MAIN_GM_STUB = `/* SteamKit vendor safety shim (MIT, generated) */
-(function () {
-  if (typeof window !== 'undefined' && !window.unsafeWindow) window.unsafeWindow = window;
-  var NS = '__sk_tf_ls__';
-  function readAll() { try { return JSON.parse(localStorage.getItem(NS) || '{}'); } catch (e) { return {}; } }
-  function writeAll(o) { try { localStorage.setItem(NS, JSON.stringify(o)); } catch (e) {} }
-  if (typeof window !== 'undefined') {
-    if (typeof window.GM_getValue !== 'function') window.GM_getValue = function (k, d) { var o = readAll(); return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : d; };
-    if (typeof window.GM_setValue !== 'function') window.GM_setValue = function (k, v) { var o = readAll(); o[k] = v; writeAll(o); };
-    if (typeof window.GM_deleteValue !== 'function') window.GM_deleteValue = function (k) { var o = readAll(); delete o[k]; writeAll(o); };
-    if (typeof window.GM_listValues !== 'function') window.GM_listValues = function () { return Object.keys(readAll()); };
-    if (typeof window.GM_registerMenuCommand !== 'function') window.GM_registerMenuCommand = function () { return 0; };
+/** 启停守卫 + GM_info 注入（沿用旧上线包语义；徽章卡片网格支持启动快照级跳过） */
+export function wrapPackBody(text, header, { pack, badgesGridBase = false }) {
+  const name = (header && header.name) || pack;
+  const ver = (header && header.version) || '0.0.0';
+  let cond = `typeof window !== 'undefined' && window.__SF_STATE__ && window.__SF_STATE__[${JSON.stringify(pack)}] === false`;
+  if (badgesGridBase) {
+    // 徽章卡片网格是徽章页卡片视图的载体：启动时关闭该项则保留 Steam 原生徽章列表（刷新后完全恢复原版）；
+    // tradeoffer 交易报价页的面板不受卡片网格开关影响
+    cond += ` || (location.pathname.indexOf('/badges') !== -1 && typeof window.__SK_BOOT_ON__ === 'function' && !window.__SK_BOOT_ON__('badges.grid'))`;
   }
-})();
-`;
+  const guard = `/* SF-TOGGLE-GUARD */\nif (${cond}) { console.log('[SteamPlus] script disabled by panel:', ${JSON.stringify(pack)}); } else {\ntry { window.GM_info.script.name = ${JSON.stringify(name)}; window.GM_info.script.version = ${JSON.stringify(ver)}; window.GM_info.script.namespace = ${JSON.stringify('sp-crx/' + pack)}; } catch (e) {}\n`;
+  return `${guard}${text.trim()}\n}\n`;
+}
+
+function wrapReqLib(text, key) {
+  return `/* req-lib ${key} — 上游共享库同步 + 幂等包装（多链共注入页面只执行一次） */\nwindow.__SF_REQ__ = window.__SF_REQ__ || {};\nif (!window.__SF_REQ__[${JSON.stringify(key)}]) { window.__SF_REQ__[${JSON.stringify(key)}] = true;\n${text.trim()}\n}\n`;
+}
+
+/** 生成主脚本产物文本（补丁 + 守卫），并做语法校验 */
+export function renderMain(spec) {
+  const raw = fs.readFileSync(spec.srcPath, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const r = applyCodePatches(raw, spec.mainOut, vm);
+  const outText = spec.guard ? wrapPackBody(r.code, spec.header, spec) : r.code;
+  new vm.Script(outText, { filename: spec.mainOut });
+  return { text: outText, applied: r.applied, raw };
+}
+
+/** 上游来源清单条目（供 upstream/sources.json 生成） */
+export function collectSourceEntries(dirs, registry, specs) {
+  const modById = new Map(registry.modules.map((m) => [m.id, m]));
+  const out = [];
+  const seen = new Set();
+  const add = (moduleId, packId) => {
+    const spec = specs.get(packId);
+    const mod = modById.get(moduleId);
+    if (!spec || !mod) return;
+    const key = `${moduleId}:${packId}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const raw = fs.readFileSync(spec.srcPath);
+    const built = renderMain(spec);
+    out.push({
+      id: packId,
+      module: moduleId,
+      name: mod.name,
+      authors: mod.authors.slice(),
+      upstreamAuthor: (spec.header && spec.header.author) || '',
+      license: 'MIT',
+      version: (spec.header && spec.header.version) || '',
+      bundledFile: spec.mainOut,
+      bundledBytes: Buffer.byteLength(built.text),
+      sha256: sha256(raw),
+      upstreamPath: path.relative(ROOT, spec.srcPath).split(path.sep).join('/'),
+      upstreamExists: true,
+      via: spec.sourceKind,
+    });
+  };
+  for (const m of SIMPLE_MODULES) add(m, m);
+  for (const a of ACCOUNT_SPLIT) add('account', a.pack);
+  add('tagfilter', 'tagfilter');
+  add('wishlistpage', 'wishlistpage');
+  add('registerkey', 'registerkey');
+  for (const np of NEW_PACKS) add(np.module, np.pack);
+  return out;
+}
+
+function copyFileEnsured(src, dst) {
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.copyFileSync(src, dst);
+}
+
+function writeTextEnsured(dst, text) {
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.writeFileSync(dst, text, 'utf8');
+}
 
 export function syncUpstream(outDir, opts = {}) {
-  const extDir = opts.extDir || DEFAULT_EXT_DIR;
-  const usDir = opts.usDir || DEFAULT_US_DIR;
+  const dirs = requireDirs({ ...DIRS, ...(opts.dirs || {}) });
+  const extDir = dirs.legacyExt;
+  const usDir = dirs.legacyUserscripts;
   const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'features.index.json'), 'utf8'));
 
-  const mctx = {};
-  vm.runInNewContext(fs.readFileSync(path.join(extDir, 'scripts-meta.js'), 'utf8'), mctx, { filename: 'scripts-meta.js' });
-  const metaScripts = mctx.__SF_SCRIPTS__ || [];
-  const sharedMeta = mctx.__SF_SHARED__ || [];
-  const plan = buildChainPlan(metaScripts, sharedMeta, registry.features);
+  const { scripts: metaScripts, shared: sharedMeta } = loadLegacyMeta(extDir);
+  const specs = buildPackSpecs(dirs, metaScripts, sharedMeta);
+  const plan = buildChainPlan(metaScripts, sharedMeta, registry.features, specs);
 
-  // 上游新版直读覆盖：好友动态社交中心 v4.44+ 与徽章增强 v1.35+ 直接取上游最新 .user.js（不再用旧仓陈旧副本），
-  // 社交中心依赖库同步升级到与新版主脚本匹配的 Steam Social Center 3.13+。
-  // 链内文件相对路径保持不变（后台注册、补注入与来源清单无需改路径），只替换内容与同步上游 @match / @run-at。
-  const overrides = {
-    'activity/steam-activity-modern.js': { kind: 'pack', pack: 'activity', src: path.join(usDir, 'steam-activity/steam-activity-modern.user.js'), syncHeader: true },
-    'badges/steam-badges-card-view.js': { kind: 'pack', pack: 'badges', badgesGridBase: true, src: path.join(usDir, 'steam-badges-card-view/steam-badges-card-view.user.js'), syncHeader: true },
-    'data/req-social-center.js': { kind: 'req-lib', reqKey: 'social-center', src: path.join(usDir, 'steam-activity/libs/steam-social-center.lib.js') },
-  };
-
-  function parseUserHeaders(text) {
-    const head = text.slice(0, 12000);
-    const grab = (k) => { const m = head.match(new RegExp('^//\\s*@' + k + '\\s+([^\\r\\n]+)', 'm')); return m ? m[1].trim() : ''; };
-    const matches = [...head.matchAll(/^\/\/\s*@match\s+([^\r\n]+)/gm)].map((m) => m[1].trim()).filter((x) => /^https?:\/\//.test(x));
-    return { name: grab('name'), version: grab('version'), runAt: grab('run-at').replace(/-/g, '_'), matches };
-  }
-
+  // 1. 依赖库 / 资源包 / 静态辅助脚本
+  const depFiles = new Map(); // outRel → { srcPath, kind, key }
   for (const c of plan.chains) {
-    const hitRel = Object.keys(overrides).find((rel) => overrides[rel].syncHeader && c.js.includes(rel));
-    if (!hitRel) continue;
-    const h = parseUserHeaders(fs.readFileSync(overrides[hitRel].src, 'utf8'));
-    if (h.matches.length) c.matches = h.matches;
-    if (h.runAt) c.runAt = h.runAt;
+    for (const d of (c.spec && c.spec.deps) || []) depFiles.set(d.outRel, d);
   }
-
-  function wrapPackBody(text, h, ov) {
-    const name = h.name || ov.pack;
-    const ver = h.version || '0.0.0';
-    let cond = `typeof window !== 'undefined' && window.__SF_STATE__ && window.__SF_STATE__[${JSON.stringify(ov.pack)}] === false`;
-    if (ov.badgesGridBase) {
-      // 徽章卡片网格是徽章页卡片视图的载体：启动时关闭该项则保留 Steam 原生徽章列表（刷新后完全恢复原版）；
-      // tradeoffer 交易报价页的面板不受卡片网格开关影响
-      cond += ` || (location.pathname.indexOf('/badges') !== -1 && typeof window.__SK_BOOT_ON__ === 'function' && !window.__SK_BOOT_ON__('badges.grid'))`;
+  for (const extra of ['gm-prime.js', 'steamloopback.js', 'scripts-meta.js', 'gm-shim.js']) {
+    if (fs.existsSync(path.join(extDir, extra)) && !depFiles.has(extra)) {
+      depFiles.set(extra, { outRel: extra, srcPath: path.join(extDir, extra), kind: 'legacy', key: extra });
     }
-    const guard = `/* SF-TOGGLE-GUARD */\nif (${cond}) { console.log('[SteamKit] script disabled by panel:', ${JSON.stringify(ov.pack)}); } else {\ntry { window.GM_info.script.name = ${JSON.stringify(name)}; window.GM_info.script.version = ${JSON.stringify(ver)}; window.GM_info.script.namespace = ${JSON.stringify('sf-crx/' + ov.pack)}; } catch (e) {}\n`;
-    return `${guard}${text.trim()}\n}\n`;
   }
-
-  function wrapReqLib(text, ov) {
-    const key = ov.reqKey;
-    return `/* req-lib ${key} — 上游最新源码同步 + 幂等包装（多链共注入页面只执行一次） */\nwindow.__SF_REQ__ = window.__SF_REQ__ || {};\nif (!window.__SF_REQ__[${JSON.stringify(key)}]) { window.__SF_REQ__[${JSON.stringify(key)}] = true;\n${text.trim()}\n}\n`;
-  }
-
-  // 1. 复制业务链文件（原相对路径）并给主文件应用补丁
-  const filesToCopy = new Set();
-  for (const c of plan.chains) for (const f of c.js) if (!f.startsWith('modules/')) filesToCopy.add(f);
-  for (const sh of plan.sharedChains) filesToCopy.add(sh.file);
-  // 静态辅助脚本与 loopback 兼容脚本
-  for (const extra of ['gm-prime.js', 'steamloopback.js', 'scripts-meta.js']) {
-    if (fs.existsSync(path.join(extDir, extra))) filesToCopy.add(extra);
-  }
-
   const patchedSummary = [];
-  for (const rel of [...filesToCopy].sort()) {
-    const src = path.join(extDir, rel);
-    const ov = overrides[rel];
-    if (ov) {
-      if (!fs.existsSync(ov.src)) throw new Error(`上游覆盖源文件不存在：${ov.src}`);
-      const raw = fs.readFileSync(ov.src, 'utf8').replace(/\r\n/g, '\n');
-      const r = applyCodePatches(raw, rel, vm);
-      let outText = r.code;
-      if (ov.kind === 'pack') outText = wrapPackBody(r.code, parseUserHeaders(raw), ov);
-      else if (ov.kind === 'req-lib') outText = wrapReqLib(r.code, ov);
-      new vm.Script(outText, { filename: rel });
-      writeTextEnsured(path.join(outDir, rel), outText);
-      patchedSummary.push(`${rel}<-upstream-override (${r.applied.length})`);
-      continue;
-    }
-    if (!fs.existsSync(src)) throw new Error(`上游文件不存在：${rel}`);
-    const dst = path.join(outDir, rel);
-    if (CODE_PATCHES.some((g) => g.file === rel)) {
-      const text = fs.readFileSync(src, 'utf8');
-      const r = applyCodePatches(text, rel, vm);
-      writeTextEnsured(dst, r.code);
-      patchedSummary.push(`${rel} (${r.applied.length})`);
+  for (const [outRel, d] of [...depFiles].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (!fs.existsSync(d.srcPath)) throw new Error(`上游文件不存在：${d.srcPath}`);
+    if (d.kind === 'namespace') {
+      const text = fs.readFileSync(d.srcPath, 'utf8').replace(/\r\n/g, '\n');
+      const wrapped = wrapReqLib(text, d.key);
+      new vm.Script(wrapped, { filename: outRel });
+      writeTextEnsured(path.join(outDir, outRel), wrapped);
+      patchedSummary.push(`${outRel}<-namespace (${d.key})`);
     } else {
-      copyFileEnsured(src, dst);
-      // 兜底语法校验：确保拷进包内的 js 都能被解析
-      if (rel.endsWith('.js') && !rel.startsWith('scripts-meta')) {
-        try { new vm.Script(fs.readFileSync(src, 'utf8'), { filename: rel }); }
-        catch (e) { throw new Error(`上游脚本语法校验失败 ${rel}: ${e.message}`); }
+      copyFileEnsured(d.srcPath, path.join(outDir, outRel));
+      if (outRel.endsWith('.js') && !outRel.startsWith('scripts-meta')) {
+        try { new vm.Script(fs.readFileSync(d.srcPath, 'utf8'), { filename: outRel }); }
+        catch (e) { throw new Error(`上游脚本语法校验失败 ${outRel}: ${e.message}`); }
       }
     }
   }
+  for (const sh of plan.sharedChains) {
+    const src = path.join(extDir, sh.file);
+    if (!fs.existsSync(src)) throw new Error(`共享资源不存在：${src}`);
+    copyFileEnsured(src, path.join(outDir, sh.file));
+  }
 
-  // 2. 生成 3 个新脚本 vendor 产物
-  const tagSrcPath = path.join(usDir, 'steam-tag-filter/steam-tag-filter.js');
-  const tagSrc = fs.readFileSync(tagSrcPath, 'utf8');
+  // 2. 主脚本（新上游源码 + 门控补丁 + 启停守卫）
+  const writtenMains = new Set();
+  for (const c of plan.chains) {
+    const spec = c.spec;
+    if (!spec) continue;
+    if (c.pack === 'tagfilter') continue; // 下方单独按分支拆分
+    if (writtenMains.has(spec.mainOut)) continue;
+    writtenMains.add(spec.mainOut);
+    if (spec.sourceKind === 'legacy-ext') {
+      // 新上游未收录：沿用旧 ext 产物（已含守卫），仅做语法校验
+      const text = fs.readFileSync(spec.srcPath, 'utf8');
+      new vm.Script(text, { filename: spec.mainOut });
+      writeTextEnsured(path.join(outDir, spec.mainOut), text);
+      patchedSummary.push(`${spec.mainOut}<-legacy-ext`);
+      continue;
+    }
+    const built = renderMain(spec);
+    writeTextEnsured(path.join(outDir, spec.mainOut), built.text);
+    patchedSummary.push(`${spec.mainOut}<-${spec.sourceKind} (${built.applied.length})`);
+  }
+
+  // 3. tagfilter 拆分为两条独立脚本（library / wishlist）
+  const tagSpec = specs.get('tagfilter');
+  const tagSrc = fs.readFileSync(tagSpec.srcPath, 'utf8');
   const startLine = 'const startPromise = isWishlistMode ? startWishlist() : startCommunity();';
   if (tagSrc.split(startLine).length - 1 !== 1) throw new Error('tagfilter 启动行未精确命中 1 次');
   const libTag = tagSrc.replace(startLine, 'const startPromise = isWishlistMode ? Promise.resolve() : startCommunity();');
@@ -281,32 +460,21 @@ export function syncUpstream(outDir, opts = {}) {
     writeTextEnsured(path.join(outDir, 'modules/vendor', name), full);
   }
 
-  const wlePath = path.join(usDir, 'steam-wishlist-exporter/Steam-Wishlist-Enhancer.js');
-  writeTextEnsured(path.join(outDir, 'modules/vendor/Steam-Wishlist-Enhancer.js'),
-    '/* Source: Steam-Wishlist-Enhancer by beerlee (MIT) */\n' + fs.readFileSync(wlePath, 'utf8'));
-
-  const rkRel = 'vendor/Steam-Registerkey-Enhancer.js';
-  const rkSrc = fs.readFileSync(path.join(usDir, 'Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js'), 'utf8');
-  const rkPatched = applyCodePatches(rkSrc, rkRel, vm);
-  new vm.Script(rkPatched.code, { filename: rkRel });
-  writeTextEnsured(path.join(outDir, 'modules/vendor/Steam-Registerkey-Enhancer.js'), rkPatched.code);
-  patchedSummary.push(`${rkRel} (${rkPatched.applied.length})`);
-
-  // 3. 链 mark 标记文件（同时写 DOM data-sk-chains 属性与自定义事件，打通 MAIN/ISOLATED 两个世界的加载感知）
+  // 4. 链 mark 标记文件（同时写 DOM data-sk-chains 属性与自定义事件，打通 MAIN/ISOLATED 两个世界的加载感知）
   for (const c of plan.chains) {
     writeTextEnsured(path.join(outDir, c.mark),
       `(function(){try{var k=${JSON.stringify(c.key)};window.__SK_CHAINS__=window.__SK_CHAINS__||{};window.__SK_CHAINS__[k]=true;var el=document.documentElement;if(el){var cur=(el.getAttribute('data-sk-chains')||'').split(',').filter(Boolean);if(cur.indexOf(k)<0){cur.push(k);el.setAttribute('data-sk-chains',cur.join(','));}}document.dispatchEvent(new CustomEvent('__sk_chain_loaded'));}catch(e){}})();\n`);
   }
 
-  // 4. 桥元数据 + 桥文件（桥放在 modules/bridge/sk-bridge.js）
+  // 5. 桥元数据 + 桥文件（桥放在 modules/bridge/sk-bridge.js）
   const hideMap = {};
   for (const f of registry.features) hideMap[f.id] = (HIDE[f.id] || []).slice();
   // 自动补充商店标记真实 class（若静态扫描到）
   try {
-    const sgSrc = fs.readFileSync(path.join(extDir, 'library/steam-game-library-viewer.js'), 'utf8');
+    const sgSrc = fs.readFileSync(specs.get('libview').srcPath, 'utf8');
     const extraSg = extractStoreMarkSelectors(sgSrc);
     hideMap['sglv.marks'] = [...new Set([...extraSg, ...(hideMap['sglv.marks'] || [])])];
-    const fmSrc = fs.readFileSync(path.join(extDir, 'family/steam-family-game-analysis.js'), 'utf8');
+    const fmSrc = fs.readFileSync(specs.get('family').srcPath, 'utf8');
     const extraFm = extractStoreMarkSelectors(fmSrc);
     hideMap['family.marks'] = [...new Set([...extraFm, ...(hideMap['family.marks'] || [])])];
   } catch (_) { /* 保持静态配置 */ }
@@ -321,7 +489,7 @@ export function syncUpstream(outDir, opts = {}) {
   const bridgeOut = `globalThis.__SK_UPSTREAM__ = ${JSON.stringify(bridgeMeta)};\n${bridgeBody}`;
   writeTextEnsured(path.join(outDir, 'modules/bridge/sk-bridge.js'), bridgeOut);
 
-  // 5. 写入 src/background/chains.js（纯数据 ESM，供后台与 boot.js 使用）
+  // 6. 写入 src/background/chains.js（纯数据 ESM，供后台与 boot.js 使用）
   const chainExport = plan.chains.map((c) => ({
     key: c.key, regId: c.regId, module: c.module, pack: c.pack, features: c.features,
     matches: c.matches, excludeMatches: c.excludeMatches, runAt: c.runAt, world: c.world, js: c.js, mark: c.mark,
@@ -329,7 +497,7 @@ export function syncUpstream(outDir, opts = {}) {
   const compactChainLines = chainExport.map((c) => '  ' + JSON.stringify(c) + ',');
   const compactSharedLines = plan.sharedChains.map((c) => '  ' + JSON.stringify(c) + ',');
   const chainsJsFinal = [
-    '// GENERATED by build/sync-upstream.mjs — 上游业务链与功能点映射（DO NOT EDIT；改映射请改 build/sync-upstream.mjs / feature-gates.mjs）',
+    '// GENERATED by build/sync-upstream.mjs — 上游业务链与功能点映射（DO NOT EDIT；改映射请改 build/upstream-config.mjs / feature-gates.mjs）',
     'export const CHAINS = [', ...compactChainLines, '];',
     'export const SHARED_CHAINS = [', ...compactSharedLines, '];',
     'export const FEATURE_CHAIN = ' + JSON.stringify(plan.featureChain) + ';',
@@ -338,20 +506,28 @@ export function syncUpstream(outDir, opts = {}) {
   ].join('\n');
   fs.writeFileSync(path.join(ROOT, 'src/background/chains.js'), chainsJsFinal, 'utf8');
 
-  const totalBizJsBytes = [...filesToCopy].reduce((acc, rel) => {
+  const totalBizJsBytes = [...depFiles.keys()].reduce((acc, rel) => {
     try { return acc + fs.statSync(path.join(outDir, rel)).size; } catch (_) { return acc; }
   }, 0);
 
+  const warnings = [];
+  for (const [packId, spec] of specs) for (const w of spec.warnings) warnings.push(`[${packId}] ${w}`);
+
   return {
     chains: plan.chains.length, sharedChains: plan.sharedChains.length,
-    copiedFiles: filesToCopy.size, bizMB: +(totalBizJsBytes / 1024 / 1024).toFixed(2),
+    copiedFiles: depFiles.size, bizMB: +(totalBizJsBytes / 1024 / 1024).toFixed(2),
     patched: patchedSummary, featureCount: registry.features.length,
+    warnings,
+    packs: [...specs.values()].map((s) => ({
+      pack: s.pack, source: s.sourceKind, version: (s.header && s.header.version) || '', mainOut: s.mainOut,
+      deps: s.deps.map((d) => d.outRel),
+    })),
   };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const outIdx = process.argv.indexOf('--out');
-  const outDir = outIdx > 0 ? process.argv[outIdx + 1] : path.join(ROOT, 'dist/steamkit-crx-2.20.0-debug');
+  const outDir = outIdx > 0 ? process.argv[outIdx + 1] : path.join(ROOT, 'dist/steamplus-crx-debug');
   const info = syncUpstream(outDir);
   console.log('[sync-upstream]', JSON.stringify(info, null, 2));
 }

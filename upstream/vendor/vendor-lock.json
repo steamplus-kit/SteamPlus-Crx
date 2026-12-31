@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "note": "第三方 CDN 依赖本地缓存；由 build/vendor-deps.mjs 生成，勿手改。",
+  "deps": [
+    {
+      "file": "jszip-3.9.1.min.js",
+      "url": "https://cdn.jsdelivr.net/npm/jszip@3.9.1/dist/jszip.min.js",
+      "name": "JSZip",
+      "version": "3.9.1",
+      "license": "MIT",
+      "usedBy": [
+        "cloud"
+      ],
+      "bytes": 96019,
+      "sha256": "6923cf22525f4874394fbc2e9db3dca7bb4cd2b96ae5d1e850678df0ee6874c8"
+    },
+    {
+      "file": "heic2any-0.0.4.min.js",
+      "url": "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js",
+      "name": "heic2any",
+      "version": "0.0.4",
+      "license": "MIT",
+      "usedBy": [
+        "showcase"
+      ],
+      "bytes": 1351840,
+      "sha256": "0963cfa50e9e1e7e6af929a40a81e3e898a673f1270eafa6917dd137e4968164"
+    }
+  ]
+}

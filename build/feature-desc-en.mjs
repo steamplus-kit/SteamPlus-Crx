@@ -100,4 +100,10 @@ export const FEATURE_DESC_EN = {
   'ea.library': 'EA library overview',
   'ea.ranking': 'Rank EA games by playtime',
   'ea.timeline': 'Acquisition timeline and subscription status',
+  'cloud.save': 'Concurrent cloud save downloads with retries and ZIP + CSV manifest export',
+  'guide.editor': 'Guide section BBCode toolbar, live preview, image upload and draft recovery',
+  'showcase.upload': 'Bulk showcase asset upload through the Steam Chat channel (no DevTools needed)',
+  'collection.manage': 'Read and write official Steam collections (self-hosted Hub service required)',
+  'notes.manage': 'Read, search and edit game notes (self-hosted Hub service required)',
+  'inventory.enhance': 'Archived third-party script: redesigned inventory layout, filters and market info',
 };

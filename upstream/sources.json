@@ -1,23 +1,162 @@
 {
   "schema": 1,
-  "version": "2.20.0",
-  "note": "上游来源清单：via=ext 取旧仓已打补丁产物；via=userscripts 为新接入脚本；via=merged 表示并入同模块产物。sha256 为纳入本次构建的源文件指纹。",
+  "version": "3.0.0",
+  "note": "上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。",
   "sources": [
     {
-      "id": "ai",
-      "module": "ai",
-      "name": "Steam AI 助手",
+      "id": "libview",
+      "module": "libview",
+      "name": "游戏库分析",
       "authors": [
         "SmallRob"
       ],
+      "upstreamAuthor": "Github: SmallRob，SteamID: Healer007",
       "license": "MIT",
-      "version": "2.1.0",
-      "bundledFile": "ai/steam-ai-agent.js",
-      "bundledBytes": 693930,
-      "sha256": "765ca55b5914469b0e20dde3efa570c47bdad355212c0ef4594cd54df8c2fe5f",
-      "upstreamPath": "../steam-userscripts/steam-ai-agent/steam-ai-agent.user.js",
+      "version": "2.62.1",
+      "bundledFile": "library/steam-game-library-viewer.js",
+      "bundledBytes": 2546609,
+      "sha256": "54bb324f0f7317a25c98c1a88dd0236160874ff2e188b873db59f71da6e37ace",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-game-library-viewer/steam-game-library-viewer.user.js",
       "upstreamExists": true,
-      "via": "ext"
+      "via": "upstream"
+    },
+    {
+      "id": "family",
+      "module": "family",
+      "name": "家庭库分析",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "2.44.0",
+      "bundledFile": "family/steam-family-game-analysis.js",
+      "bundledBytes": 1038284,
+      "sha256": "88c657a0190720ea94156de66d986a3ede5f9c5cd8cba9e862fddc68e8b0cbb8",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-family-analysis/steam-family-game-analysis.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "wishlist",
+      "module": "wishlist",
+      "name": "愿望单侧栏",
+      "authors": [
+        "steam-card-view"
+      ],
+      "upstreamAuthor": "",
+      "license": "MIT",
+      "version": "1.19.1",
+      "bundledFile": "wishlist/steam-wishlist-sidebar.js",
+      "bundledBytes": 912816,
+      "sha256": "1931b8f6734d5cfc0a057c2a7afeb06cda7d3c77e71f2621a84a6cb2bde0a56e",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-wishlist-exporter/Steam-Wishlist-Sidebar.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "cart",
+      "module": "cart",
+      "name": "购物车增强",
+      "authors": [
+        "steam-card-view"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.10.0",
+      "bundledFile": "cart/steam-cart-enhanced.js",
+      "bundledBytes": 343591,
+      "sha256": "45665a76122b4d25c4da94d5a19eb95354c9e609b6a280d13a7aa5ee4194f3a4",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-cart-enhanced/steam-cart-enhanced.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "market",
+      "module": "market",
+      "name": "社区市场增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "3.10.4",
+      "bundledFile": "market/steam-market-enhancer.js",
+      "bundledBytes": 1481820,
+      "sha256": "dca3ffd15abbd9200eec6cf57d734bcebea3ae268a1c216abed7064b8684fa33",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-market-enhancer/steam-market-enhancer.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "listings",
+      "module": "listings",
+      "name": "挂单聚合",
+      "authors": [
+        "RayRoad"
+      ],
+      "upstreamAuthor": "RayRoad",
+      "license": "MIT",
+      "version": "3.2.9",
+      "bundledFile": "listings/steam-market-listings-group.js",
+      "bundledBytes": 193666,
+      "sha256": "ea49ec5b265a8bd2c9da0ff8a1645dfb1179282153d17f6a0c1127986a4c26fe",
+      "upstreamPath": "../steam-scriptcat-scripts/third-party/steam-market-listings-group/steam-market-listings-group.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "badges",
+      "module": "badges",
+      "name": "徽章卡片视图",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.35.3",
+      "bundledFile": "badges/steam-badges-card-view.js",
+      "bundledBytes": 1341363,
+      "sha256": "dc614a437a7b430e99c408bbe49fc9658ce70ee14af5ca18b868c3a6e209de54",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-badge-atlas/steam-badges-card-view.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "profile",
+      "module": "profile",
+      "name": "个人主页增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.24.0",
+      "bundledFile": "profile/steam-profile-beautifier.js",
+      "bundledBytes": 399431,
+      "sha256": "d2e0a0dccbc85855ae696c2173ad691677d845bb39e6fe29b5f862069cfa03b7",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-profile-beautifier/steam-profile-beautifier.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "friend",
+      "module": "friend",
+      "name": "好友管理器",
+      "authors": [
+        "SmallFork",
+        "SmallRob",
+        "Antigravity"
+      ],
+      "upstreamAuthor": "SmallFork & SmallRob & Antigravity",
+      "license": "MIT",
+      "version": "1.6.7",
+      "bundledFile": "friend/steam-friend-manager.js",
+      "bundledBytes": 902728,
+      "sha256": "ef1ff82f95a744fb4bd5dd82b09c02f558dc10b368b26e83f7a5d93c18c577f3",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-friend-manager/steam-friend-manager.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
     },
     {
       "id": "activity",
@@ -27,12 +166,201 @@
         "SmallFork",
         "SmallRob"
       ],
+      "upstreamAuthor": "SmallFork & SmallRob",
       "license": "MIT",
       "version": "4.44.0",
       "bundledFile": "activity/steam-activity-modern.js",
-      "bundledBytes": 677247,
-      "sha256": "cbf8b93f969022436c86f38d36c5b4ae5f7cb953eeafff8d0901dff366574a3e",
-      "upstreamPath": "../steam-userscripts/steam-activity/steam-activity-modern.user.js",
+      "bundledBytes": 677305,
+      "sha256": "a322703f404e5cb288eca9d7590d2fe4005ea7ed3a4f55049eacce31e0e290cb",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-social-nexus/steam-social-nexus.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "workshop",
+      "module": "workshop",
+      "name": "创意工坊增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.8.3",
+      "bundledFile": "workshop/steam-workshop-enhancer.js",
+      "bundledBytes": 266129,
+      "sha256": "3464dea0b3f81304fdb6212b0ad5addb3b6c20eb896684e33e7910d3a2ffa762",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-workshop-enhancer/steam-workshop-enhancer.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "points",
+      "module": "points",
+      "name": "点数商店增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "2.8.0",
+      "bundledFile": "points/steam-points-shop-enhancer.js",
+      "bundledBytes": 180497,
+      "sha256": "a1ce48bd4d3804bd3c1896943fb4a6fa1554bbaf797215ab3686fe3fe69cde53",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-points-shop-enhancer/steam-points-shop-enhancer.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "calendar",
+      "module": "calendar",
+      "name": "个人日历",
+      "authors": [
+        "steam-card-view"
+      ],
+      "upstreamAuthor": "",
+      "license": "MIT",
+      "version": "1.17.0",
+      "bundledFile": "calendar/steam-personal-calendar.js",
+      "bundledBytes": 420364,
+      "sha256": "c0db9be1cc807ddbbce1f1d9a273c783b3d2fa6ab6f53784f1dd035d6eb4fe8d",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-personal-calendar/Steam-Personal-Calendar.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "replay",
+      "module": "replay",
+      "name": "年度回顾",
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallFork & SmallRob",
+      "license": "MIT",
+      "version": "1.7.0",
+      "bundledFile": "replay/steam-replay-dashboard.js",
+      "bundledBytes": 270477,
+      "sha256": "0b9ed9b3c0dc65f34f210735722d8d35bc5657b6077e7cc72280d64c41690209",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-replay-dashboard/steam-replay-dashboard.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "review",
+      "module": "review",
+      "name": "评测编辑器",
+      "authors": [
+        "SmallFork"
+      ],
+      "upstreamAuthor": "SmallFork",
+      "license": "MIT",
+      "version": "1.0.2",
+      "bundledFile": "review/steam-recommend-editor.js",
+      "bundledBytes": 80089,
+      "sha256": "6e9e736b5d3966d15c77fb939d8cef35fac60670e064faed81aa964583fdb7dd",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-recommend-editor/steam-recommend-editor.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "freelib",
+      "module": "freelib",
+      "name": "免费入库助手",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "",
+      "license": "MIT",
+      "version": "3.0.0",
+      "bundledFile": "freelib/steam-free-library-helper.js",
+      "bundledBytes": 141539,
+      "sha256": "d2a5a77146d1bb96ffed8e0565a91693ba21ee955f493ebe24b1540c70b3d684",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-free-library-helper/steam-free-library-helper.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "ai",
+      "module": "ai",
+      "name": "Steam AI 助手",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "2.2.0",
+      "bundledFile": "ai/steam-ai-agent.js",
+      "bundledBytes": 700974,
+      "sha256": "9ac02a9734d61b98730b124d63bfac562d48992e46bffe93ae1814c4f81e855b",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-ai-agent/steam-ai-agent.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "steamdb",
+      "module": "steamdb",
+      "name": "SteamDB 增强",
+      "authors": [
+        "SmallFork"
+      ],
+      "upstreamAuthor": "SmallFork",
+      "license": "MIT",
+      "version": "1.1.2",
+      "bundledFile": "steamdb/steamdb-freepackages-sorter.js",
+      "bundledBytes": 90597,
+      "sha256": "28fdcc19bb802036973a4e1d1ad3638aaedb8ceabb1b7d42eef427ff59a1f952",
+      "upstreamPath": "../steam-scriptcat-scripts/steamdb-freepackages-enhancer/steamdb-freepackages-sorter.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "nexusmods",
+      "module": "nexusmods",
+      "name": "Nexus Mods 增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.6.0",
+      "bundledFile": "nexusmods/nexusmods-enhancer.js",
+      "bundledBytes": 382115,
+      "sha256": "a1cdad01dba40600b8eb4823ee65fbb0b25bcf525c33ac00b7f4661f2ce913aa",
+      "upstreamPath": "../steam-scriptcat-scripts/nexusmods-enhancer/nexusmods-enhancer.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "epic",
+      "module": "epic",
+      "name": "Epic 平台增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.4.0",
+      "bundledFile": "epic/epic-platform-enhancer.js",
+      "bundledBytes": 158734,
+      "sha256": "6da2bfa37494d252d7213192a56a4a512c0a3c0adb044a5f29c707d593943ef2",
+      "upstreamPath": "../steam-scriptcat-scripts/game-plant-export-script/epic-platform-enhancer/epic-platform-enhancer.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "ea",
+      "module": "ea",
+      "name": "EA 平台增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.1.0",
+      "bundledFile": "ea/ea-platform-enhancer.js",
+      "bundledBytes": 99875,
+      "sha256": "dc93b46ebd6ffe3e47d5368e877d26c40eff5be7604cd7dd10cd03a10d15fb05",
+      "upstreamPath": "../steam-scriptcat-scripts/game-plant-export-script/ea-platform-enhancer/ea-platform-enhancer.user.js",
       "upstreamExists": true,
       "via": "upstream"
     },
@@ -44,14 +372,15 @@
         "SmallFork",
         "SmallRob"
       ],
+      "upstreamAuthor": "SmallFork",
       "license": "MIT",
       "version": "2.6.3",
       "bundledFile": "license/steam-license-classifier.js",
-      "bundledBytes": 280494,
-      "sha256": "20a09628b5c5480de393780c16470a823cc8bb39452a874aebd5d056588be957",
-      "upstreamPath": "../steam-userscripts/steam-account-history/Steam-License-Classifier/Steam-License-Classifier.user.js",
+      "bundledBytes": 279005,
+      "sha256": "cb18b92196c80955986308840b561267bf05c221c25b2332ccf4b7b060ce867b",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-account-history/Steam-License-Classifier/Steam-License-Classifier.user.js",
       "upstreamExists": true,
-      "via": "ext"
+      "via": "upstream"
     },
     {
       "id": "spending",
@@ -61,14 +390,15 @@
         "SmallFork",
         "SmallRob"
       ],
+      "upstreamAuthor": "SmallFork",
       "license": "MIT",
       "version": "2.5.3",
       "bundledFile": "spending/steam-spending-history-classifier.js",
-      "bundledBytes": 261205,
-      "sha256": "1e9fda4ac94a144b5b03c1fa5fb20dcf1a7f7ae67bcabcdeba3acf8a583b8cc2",
-      "upstreamPath": "../steam-userscripts/steam-account-history/Steam-Spending-History-Classifier/Steam-Spending-History-Classifier.user.js",
+      "bundledBytes": 261221,
+      "sha256": "d51d3cdeeb7cef0ad8a65e34fda731f3682cae5ea50f9362880be3d978788ba0",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-account-history/Steam-Spending-History-Classifier/Steam-Spending-History-Classifier.user.js",
       "upstreamExists": true,
-      "via": "ext"
+      "via": "upstream"
     },
     {
       "id": "refund",
@@ -78,353 +408,15 @@
         "SmallFork",
         "SmallRob"
       ],
+      "upstreamAuthor": "SmallRob",
       "license": "MIT",
       "version": "0.2.1",
       "bundledFile": "refund/steam-refund-radar.js",
-      "bundledBytes": 32575,
-      "sha256": "e0ad79b515ae09cc2989a8b616908914d474f96a8b0456aff402e1555c6be9ac",
-      "upstreamPath": "../steam-userscripts/steam-refund-radar/steam-refund-radar.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "freelib",
-      "module": "freelib",
-      "name": "免费入库助手",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "3.0.0",
-      "bundledFile": "freelib/steam-free-library-helper.js",
-      "bundledBytes": 141810,
-      "sha256": "aa42ca3f6d6e41c870815da0ecb6b47670cd8a7fbff79114ccb94226faa32874",
-      "upstreamPath": "../steam-userscripts/steam-free-library-helper/steam-free-library-helper.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "badges",
-      "module": "badges",
-      "name": "徽章卡片视图",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.35.3",
-      "bundledFile": "badges/steam-badges-card-view.js",
-      "bundledBytes": 1341372,
-      "sha256": "a7255e193a3a642b85e0a4d0660134b58cc6e4063ea240ba6135c12af93008fd",
-      "upstreamPath": "../steam-userscripts/steam-badges-card-view/steam-badges-card-view.user.js",
+      "bundledBytes": 32320,
+      "sha256": "469d1c2d18dddeee6d65bfe647cccedd6f333d41b0c0bec41e3d6e85a05adbb5",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-refund-radar/steam-refund-radar.user.js",
       "upstreamExists": true,
       "via": "upstream"
-    },
-    {
-      "id": "family",
-      "module": "family",
-      "name": "家庭库分析",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "2.41.0",
-      "bundledFile": "family/steam-family-game-analysis.js",
-      "bundledBytes": 1005810,
-      "sha256": "35b7019d8beee545dd152c13387786bf8453f4ee74e4d9f554a99d08ae778850",
-      "upstreamPath": "../steam-userscripts/steam-family-analysis/steam-family-game-analysis.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "friend",
-      "module": "friend",
-      "name": "好友管理器",
-      "authors": [
-        "SmallFork",
-        "SmallRob",
-        "Antigravity"
-      ],
-      "license": "MIT",
-      "version": "1.6.5",
-      "bundledFile": "friend/steam-friend-manager.js",
-      "bundledBytes": 894785,
-      "sha256": "c0a0c93fba5ca97c2ceb5a1d6a1e3340acff8eea24f10ce9f272b4941b5f057b",
-      "upstreamPath": "../steam-userscripts/steam-friend-manager/steam-friend-manager.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "libview",
-      "module": "libview",
-      "name": "游戏库分析",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "2.58.0",
-      "bundledFile": "library/steam-game-library-viewer.js",
-      "bundledBytes": 2495663,
-      "sha256": "14b695a0ac4086cac552b9eb0714b6b97cd99248f9c90ae922b35c169137c7fc",
-      "upstreamPath": "../steam-userscripts/steam-game-library-viewer/steam-game-library-viewer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "market",
-      "module": "market",
-      "name": "社区市场增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "3.7.3",
-      "bundledFile": "market/steam-market-enhancer.js",
-      "bundledBytes": 1434913,
-      "sha256": "f4e7ef5d36954629eccb9ed06842fd73899c3a651d618e7be76e03a735176430",
-      "upstreamPath": "../steam-userscripts/steam-market-enhancer/steam-market-enhancer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "listings",
-      "module": "listings",
-      "name": "挂单聚合",
-      "authors": [
-        "RayRoad"
-      ],
-      "license": "MIT",
-      "version": "3.2.7",
-      "bundledFile": "listings/steam-market-listings-group.js",
-      "bundledBytes": 180861,
-      "sha256": "b9c27376197741117961371d25174ff8d96e97804c3517a04aa2303dffd56bcd",
-      "upstreamPath": "../steam-userscripts/steam-market-listings-group/steam-market-listings-group.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "calendar",
-      "module": "calendar",
-      "name": "个人日历",
-      "authors": [
-        "steam-card-view"
-      ],
-      "license": "MIT",
-      "version": "1.14.1",
-      "bundledFile": "calendar/steam-personal-calendar.js",
-      "bundledBytes": 380530,
-      "sha256": "c41b49f53345990e83ff6df579a4996d9fa93d7b3cd9ca58c3cbc6408e776993",
-      "upstreamPath": "../steam-userscripts/steam-personal-calendar/Steam-Personal-Calendar.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "replay",
-      "module": "replay",
-      "name": "年度回顾",
-      "authors": [
-        "SmallFork",
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.5.1",
-      "bundledFile": "replay/steam-replay-dashboard.js",
-      "bundledBytes": 208150,
-      "sha256": "b7ec1897c9362ce768fe9fe52987ce3d3b701ac230bc2c7388f19ab587aee374",
-      "upstreamPath": "../steam-userscripts/steam-replay-dashboard/steam-replay-dashboard.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "points",
-      "module": "points",
-      "name": "点数商店增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "2.8.0",
-      "bundledFile": "points/steam-points-shop-enhancer.js",
-      "bundledBytes": 180485,
-      "sha256": "d937153d4d774139fa3283d84e7b128b0adab170972a990da79ddd294cd676e3",
-      "upstreamPath": "../steam-userscripts/steam-points-shop-enhancer/steam-points-shop-enhancer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "wishlist",
-      "module": "wishlist",
-      "name": "愿望单侧栏",
-      "authors": [
-        "steam-card-view"
-      ],
-      "license": "MIT",
-      "version": "1.18.0",
-      "bundledFile": "wishlist/steam-wishlist-sidebar.js",
-      "bundledBytes": 871730,
-      "sha256": "4ab86b26c28b93177808b786698aec682dca56dcdd6942c1e907c5ccf6d226bd",
-      "upstreamPath": "../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Sidebar.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "cart",
-      "module": "cart",
-      "name": "购物车增强",
-      "authors": [
-        "steam-card-view"
-      ],
-      "license": "MIT",
-      "version": "1.7.0",
-      "bundledFile": "cart/steam-cart-enhanced.js",
-      "bundledBytes": 217382,
-      "sha256": "538b67762d681cbaabeb191eece16e919635f3d581a12b8b77477d5197077a79",
-      "upstreamPath": "../steam-userscripts/steam-cart-enhanced/steam-cart-enhanced.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "workshop",
-      "module": "workshop",
-      "name": "创意工坊增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.8.3",
-      "bundledFile": "workshop/steam-workshop-enhancer.js",
-      "bundledBytes": 266128,
-      "sha256": "79ae5903e30d77b3e7bbbce8639e35e5365667802f53e3f31a87e5614599946d",
-      "upstreamPath": "../steam-userscripts/steam-workshop-enhancer/steam-workshop-enhancer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "steamdb",
-      "module": "steamdb",
-      "name": "SteamDB 增强",
-      "authors": [
-        "SmallFork"
-      ],
-      "license": "MIT",
-      "version": "1.1.2",
-      "bundledFile": "steamdb/steamdb-freepackages-sorter.js",
-      "bundledBytes": 90596,
-      "sha256": "c4ef2b60d948328aaa9fd005d1ac3e273236e1a4c69693329225cce8a2d396d3",
-      "upstreamPath": "../steam-userscripts/steamdb-freepackages-enhancer/steamdb-freepackages-sorter.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "nexusmods",
-      "module": "nexusmods",
-      "name": "Nexus Mods 增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.5.0",
-      "bundledFile": "nexusmods/nexusmods-enhancer.js",
-      "bundledBytes": 344953,
-      "sha256": "e0ac9f86f0cb094e1f28380d6ffde90d8f5baa8c011e1572719a189f60a8530a",
-      "upstreamPath": "../steam-userscripts/nexusmods-enhancer/nexusmods-enhancer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "epic",
-      "module": "epic",
-      "name": "Epic 平台增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.3.0",
-      "bundledFile": "epic/epic-platform-enhancer.js",
-      "bundledBytes": 140604,
-      "sha256": "6c42105bd9635ed7520dc8b3173c5611065ee71ba94fd28c795989caa24579cb",
-      "upstreamPath": "../steam-userscripts/game-plant-export-script/epic-platform-enhancer/epic-platform-enhancer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "profile",
-      "module": "profile",
-      "name": "个人主页增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.20.0",
-      "bundledFile": "profile/steam-profile-beautifier.js",
-      "bundledBytes": 305469,
-      "sha256": "075dabf03175c37a9498b62e908f85a5162a52e5af34b63d310879603a0f5d8f",
-      "upstreamPath": "../steam-userscripts/steam-profile-beautifier/steam-profile-beautifier.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "review",
-      "module": "review",
-      "name": "评测编辑器",
-      "authors": [
-        "SmallFork"
-      ],
-      "license": "MIT",
-      "version": "1.0.2",
-      "bundledFile": "review/steam-recommend-editor.js",
-      "bundledBytes": 81561,
-      "sha256": "494d43b82a43f94f1c9957937f63c71b4b68a0f981651fadf26313bcee4984b7",
-      "upstreamPath": "../steam-userscripts/steam-recommend-editor/steam-recommend-editor.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "ea",
-      "module": "ea",
-      "name": "EA 平台增强",
-      "authors": [
-        "SmallRob"
-      ],
-      "license": "MIT",
-      "version": "1.1.0",
-      "bundledFile": "ea/ea-platform-enhancer.js",
-      "bundledBytes": 99874,
-      "sha256": "08fb9f391abbba653f64c8edc9eb00f3bed054b33c9985fa1d5c38b6a02b6e43",
-      "upstreamPath": "../steam-userscripts/game-plant-export-script/ea-platform-enhancer/ea-platform-enhancer.user.js",
-      "upstreamExists": true,
-      "via": "ext"
-    },
-    {
-      "id": "activity-style",
-      "module": "activity",
-      "name": "好友动态美化",
-      "authors": [
-        "SmallFork"
-      ],
-      "license": "MIT",
-      "version": "1.3.6",
-      "bundledFile": "",
-      "bundledBytes": 0,
-      "sha256": "",
-      "upstreamPath": "../steam-userscripts/steam-activity/steam-activity-style/steam-activity-style.user.js",
-      "upstreamExists": true,
-      "via": "merged"
-    },
-    {
-      "id": "wishlistpage",
-      "module": "wishlistpage",
-      "name": "愿望单页内增强",
-      "authors": [
-        "beerlee"
-      ],
-      "license": "MIT",
-      "version": "2.10",
-      "bundledFile": "",
-      "bundledBytes": 0,
-      "sha256": "606405d30022060f9b9b973b0a6b45fb214fa14d1620b905bb6173d556065342",
-      "upstreamPath": "../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Enhancer.js",
-      "upstreamExists": true,
-      "via": "userscripts"
     },
     {
       "id": "tagfilter",
@@ -433,14 +425,32 @@
       "authors": [
         "Jerre Jiang"
       ],
+      "upstreamAuthor": "",
       "license": "MIT",
-      "version": "1.3.0",
+      "version": "",
       "bundledFile": "",
-      "bundledBytes": 0,
-      "sha256": "366bd0a0d951f0dfad24482c22a730b758f7c9c85dbe76409ce20fdc90df46cf",
+      "bundledBytes": 82175,
+      "sha256": "ff661bac08c48390749386af867a351a2bb891f8786e82cf5de0f584d55a4145",
       "upstreamPath": "../steam-userscripts/steam-tag-filter/steam-tag-filter.js",
       "upstreamExists": true,
-      "via": "userscripts"
+      "via": "legacy-userscripts"
+    },
+    {
+      "id": "wishlistpage",
+      "module": "wishlistpage",
+      "name": "愿望单页内增强",
+      "authors": [
+        "beerlee"
+      ],
+      "upstreamAuthor": "",
+      "license": "MIT",
+      "version": "",
+      "bundledFile": "modules/vendor/Steam-Wishlist-Enhancer.js",
+      "bundledBytes": 324197,
+      "sha256": "7848a824368b9fb816036d67d2c083bf9f01d2badb325f10b744bbc04e13e260",
+      "upstreamPath": "../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Enhancer.js",
+      "upstreamExists": true,
+      "via": "legacy-userscripts"
     },
     {
       "id": "registerkey",
@@ -449,14 +459,131 @@
       "authors": [
         "beerlee"
       ],
+      "upstreamAuthor": "beerlee",
       "license": "MIT",
       "version": "1.1.3",
-      "bundledFile": "",
-      "bundledBytes": 0,
-      "sha256": "c55ce25a6cfccc406528f7ccdb9b35b384d36d818e645e56c127515cebb0f2ff",
-      "upstreamPath": "../steam-userscripts/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js",
+      "bundledFile": "vendor/Steam-Registerkey-Enhancer.js",
+      "bundledBytes": 46263,
+      "sha256": "1ce77f5e46a1ac7dd1629af55886bffd841a53f4151e0016cabf95a2fe6e6809",
+      "upstreamPath": "../steam-scriptcat-scripts/third-party/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js",
       "upstreamExists": true,
-      "via": "userscripts"
+      "via": "upstream"
+    },
+    {
+      "id": "cloud",
+      "module": "cloud",
+      "name": "云存档下载",
+      "authors": [
+        "DreamNya",
+        "SmallRob"
+      ],
+      "upstreamAuthor": "DreamNya / SmallRob (enhanced)",
+      "license": "MIT",
+      "version": "1.2.0",
+      "bundledFile": "modules/vendor/steam-account-cloud-save.js",
+      "bundledBytes": 20408,
+      "sha256": "f246bb8a421b16a02bd0e775bc68a192a528eebfaddb22c75db04abea02f65e7",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-account-cloud/steam-account-cloud-save.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "guide",
+      "module": "guide",
+      "name": "指南编辑器",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.1.3",
+      "bundledFile": "modules/vendor/steam-guide-editor.js",
+      "bundledBytes": 117685,
+      "sha256": "b03a5cd9b60a3c531adca8dbf73f2fa9aeb0eec7b1900e4a9b0b639eae9d330e",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-guide-editor/steam-guide-editor.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "showcase",
+      "module": "showcase",
+      "name": "展柜上传器",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "0.2.2",
+      "bundledFile": "modules/vendor/steam-showcase-uploader.js",
+      "bundledBytes": 74850,
+      "sha256": "b55078a66504601ab466a3c86954e7a4c53a038f2069f1680b6e6fb00bd012db",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-showcase-uploader/steam-showcase-uploader.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "collection",
+      "module": "collection",
+      "name": "收藏夹管理器",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.0.0",
+      "bundledFile": "modules/vendor/steam-collection-manager.js",
+      "bundledBytes": 46814,
+      "sha256": "b3c0703e47360a6b1459e4e3eff60b3e4fa6ce4e31af86724eacfe947e5a7d94",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-client-helper/steam-local-clients/steam-collection-manager/steam-collection-manager.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "notes",
+      "module": "notes",
+      "name": "笔记管理器",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "1.0.0",
+      "bundledFile": "modules/vendor/steam-notes-manager.js",
+      "bundledBytes": 54268,
+      "sha256": "186fb902301efc5521be92c7d58f188fde9d89edd325c848574c73479e6a8e65",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-client-helper/steam-local-clients/steam-notes-manager/steam-notes-manager.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "inventory",
+      "module": "inventory",
+      "name": "库存增强（第三方）",
+      "authors": [
+        "RayRoad"
+      ],
+      "upstreamAuthor": "",
+      "license": "MIT",
+      "version": "1.2.2",
+      "bundledFile": "modules/vendor/better-see-inventory.js",
+      "bundledBytes": 273918,
+      "sha256": "130889933890b3023edd7b8b5361e12b78ee64e47e8ddd3a46a0fcf2efa9746c",
+      "upstreamPath": "../steam-scriptcat-scripts/third-party/Better_SEE_Inventory/Better_SEE_Inventory.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
     }
+  ],
+  "warnings": [
+    "[libview] @resource delistedData 已由共享资源链提供（data/res-delisted.js），不重复注入",
+    "[libview] @resource humbleChoiceData 已由共享资源链提供（data/res-humble.js），不重复注入",
+    "[friend] @resource delistedData 已由共享资源链提供（data/res-delisted.js），不重复注入",
+    "[friend] @resource humbleChoiceData 已由共享资源链提供（data/res-humble.js），不重复注入",
+    "[activity] @resource delistedData 已由共享资源链提供（data/res-delisted.js），不重复注入",
+    "[license] @resource delistedData 已由共享资源链提供（data/res-delisted.js），不重复注入",
+    "[cloud] 按上游 @require 补入依赖：modules/vendor/deps/jszip-3.9.1.min.js",
+    "[cloud] 按上游 @require 补入依赖：data/req-ns-sglv-plugin-host.lib.js",
+    "[showcase] 按上游 @require 补入依赖：modules/vendor/deps/heic2any-0.0.4.min.js",
+    "[collection] 按上游 @require 补入依赖：data/req-ns-saa-auth.lib.js",
+    "[notes] 按上游 @require 补入依赖：data/req-ns-saa-auth.lib.js"
   ]
 }

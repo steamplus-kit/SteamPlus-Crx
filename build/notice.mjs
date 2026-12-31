@@ -19,18 +19,20 @@ export function renderNotice(root = ROOT) {
     byMod.get(s.module).push(s);
   }
   const L = [];
-  L.push('SteamKit CRX');
+  L.push('SteamPlus CRX');
   L.push('Copyright (c) 2026 Healer007 / SmallRob');
   L.push('');
   L.push('This project is licensed under the MIT License. See LICENSE for the full text.');
   L.push('');
   L.push('= Third-party notices ==============================');
   L.push('');
-  L.push('SteamKit bundles and adapts the following upstream userscripts.');
+  L.push('SteamPlus (formerly SteamKit) bundles and adapts the following upstream userscripts.');
   L.push('All bundled modules are distributed under the MIT License;');
   L.push('the family module (steam-family-analysis) was originally released');
   L.push('under GPL-3.0 by its author (SmallRob) and is re-licensed under MIT');
   L.push('for this project as of 2026-12-23.');
+  L.push('Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;');
+  L.push('the tagfilter and wishlistpage modules still come from the legacy userscripts repository.');
   L.push('');
   for (const m of reg.modules) {
     const ss = byMod.get(m.id) || [];

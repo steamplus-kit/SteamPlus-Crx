@@ -1,6 +1,21 @@
 # Changelog
 
-格式遵循 Keep a Changelog；版本号遵循 SemVer。2.20.0 是功能点化重构后的首个版本（全新仓）。
+格式遵循 Keep a Changelog；版本号遵循 SemVer。2.20.0 是功能点化重构后的首个版本（全新仓）；3.0.0 起品牌由 SteamKit 更名为 SteamPlus，主脚本源切换到组织上游仓库。
+
+## [3.0.0] - 2026-12-31
+
+### Added
+- 上游接入层重写（`build/upstream-config.mjs` + `build/sync-upstream.mjs`）：主脚本源改为组织上游仓库 `steamplus-kit/steam-scriptcat-scripts`（按目录领域组织），旧 `SteamKit-Crx/ext` 仅提供已 vendored 的依赖库、资源包、GM 垫片与 loopback 兼容脚本；`@require` / `@resource` 按映射表解析到本地依赖，缺失依赖在构建期显式报错。
+- 第三方 CDN 依赖本地缓存（`build/vendor-deps.mjs` + `upstream/vendor/`）：JSZip 3.9.1、heic2any 0.0.4 落盘并写入 `vendor-lock.json` 指纹，构建默认可离线复现。
+- 新增 6 个 Steam 域脚本模块（各含 1 个功能点，链级注入、全关即 0 注入）：云存档下载 `cloud`、指南编辑器 `guide`、展柜上传器 `showcase`、收藏夹管理器 `collection`、笔记管理器 `notes`、库存增强（第三方归档）`inventory`；需自建 Hub 服务或写入账户的 4 项默认关闭。
+- 新增页面规则：`store.cloud`（账户云存档）、`community.guide`（指南编辑）、`community.any`（社区兜底）。
+- `upstream/sources.json` 改为由 `build/sources.mjs` 从实际解析结果生成（源文件指纹、版本、打包体积），消除手写清单漂移。
+- 一条命令调试构建 `npm run debug`（`build/debug.mjs`）：依赖缓存 → 来源清单 → 注册表/i18n/NOTICE → 总校验 → 单测 → 调试包 + zip → Chrome / Edge 双通道 CDP 冒烟与截图报告。
+
+### Changed
+- 品牌层更名：扩展名、manifest、设置中心与弹窗文案、`_locales`、NOTICE、构建产物目录（`steamplus-crx-<版本>-debug`）统一为 **SteamPlus**；内部命名空间（`SK.*`、`sk.v2`、`--sk-*`、`__SK_*`）与既有功能点 id 保持不变，已安装用户的开关状态与更新链路不受影响。
+- 上游脚本基线整体抬升到组织上游最新版：游戏库收藏分析 2.62.1、家庭库分析 2.44.0、购物车增强 1.10.0、社区市场增强 3.10.4、个人主页美化 1.24.0、个人日历 1.17.0、Steam AI Agent 2.2.0 等；全部功能点门控补丁在新版源码上重新命中校验。
+- 注册表规模：31 个模块 / 106 个功能点 / 28 类页面。
 
 ## [2.20.0] - 2026-12-23
 

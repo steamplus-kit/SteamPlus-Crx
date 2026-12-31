@@ -1,23 +1,29 @@
 {
-  "name": "steamkit-crx-publish",
-  "version": "2.20.0",
-  "description": "SteamKit — feature-level Steam store & community enhancements for Chrome and Edge",
+  "name": "steamplus-crx",
+  "version": "3.0.0",
+  "description": "SteamPlus — feature-level Steam store & community enhancements for Chrome and Edge",
   "type": "module",
   "private": false,
   "license": "MIT",
   "author": "Healer007 / SmallRob",
-  "homepage": "https://github.com/",
+  "homepage": "https://steamplus.cn",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
+    "vendor": "node build/vendor-deps.mjs",
+    "sources": "node build/sources.mjs",
     "registry": "node build/registry.mjs",
     "i18n": "node build/i18n.mjs",
     "notice": "node build/notice.mjs",
-    "prepare:gen": "node build/registry.mjs && node build/i18n.mjs && node build/notice.mjs",
+    "prepare:gen": "node build/sources.mjs && node build/registry.mjs && node build/i18n.mjs && node build/notice.mjs",
     "verify": "node build/verify.mjs",
     "test": "node --test tests/*.spec.mjs",
     "build": "npm run prepare:gen && npm run verify",
-    "pack:debug": "node build/debug-pack.mjs"
+    "pack:debug": "node build/debug-pack.mjs",
+    "smoke": "node scripts/verify-browser-cdp.mjs",
+    "debug": "node build/debug.mjs",
+    "debug:offline": "node build/debug.mjs --offline",
+    "debug:no-browser": "node build/debug.mjs --no-browser"
   }
 }
