@@ -20,7 +20,7 @@ export function renderRegistry(root = ROOT) {
   }));
   const modules = reg.modules.map((m) => ({
     id: m.id, name: m.name, group: m.group, runAt: m.runAt, world: m.world || 'ISOLATED',
-    authors: m.authors, license: m.license, source: m.source,
+    authors: m.authors, license: m.license, source: m.source, sourceUrl: m.sourceUrl || '',
   }));
   const features = reg.features.map((f) => ({
     id: f.id, name: f.name, module: f.module, group: f.group, desc: f.desc,

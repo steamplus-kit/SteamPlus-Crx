@@ -15,6 +15,7 @@ const TEXT = {
     page: '帮助',
     openSettings: '打开设置中心',
     overview: '功能点总览',
+    scale: '当前规模',
     overviewLine: (r, on) => `${r.modules.length} 个模块 · ${r.features.length} 项功能点 · ${r.pages.length} 类页面 · 当前已开启 ${on} 项`,
     defaultOff: '默认关闭的模块',
     switches: '开关与生效机制',
@@ -54,6 +55,7 @@ const TEXT = {
     page: 'Help',
     openSettings: 'Open settings',
     overview: 'Feature overview',
+    scale: 'Current scale',
     overviewLine: (r, on) => `${r.modules.length} modules · ${r.features.length} features · ${r.pages.length} page rules · ${on} enabled now`,
     defaultOff: 'Modules off by default',
     switches: 'How switches work',
@@ -96,6 +98,13 @@ function moduleName(id) {
   return m ? app.t(`module.${id}.name`) : id;
 }
 
+/** 仓库地址在表格里显示为「owner/repo」，完整地址仍是链接目标 */
+function repoLabel(url) {
+  const s = String(url || '');
+  if (!s) return '—';
+  return s.replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\/+$/, '');
+}
+
 function card(title, ...children) {
   return h(doc, 'section', { class: 'about-card' }, h(doc, 'h3', { text: title }), ...children);
 }
@@ -121,7 +130,7 @@ function render() {
   });
   root.appendChild(card(L.overview,
     h(doc, 'div', { class: 'kv' },
-      h(doc, 'span', { text: L.overview }), h(doc, 'b', { text: L.overviewLine(reg, enabled) }),
+      h(doc, 'span', { text: L.scale }), h(doc, 'b', { text: L.overviewLine(reg, enabled) }),
       h(doc, 'span', { text: L.defaultOff }), h(doc, 'b', { text: offModules.map((m) => moduleName(m.id)).join('、') || '—' }),
     )));
 
@@ -137,7 +146,7 @@ function render() {
       h(doc, 'td', { text: moduleName(id) }),
       h(doc, 'td', { text: (m.authors || []).join('、') }),
       h(doc, 'td', { text: m.license || 'MIT' }),
-      h(doc, 'td', {}, h(doc, 'a', { href: m.sourceUrl, target: '_blank', rel: 'noreferrer noopener', text: m.sourceUrl })),
+      h(doc, 'td', {}, h(doc, 'a', { href: m.sourceUrl, target: '_blank', rel: 'noreferrer noopener', text: repoLabel(m.sourceUrl) })),
       h(doc, 'td', { text: dflt }),
       h(doc, 'td', { text: writes ? L.riskWrite : L.riskNormal }),
     );
