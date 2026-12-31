@@ -207,7 +207,7 @@ export function readUpstreamFile(dirs, rel) {
 export function readVendorFile(rel) {
   const abs = path.join(VENDOR_DIR, rel);
   if (!fs.existsSync(abs)) {
-    throw new Error(`外部仓库脚本未缓存：${abs}\n请先运行 node build/vendor-deps.mjs（联网拉取并写入 vendor-lock.json）。`);
+    throw new Error(`外部仓库脚本未缓存：${abs}\n请先运行 bun build/vendor-deps.mjs（联网拉取并写入 vendor-lock.json）。`);
   }
   const text = fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
   return { abs, text, header: parseUserscriptHeader(text) };

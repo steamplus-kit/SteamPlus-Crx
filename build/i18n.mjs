@@ -2,7 +2,7 @@
 // - 从注册表生成 module.* / feature.* / page.* 文案，写入 src/i18n/zh-CN.json（生成段覆盖，手写段保留）
 // - en-US.json：手写维护，缺键回落 zh-CN；verify 只要求 ui.* 覆盖率 ≥ 阈值
 // - 生成 _locales/zh_CN|en_US/messages.json（扩展名 / 描述）
-// 用法: node build/i18n.mjs [--root <dir>] [--check]
+// 用法: bun build/i18n.mjs [--root <dir>] [--check]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,5 +1,5 @@
 // 零依赖标准 ZIP 生成器（Deflate 压缩 + CRC32，zip 根直接是扩展文件，不套顶层目录）
-// 用法：node build/zip-pack.mjs <源目录> <输出.zip>
+// 用法：bun build/zip-pack.mjs <源目录> <输出.zip>
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';

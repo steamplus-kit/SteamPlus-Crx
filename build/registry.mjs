@@ -1,5 +1,5 @@
 // features.index.json → src/core/registry.generated.js
-// 用法: node build/registry.mjs [--root <dir>]
+// 用法: bun build/registry.mjs [--root <dir>]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

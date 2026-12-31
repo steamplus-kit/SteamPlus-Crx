@@ -1,7 +1,6 @@
-// 构建期总校验：node build/verify.mjs [--root <dir>]
+// 构建期总校验：bun build/verify.mjs [--root <dir>]
 // 任何一条 ✗ 即退出码 1；! 为警告不阻断。
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readJson, validate, validateSources, paths, DOMAINS } from './lib/registry-check.mjs';
@@ -90,14 +89,14 @@ function main() {
   // 3) 生成物一致性
   const gen = renderRegistry(ROOT);
   const onDisk = readText(P.generated);
-  if (!onDisk) bad('registry.generated', 'missing — run node build/registry.mjs');
-  else if (onDisk !== gen.text) bad('registry.generated', 'out of date — run node build/registry.mjs');
+  if (!onDisk) bad('registry.generated', 'missing — run bun build/registry.mjs');
+  else if (onDisk !== gen.text) bad('registry.generated', 'out of date — run bun build/registry.mjs');
   else ok('registry.generated', 'up to date');
 
   // 4) NOTICE
   const notice = readText(P.notice);
-  if (!notice) bad('notice', 'NOTICE missing — run node build/notice.mjs');
-  else if (notice !== renderNotice(ROOT)) bad('notice', 'out of date — run node build/notice.mjs');
+  if (!notice) bad('notice', 'NOTICE missing — run bun build/notice.mjs');
+  else if (notice !== renderNotice(ROOT)) bad('notice', 'out of date — run bun build/notice.mjs');
   else ok('notice', 'matches registry');
 
   // 5) i18n
@@ -105,7 +104,7 @@ function main() {
   const zhDisk = readText(path.join(P.i18nDir, 'zh-CN.json'));
   const enDisk = readText(path.join(P.i18nDir, 'en-US.json'));
   if (!zhDisk) bad('i18n', 'src/i18n/zh-CN.json missing');
-  else if (zhDisk !== JSON.stringify(i18n.zh, null, 2) + '\n') bad('i18n', 'zh-CN.json out of date — run node build/i18n.mjs');
+  else if (zhDisk !== JSON.stringify(i18n.zh, null, 2) + '\n') bad('i18n', 'zh-CN.json out of date — run bun build/i18n.mjs');
   else if (i18n.report.zhCovered !== i18n.report.zhGenerated) bad('i18n', `zh coverage ${i18n.report.zhCovered}/${i18n.report.zhGenerated}`);
   else ok('i18n.zh', `${i18n.report.zhCovered}/${i18n.report.zhGenerated} keys`);
   if (!enDisk) bad('i18n', 'src/i18n/en-US.json missing');
@@ -117,7 +116,7 @@ function main() {
     if (i18n.report.enFeatureNames < i18n.report.enFeatureTotal) warn('i18n.en', `feature names fallback to zh-CN: ${i18n.report.enFeatureTotal - i18n.report.enFeatureNames}`);
   }
   for (const loc of ['zh_CN', 'en_US']) {
-    if (!fs.existsSync(path.join(P.root, '_locales', loc, 'messages.json'))) bad('_locales', `${loc}/messages.json missing — run node build/i18n.mjs`);
+    if (!fs.existsSync(path.join(P.root, '_locales', loc, 'messages.json'))) bad('_locales', `${loc}/messages.json missing — run bun build/i18n.mjs`);
   }
   if (fs.existsSync(path.join(P.root, '_locales', 'zh_CN', 'messages.json'))) ok('_locales', 'zh_CN / en_US');
 
@@ -133,7 +132,7 @@ function main() {
   if (nonMit.length) bad('license', `${nonMit.length} features non-MIT: ${nonMit.map((f) => f.id).join(',')}`);
   else ok('license', `MIT × ${reg.features.length}`);
 
-  // 7.1) JS 语法检查（node --check，ESM）
+  // 7.1) JS 语法检查（Bun.Transpiler 只解析不执行；bun --check 会直接运行文件）
   {
     const files = [];
     const walk = (d) => {
@@ -146,11 +145,12 @@ function main() {
     walk(path.join(ROOT, 'src'));
     walk(path.join(ROOT, 'build'));
     const bads = [];
+    const transpiler = new Bun.Transpiler({ loader: 'js' });
     for (const f of files) {
       if (f.endsWith('registry.generated.js')) continue;
-      try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { bads.push(path.relative(ROOT, f)); }
+      try { transpiler.transformSync(fs.readFileSync(f, 'utf8')); } catch (e) { bads.push(path.relative(ROOT, f)); }
     }
-    if (bads.length) bad('syntax', `node --check failed: ${bads.join(', ')}`);
+    if (bads.length) bad('syntax', `syntax check failed: ${bads.join(', ')}`);
     else ok('syntax', `${files.length - 1} JS/MJS files checked`);
   }
 
@@ -221,8 +221,8 @@ function main() {
   }
 
   // 9) 文档契约
-  for (const d of ['功能点拆分方案.md', '功能点化实现方案-v2.md', '重构落点规划-v2.20.md', '架构加固与扩展点-v2.20.md']) {
-    if (!fs.existsSync(path.join(P.docs, d))) warn('docs', `${d} missing`);
+  for (const d of ['ARCHITECTURE.md', 'docs/architecture/feature-switching.md', 'docs/architecture/upstream-build.md']) {
+    if (!fs.existsSync(path.join(P.root, d))) warn('docs', `${d} missing`);
   }
 
   // ---- report ----

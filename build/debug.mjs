@@ -1,5 +1,5 @@
 // 一条命令调试构建（SteamPlus）：
-//   node build/debug.mjs [--offline] [--no-browser] [--browsers=chrome,edge] [--skip-tests]
+//   bun build/debug.mjs [--offline] [--no-browser] [--browsers=chrome,edge] [--skip-tests]
 // 步骤：第三方依赖缓存 → 上游来源清单 → 注册表/i18n/NOTICE 生成 → 总校验 → 单测
 //       → 调试包（dist/steamplus-crx-<版本>-debug + zip）→ 浏览器 CDP 冒烟（Chrome / Edge）→ 汇总报告
 import fs from 'node:fs';
@@ -70,7 +70,7 @@ if (!failed && !runNode('notice', ['build/notice.mjs'])) fail('NOTICE 生成失�
 
 // 3. 校验 + 单测
 if (!failed && !runNode('verify', ['build/verify.mjs'])) fail('总校验未通过');
-if (!failed && !SKIP_TESTS && !runNode('test', ['--test', 'tests/registry.spec.mjs', 'tests/core.spec.mjs', 'tests/migrate.spec.mjs', 'tests/boot.spec.mjs'])) fail('单元测试未通过');
+if (!failed && !SKIP_TESTS && !runNode('test', ['test', '--timeout', '60000', './tests/registry.spec.mjs', './tests/core.spec.mjs', './tests/migrate.spec.mjs', './tests/boot.spec.mjs'])) fail('单元测试未通过');
 
 // 4. 调试包
 let packInfo = null;

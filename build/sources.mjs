@@ -1,5 +1,5 @@
 // 上游来源清单生成：upstream/sources.json（NOTICE 与 verify 的唯一来源清单）
-//  用法：node build/sources.mjs [--check]
+//  用法：bun build/sources.mjs [--check]
 //  条目由 build/sync-upstream.mjs 的同一套解析逻辑生成（主脚本源、版本、指纹、打包后体积），
 //  避免手写清单与实际构建漂移。
 import fs from 'node:fs';
@@ -32,7 +32,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const text = JSON.stringify(next, null, 2) + '\n';
   if (check) {
     const cur = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
-    if (cur !== text) { console.error('[sources] upstream/sources.json 与上游不一致，请运行 node build/sources.mjs'); process.exitCode = 1; }
+    if (cur !== text) { console.error('[sources] upstream/sources.json 与上游不一致，请运行 bun build/sources.mjs'); process.exitCode = 1; }
     else console.log(`[sources] ok · ${next.sources.length} 条`);
   } else {
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
