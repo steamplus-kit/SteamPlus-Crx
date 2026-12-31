@@ -1,49 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SteamPlus">
   <title>SteamPlus</title>
-  <!-- 产品标识母版（single source of truth）：
-       · 产品页 hero / 顶栏 / favicon 直接内联本文件内容
-       · 扩展 icons/icon{16,48,128}.png 由本文件渲染生成
-       改这里 = 改全部出现位置。 -->
   <defs>
-    <!-- 主渐变：亮青蓝 → 深空蓝，对角光感。
-         用 objectBoundingBox 让渐变端点精确落在方块对角（左上青、右下深空），
-         浏览器与 sharp/librsvg 渲染一致；改 userSpaceOnUse 会因向量越界导致角部不饱和。 -->
-    <linearGradient id="skBg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+    <linearGradient id="spBg" x1="0.06" y1="0.04" x2="0.94" y2="0.96" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#061224"/>
+      <stop offset="0.46" stop-color="#0a2952"/>
+      <stop offset="0.8" stop-color="#03629c"/>
+      <stop offset="1" stop-color="#0284c7"/>
+    </linearGradient>
+    <radialGradient id="spGlow" cx="0.64" cy="0.64" r="0.65">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spRim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.5"/>
+      <stop offset="0.32" stop-color="#7dd3fc" stop-opacity="0.9"/>
+      <stop offset="0.68" stop-color="#0ea5e9" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#67e8f9" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="spRibbonTop" x1="0.08" y1="0.72" x2="0.96" y2="0.18" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="0.44" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+    <linearGradient id="spRibbonBot" x1="0.04" y1="0.82" x2="0.92" y2="0.28" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#67e8f9"/>
-      <stop offset=".3" stop-color="#0ea5e9"/>
-      <stop offset=".75" stop-color="#1e293b"/>
-      <stop offset="1" stop-color="#0f172a"/>
+      <stop offset="0.56" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
     </linearGradient>
-    <!-- 符号渐变：纯白 → 淡蓝，让管道有体积（沿符号自身包围盒对角） -->
-    <linearGradient id="skSym" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".6" stop-color="#bae6fd"/>
-      <stop offset="1" stop-color="#7dd3fc"/>
+    <linearGradient id="spFoldTop" x1="0" y1="0.5" x2="1" y2="0.5" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#0284c7" stop-opacity="0.12"/>
     </linearGradient>
-    <!-- 顶部弧形光泽（竖直，覆盖顶部约 62%） -->
-    <linearGradient id="skShine" x1="0.5" y1="0" x2="0.5" y2="0.625" gradientUnits="objectBoundingBox">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="spFoldBot" x1="1" y1="0.5" x2="0" y2="0.5" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#0284c7" stop-opacity="0.12"/>
     </linearGradient>
   </defs>
 
-  <!-- 主体圆角方块 -->
-  <rect width="64" height="64" rx="14" fill="url(#skBg)"/>
+  <rect width="64" height="64" rx="15" fill="url(#spBg)"/>
+  <rect width="64" height="64" rx="15" fill="url(#spGlow)"/>
+  <rect x="0.7" y="0.7" width="62.6" height="62.6" rx="14.3" fill="none" stroke="url(#spRim)" stroke-width="1.3"/>
 
-  <!-- 顶部光泽 -->
-  <rect width="64" height="64" rx="14" fill="url(#skShine)"/>
+  <!-- Translucent inner ribbon folds -->
+  <path d="M12.2 29.5 C11.1 36.4, 17.8 41.3, 28.4 41.8 C20.8 39.0, 16.6 34.6, 17.7 29.4 Z"
+        fill="url(#spFoldTop)"/>
+  <path d="M51.8 34.5 C52.9 27.6, 46.2 22.7, 35.6 22.2 C43.2 25.0, 47.4 29.4, 46.3 34.6 Z"
+        fill="url(#spFoldBot)"/>
 
-  <!-- 边框亮线 -->
-  <rect width="63" height="63" x="0.5" y="0.5" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="1"/>
+  <!-- Upper aerodynamic S-flow ribbon -->
+  <path d="M52.6 15.2 C42.0 9.0, 21.0 9.8, 13.2 20.8 C9.2 26.6, 10.1 34.5, 16.3 38.6 C13.7 33.5, 15.9 27.2, 24.0 23.4 C32.1 19.6, 43.6 17.8, 52.2 16.5 C53.2 16.3, 53.5 15.7, 52.6 15.2 Z"
+        fill="url(#spRibbonTop)"/>
 
-  <!-- 核心符号：正向 S（上碗开口朝右、下碗开口朝左，中段经中线自然过渡）
-       上碗：右上端点 → 越过顶部 → 左端；中段：左端斜向下到右端；下碗：绕底部回左下端点
-       三段在接点处切线均为竖直，因此转折平滑无棱角。 -->
-  <!-- 暗色描边打底：在左上亮青色区域把笔画“托”出来，形成压印般的立体边缘 -->
-  <path d="M41 24.5 C41 13.8, 23 13.8, 23 24.5 C23 31, 41 33, 41 39.5 C41 50.2, 23 50.2, 23 39.5"
-        fill="none" stroke="#062a45" stroke-opacity=".32" stroke-width="8.2"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 24.5 C41 13.8, 23 13.8, 23 24.5 C23 31, 41 33, 41 39.5 C41 50.2, 23 50.2, 23 39.5"
-        fill="none" stroke="url(#skSym)" stroke-width="6"
-        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lower aerodynamic S-flow ribbon -->
+  <path d="M11.4 48.8 C22.0 55.0, 43.0 54.2, 50.8 43.2 C54.8 37.4, 53.9 29.5, 47.7 25.4 C50.3 30.5, 48.1 36.8, 40.0 40.6 C31.9 44.4, 20.4 46.2, 11.8 47.5 C10.8 47.7, 10.5 48.3, 11.4 48.8 Z"
+        fill="url(#spRibbonBot)"/>
+
+  <!-- Central bold rounded Plus (+) -->
+  <g fill="#06162d" fill-opacity="0.32" transform="translate(0, 1)">
+    <rect x="28.1" y="20.8" width="7.8" height="22.4" rx="3.1"/>
+    <rect x="20.8" y="28.1" width="22.4" height="7.8" rx="3.1"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="28.4" y="21.1" width="7.2" height="21.8" rx="2.8"/>
+    <rect x="21.1" y="28.4" width="21.8" height="7.2" rx="2.8"/>
+  </g>
 </svg>

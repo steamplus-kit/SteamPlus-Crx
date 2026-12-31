@@ -1,4 +1,9 @@
-<h1 align="center">SteamPlus</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../.github/banner/zh-dark.webp">
+    <img src="../../.github/banner/zh-light.webp" alt="SteamPlus：增强 Steam 商店与社区的模块化 Chrome / Edge 扩展" width="100%">
+  </picture>
+</p>
 
 <p align="center">
   <a href="../../README.md">English</a> |
