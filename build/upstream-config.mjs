@@ -25,7 +25,7 @@ export const DIRS = {
   upstream: resolveDir('SP_UPSTREAM_DIR', ['../steam-scriptcat-scripts']),
   /** 旧扩展产物树（依赖库 / 资源包 / gm-shim / scripts-meta / loopback） */
   legacyExt: resolveDir('SP_LEGACY_EXT_DIR', ['../SteamKit-Crx/ext']),
-  /** 旧用户脚本仓（新上游未收录的 tagfilter / wishlistpage 脚本源） */
+  /** 旧用户脚本仓（新上游未收录的 wishlistpage 脚本源） */
   legacyUserscripts: resolveDir('SP_LEGACY_US_DIR', ['../steam-userscripts']),
   /** 组织命名空间仓库（steamplus-kit 自家 libs 与 data） */
   namespace: resolveDir('SP_NAMESPACE_DIR', ['../steam-namespace']),
@@ -52,13 +52,13 @@ export const LEGACY_PACK_SOURCES = {
   license: { upstream: 'steam-account-history/Steam-License-Classifier/Steam-License-Classifier.user.js' },
   spending: { upstream: 'steam-account-history/Steam-Spending-History-Classifier/Steam-Spending-History-Classifier.user.js' },
   refund: { upstream: 'steam-refund-radar/steam-refund-radar.user.js' },
-  freelib: { upstream: 'steam-free-library-helper/steam-free-library-helper.js' },
+  freelib: { upstream: 'steam-free-library/steam-free-library.user.js' },
   badges: { upstream: 'steam-badge-atlas/steam-badges-card-view.user.js', badgesGridBase: true },
   family: { upstream: 'steam-family-analysis/steam-family-game-analysis.user.js' },
   friend: { upstream: 'steam-friend-manager/steam-friend-manager.user.js' },
   libview: { upstream: 'steam-game-library-viewer/steam-game-library-viewer.user.js' },
   market: { upstream: 'steam-market-enhancer/steam-market-enhancer.user.js' },
-  listings: { upstream: 'third-party/steam-market-listings-group/steam-market-listings-group.user.js' },
+  listings: { upstream: 'steam-market-listings-group/steam-market-listings-group.user.js' },
   calendar: { upstream: 'steam-personal-calendar/Steam-Personal-Calendar.user.js' },
   replay: { upstream: 'steam-replay-dashboard/steam-replay-dashboard.user.js' },
   points: { upstream: 'steam-points-shop-enhancer/steam-points-shop-enhancer.user.js' },
@@ -76,7 +76,7 @@ export const LEGACY_PACK_SOURCES = {
 /** 新上游独有、但不在旧 scripts-meta 里的自定义链脚本源 */
 export const CUSTOM_PACK_SOURCES = {
   registerkey: { upstream: 'third-party/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js', out: 'vendor/Steam-Registerkey-Enhancer.js' },
-  tagfilter: { legacyUserscripts: 'steam-tag-filter/steam-tag-filter.js' },
+  tagfilter: { upstream: 'third-party/steam-tag-filter/steam-tag-filter.js' },
   wishlistpage: { legacyUserscripts: 'steam-wishlist-exporter/Steam-Wishlist-Enhancer.js', out: 'modules/vendor/Steam-Wishlist-Enhancer.js' },
 };
 
@@ -87,7 +87,7 @@ export const NEW_PACKS = [
   { pack: 'showcase', module: 'showcase', upstream: 'steam-showcase-uploader/steam-showcase-uploader.user.js', out: 'modules/vendor/steam-showcase-uploader.js' },
   { pack: 'collection', module: 'collection', upstream: 'steam-client-helper/steam-local-clients/steam-collection-manager/steam-collection-manager.user.js', out: 'modules/vendor/steam-collection-manager.js' },
   { pack: 'notes', module: 'notes', upstream: 'steam-client-helper/steam-local-clients/steam-notes-manager/steam-notes-manager.user.js', out: 'modules/vendor/steam-notes-manager.js' },
-  { pack: 'inventory', module: 'inventory', upstream: 'third-party/Better_SEE_Inventory/Better_SEE_Inventory.user.js', out: 'modules/vendor/better-see-inventory.js' },
+  { pack: 'inventory', module: 'inventory', upstream: 'better-see-inventory/better-see-inventory.user.js', out: 'modules/vendor/better-see-inventory.js' },
   { pack: 'sonkwo', module: 'sonkwo', upstream: 'game-plant-export-script/sonkwo-platform-enhancer/sonkwo-platform-enhancer.user.js', out: 'modules/vendor/sonkwo-platform-enhancer.js' },
 ];
 

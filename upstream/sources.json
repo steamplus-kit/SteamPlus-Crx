@@ -99,9 +99,9 @@
       "license": "MIT",
       "version": "3.2.9",
       "bundledFile": "listings/steam-market-listings-group.js",
-      "bundledBytes": 193666,
-      "sha256": "ea49ec5b265a8bd2c9da0ff8a1645dfb1179282153d17f6a0c1127986a4c26fe",
-      "upstreamPath": "../steam-scriptcat-scripts/third-party/steam-market-listings-group/steam-market-listings-group.user.js",
+      "bundledBytes": 193462,
+      "sha256": "18c8c1098c67e11911b2079b130ea5874f4397cec2f7464dc26ddf1602df3e7d",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-market-listings-group/steam-market-listings-group.user.js",
       "upstreamExists": true,
       "via": "upstream"
     },
@@ -275,7 +275,7 @@
       "bundledFile": "freelib/steam-free-library-helper.js",
       "bundledBytes": 141539,
       "sha256": "d2a5a77146d1bb96ffed8e0565a91693ba21ee955f493ebe24b1540c70b3d684",
-      "upstreamPath": "../steam-scriptcat-scripts/steam-free-library-helper/steam-free-library-helper.js",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-free-library/steam-free-library.user.js",
       "upstreamExists": true,
       "via": "upstream"
     },
@@ -431,9 +431,9 @@
       "bundledFile": "",
       "bundledBytes": 82193,
       "sha256": "ff661bac08c48390749386af867a351a2bb891f8786e82cf5de0f584d55a4145",
-      "upstreamPath": "../steam-userscripts/steam-tag-filter/steam-tag-filter.js",
+      "upstreamPath": "../steam-scriptcat-scripts/third-party/steam-tag-filter/steam-tag-filter.js",
       "upstreamExists": true,
-      "via": "legacy-userscripts"
+      "via": "upstream"
     },
     {
       "id": "wishlistpage",
@@ -567,8 +567,8 @@
       "version": "1.2.2",
       "bundledFile": "modules/vendor/better-see-inventory.js",
       "bundledBytes": 273918,
-      "sha256": "130889933890b3023edd7b8b5361e12b78ee64e47e8ddd3a46a0fcf2efa9746c",
-      "upstreamPath": "../steam-scriptcat-scripts/third-party/Better_SEE_Inventory/Better_SEE_Inventory.user.js",
+      "sha256": "741c62b172c5704ec6d3fa00fe111e579a2803c5effc75d0c8cde9e3318eb6b3",
+      "upstreamPath": "../steam-scriptcat-scripts/better-see-inventory/better-see-inventory.user.js",
       "upstreamExists": true,
       "via": "upstream"
     },

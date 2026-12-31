@@ -11,7 +11,7 @@ the family module (steam-family-analysis) was originally released
 under GPL-3.0 by its author (SmallRob) and is re-licensed under MIT
 for this project as of 2026-12-23.
 Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;
-the tagfilter and wishlistpage modules still come from the legacy userscripts repository.
+the wishlistpage module still comes from the legacy userscripts repository.
 The psplus, tidy and keyscan modules are bundled from their own repositories,
 independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.json.
 
@@ -43,7 +43,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    authors : Jerre Jiang
    license : MIT
    source  : steam-tag-filter
-   upstream: tagfilter v1.3.0 [legacy-userscripts] ../steam-userscripts/steam-tag-filter/steam-tag-filter.js
+   upstream: tagfilter v1.3.0 [upstream] ../steam-scriptcat-scripts/third-party/steam-tag-filter/steam-tag-filter.js
 
 ## account — 入库与消费
    authors : SmallFork, SmallRob
@@ -75,7 +75,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    authors : RayRoad
    license : MIT
    source  : steam-market-listings-group
-   upstream: listings v3.2.9 [upstream] ../steam-scriptcat-scripts/third-party/steam-market-listings-group/steam-market-listings-group.user.js
+   upstream: listings v3.2.9 [upstream] ../steam-scriptcat-scripts/steam-market-listings-group/steam-market-listings-group.user.js
 
 ## badges — 徽章卡片视图
    authors : SmallRob
@@ -134,8 +134,8 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
 ## freelib — 免费入库助手
    authors : SmallRob
    license : MIT
-   source  : steam-free-library-helper
-   upstream: freelib v3.0.0 [upstream] ../steam-scriptcat-scripts/steam-free-library-helper/steam-free-library-helper.js
+   source  : steam-free-library
+   upstream: freelib v3.0.0 [upstream] ../steam-scriptcat-scripts/steam-free-library/steam-free-library.user.js
 
 ## ai — Steam AI 助手
    authors : SmallRob
@@ -201,7 +201,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    authors : RayRoad
    license : MIT
    source  : Better_SEE_Inventory
-   upstream: inventory v1.2.2 [upstream] ../steam-scriptcat-scripts/third-party/Better_SEE_Inventory/Better_SEE_Inventory.user.js
+   upstream: inventory v1.2.2 [upstream] ../steam-scriptcat-scripts/better-see-inventory/better-see-inventory.user.js
 
 ## sonkwo — 杉果平台增强
    authors : SmallRob
