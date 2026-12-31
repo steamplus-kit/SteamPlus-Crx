@@ -64,13 +64,19 @@ test('i18n: zh-CN covers all generated keys; en-CN has ui keys', () => {
   assert.equal(r.report.enUiCovered, r.report.enUiTotal);
 });
 
-test('version is 3.1.0 in pkg / registry / manifest / changelog', () => {
+test('version is 3.1.0 across workspaces / registry / manifest / version.ts / changelog', () => {
   const pkg = readJson(P.pkg);
+  const corePkg = readJson(P.corePkg);
+  const extPkg = readJson(P.extPkg);
   const reg = readJson(P.registry);
   const man = readJson(P.manifest);
+  const verTs = fs.readFileSync(P.versionFile, 'utf8');
   const ch = fs.readFileSync(P.changelog, 'utf8');
   assert.equal(pkg.version, '3.1.0');
+  assert.equal(corePkg.version, pkg.version);
+  assert.equal(extPkg.version, pkg.version);
   assert.equal(reg.version, pkg.version);
   assert.equal(man.version, pkg.version);
+  assert.match(verTs, /export const VERSION\s*=\s*['"]3\.1\.0['"]/);
   assert.match(ch, /## \[3\.1\.0\]/);
 });

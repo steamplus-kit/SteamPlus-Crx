@@ -3,7 +3,7 @@
   "version": "3.1.0",
   "description": "SteamPlus — feature-level Steam store & community enhancements for Chrome and Edge",
   "type": "module",
-  "private": false,
+  "private": true,
   "license": "MIT",
   "author": "Healer007 / SmallRob",
   "homepage": "https://steamplus.cn",
@@ -11,16 +11,24 @@
   "engines": {
     "bun": ">=1.4"
   },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
+    "dev": "bun run --cwd apps/extension dev",
+    "build": "bun run prepare:gen && bun run verify && bun run --cwd apps/extension build",
+    "zip": "bun run prepare:gen && bun run verify && bun run --cwd apps/extension zip",
+    "typecheck": "bun run --cwd apps/extension compile",
     "vendor": "bun build/vendor-deps.mjs",
     "sources": "bun build/sources.mjs",
     "registry": "bun build/registry.mjs",
     "i18n": "bun build/i18n.mjs",
     "notice": "bun build/notice.mjs",
-    "prepare:gen": "bun build/sources.mjs && bun build/registry.mjs && bun build/i18n.mjs && bun build/notice.mjs",
+    "prepare:gen": "bun build/registry.mjs && bun build/i18n.mjs && bun build/notice.mjs",
+    "prepare:upstream": "bun build/sources.mjs && bun run prepare:gen",
     "verify": "bun build/verify.mjs",
     "test": "bun test --timeout 60000 ./tests/*.spec.mjs",
-    "build": "bun run prepare:gen && bun run verify",
     "pack:debug": "bun build/debug-pack.mjs",
     "smoke": "bun scripts/verify-browser-cdp.mjs",
     "debug": "bun build/debug.mjs",

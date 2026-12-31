@@ -1,0 +1,11 @@
+{
+  "name": "@steamplus/core",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n/*": "./i18n/*",
+    "./*": "./src/*.ts"
+  }
+}

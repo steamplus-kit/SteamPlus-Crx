@@ -21,7 +21,7 @@ A Chrome and Edge extension that packages Steam userscripts behind individual fe
 - Use the commands in [README](README.md#development). If the sibling directories are missing, run the standalone commands and say that packaging was not tested.
 - Never use `bun --check` on build scripts, because it executes them.
 - Run the browser test after changing injection, switching or in-page interface code.
-- Keep the version equal in `package.json`, `features.index.json`, `src/manifest.base.json`, `src/core/version.js` and `CHANGELOG.md`.
+- Keep the version equal in `package.json`, `packages/core/package.json`, `apps/extension/package.json`, `features.index.json`, `apps/extension/manifest.base.json`, `packages/core/src/version.ts` and `CHANGELOG.md`.
 
 ## Documentation
 

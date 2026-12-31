@@ -5,26 +5,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import '../src/core/registry.generated.js';
-import { createBus, TOPICS } from '../src/core/bus.js';
-import { createDiag } from '../src/core/diag.js';
-import { createI18n, resolveLang, interpolate, coverage } from '../src/core/i18n.js';
-import { createPages } from '../src/core/pages.js';
-import { defaultState, normalizeState, migrateLegacy, createStore, memoryAdapter, resolveLegacyKey, LEGACY_VERSION } from '../src/core/storage.js';
-import { createFlags } from '../src/core/flags.js';
-import { createGate } from '../src/core/gate.js';
-import { planPage, createLazy } from '../src/core/lazy.js';
-import { hudModel } from '../src/core/hud.js';
-import { planRegistrations, planForUrl, modulesForPage } from '../src/core/register-plan.js';
-import { createEngine } from '../src/core/engine.js';
-import { createRelay } from '../src/background/relay.js';
-import { buildPlan } from '../src/background/register.js';
-import { MSG, MIRROR_KEY } from '../src/core/version.js';
+import {
+  REGISTRY as registry,
+  createBus, TOPICS,
+  createDiag,
+  createI18n, resolveLang, interpolate, coverage,
+  createPages,
+  defaultState, normalizeState, migrateLegacy, createStore, memoryAdapter, resolveLegacyKey, LEGACY_VERSION,
+  createFlags,
+  createGate,
+  planPage, createLazy,
+  hudModel,
+  planRegistrations, planForUrl, modulesForPage,
+  createEngine,
+  MSG, MIRROR_KEY,
+} from '../packages/core/src/index.ts';
+import { createRelay } from '../apps/extension/src/background/relay.ts';
+import { buildPlan } from '../apps/extension/src/background/register.ts';
+import { checkUpdate } from '../apps/extension/src/background/update.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const registry = globalThis.__SK_REGISTRY__;
-const zh = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/zh-CN.json'), 'utf8'));
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/en-US.json'), 'utf8'));
+const zh = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/core/i18n/zh-CN.json'), 'utf8'));
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/core/i18n/en-US.json'), 'utf8'));
 const t = (k, v) => createI18n({ locales: { 'zh-CN': zh, 'en-US': en } }).t(k, v);
 const mkFlags = (over = {}, bus = null) => {
   const state = normalizeState({ ...defaultState(registry, 1), ...over }, registry);
@@ -318,11 +320,21 @@ test('relay: FLAGS_GET / LAZY_LOAD / HUD_COUNT / FLAGS_SYNC / unknown', async ()
   assert.ok(executed[0][1].includes('library/steam-game-library-viewer.js')); 
   const bad = await relay.handle({ type: MSG.LAZY_LOAD, module: 'family', feature: 'sglv.ptw' }, { tab: { id: 7 } });
   assert.equal(bad.ok, false);
-  await relay.handle({ type: MSG.HUD_COUNT, page: 'store.home', enabled: 12, loaded: 3 }, { tab: { id: 7 } });
+  await relay.handle({ type: MSG.HUD_COUNT, page: 'store.home', enabled: 12, loaded: 3, url: 'https://store.steampowered.com/' }, { tab: { id: 7 } });
   assert.equal(relay.getCount(7).enabled, 12);
   assert.equal(badge[0], '12');
+  const cachedFromSettingsTab = await relay.handle({ type: 'SK_GET_CACHED_COUNT', tabId: 0 }, { tab: { id: 99 } });
+  assert.equal(cachedFromSettingsTab.ok, true);
+  assert.equal(cachedFromSettingsTab.tabId, 7, '设置页标签页带 tabId=0 查询时返回最近业务标签页缓存而非自身 tab.id');
   await relay.handle({ type: MSG.FLAGS_SYNC }, { tab: { id: 7 } });
   assert.equal(synced.length, 1);
   assert.equal((await relay.handle({ type: 'WHAT' }, {})).ok, false);
   assert.equal((await relay.handle(null, {})).ok, false);
+
+  const up = await checkUpdate({
+    current: '3.1.0',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ version: '3.2.0', url: 'https://steamplus.cn' }) }),
+  });
+  assert.equal(up.hasUpdate, true);
+  assert.equal(up.latest, '3.2.0');
 });

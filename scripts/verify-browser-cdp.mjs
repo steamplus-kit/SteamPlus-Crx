@@ -2,6 +2,7 @@
 // 用法：bun scripts/verify-browser-cdp.mjs   （可选环境变量 CHROME_PATH 指定 Chrome / Edge 可执行文件路径）
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,13 +19,25 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
   ...(BROWSER === 'edge'
-    ? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe']
-    : ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe']),
+    ? [
+        '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+        '/usr/bin/microsoft-edge',
+        'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+        'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+      ]
+    : [
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+        '/usr/bin/google-chrome',
+        '/usr/bin/chromium',
+        '/usr/bin/chromium-browser',
+        'C:/Program Files/Google/Chrome/Application/chrome.exe',
+        'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+      ]),
 ].filter(Boolean);
 const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
 if (!chromeBin) { console.error(`未找到 ${BROWSER}，请通过环境变量 CHROME_PATH 指定可执行文件路径`); process.exit(2); }
 let PORT = 19500 + Math.floor(Math.random() * 400);
-let profile = path.join(process.env.TEMP || ROOT, `sp-cdp-${BROWSER}-` + Date.now());
+let profile = path.join(process.env.TEMP || os.tmpdir(), `sp-cdp-${BROWSER}-` + Date.now());
 let chrome = null;
 
 /** 启动独立临时浏览器实例；mode=cdp 用 Extensions.loadUnpacked，mode=flag 用 --load-extension 兜底 */
@@ -295,7 +308,8 @@ try {
     try { chrome.kill('SIGKILL'); } catch (_) {}
     await sleep(800);
     PORT = 19500 + Math.floor(Math.random() * 400);
-    profile = path.join(process.env.TEMP || ROOT, `sp-cdp-${BROWSER}-flag-` + Date.now());
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (_) {}
+    profile = path.join(process.env.TEMP || os.tmpdir(), `sp-cdp-${BROWSER}-flag-` + Date.now());
     launch('flag');
     await connect();
     for (let i = 0; i < 40 && !extId; i++) {
@@ -322,7 +336,7 @@ try {
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, bizSid);
 
   // 设置页标签页（用于真实点击开关，不启用 Fetch 拦截）
-  const st = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/settings.html' });
+  const st = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/settings.html' });
   const stId = st.targetId;
   const stSid = (await send('Target.attachToTarget', { targetId: stId, flatten: true })).sessionId;
   await send('Page.enable', {}, stSid);
@@ -336,28 +350,32 @@ try {
       if (tabBtns[0]) tabBtns[0].click();
       await new Promise(r => setTimeout(r, 150));
       const inp = document.getElementById('searchMod');
-      if (inp) { inp.value = ${JSON.stringify(fid)}; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (inp) {
+        const setVal = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        if (setVal) setVal.call(inp, ${JSON.stringify(fid)}); else inp.value = ${JSON.stringify(fid)};
+        inp.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       await new Promise(r => setTimeout(r, 300));
       let row = document.querySelector('[data-id="' + ${JSON.stringify(fid)} + '"]');
       if (!row) {
-        // 兜底：展开所有折叠手风琴头再查一次
-        document.querySelectorAll('.mod-head, .acc-head, [class*="head"]').forEach(h => {
-          if (h.querySelector('input') && !h.classList.contains('mod-head-rich')) return;
-        });
-        const heads = [...document.querySelectorAll('.mod-head')];
-        heads.forEach(h => { const b = h.parentElement && h.parentElement.querySelector('.mod-body'); if (b && (b.hidden || getComputedStyle(b).display === 'none')) h.click(); });
+        document.querySelectorAll('[data-slot="collapsible-trigger"]:not([data-open])').forEach(h => h.click());
         await new Promise(r => setTimeout(r, 250));
         row = document.querySelector('[data-id="' + ${JSON.stringify(fid)} + '"]');
       }
       if (!row) return { err: 'ROW_NOT_FOUND' };
-      const cb = row.querySelector('input[type="checkbox"]');
-      if (!cb) return { err: 'CB_NOT_FOUND' };
-      const before = cb.checked;
-      if (${expectValue === undefined ? 'true' : 'false'} ? (before !== ${expectValue === undefined ? 'true' : 'false'}) : true) cb.click();
+      const sw = row.querySelector('[data-slot="switch"]') || row.querySelector('input[type="checkbox"]');
+      if (!sw) return { err: 'CB_NOT_FOUND' };
+      const readOn = (el) => el.getAttribute('data-slot') === 'switch'
+        ? (el.getAttribute('aria-checked') === 'true' || el.hasAttribute('data-checked'))
+        : !!el.checked;
+      const before = readOn(sw);
+      const want = ${JSON.stringify(expectValue === undefined ? null : Boolean(expectValue))};
+      if (want === null || before !== want) sw.click();
       await new Promise(r => setTimeout(r, 350));
       const rowAfter = document.querySelector('[data-id="' + ${JSON.stringify(fid)} + '"]') || row;
-      const cbAfter = rowAfter.querySelector('input[type="checkbox"]') || cb;
-      return { before, after: cbAfter.checked, rowCls: rowAfter.className, stText: (rowAfter.querySelector('.status') || {}).textContent || '' };
+      const swAfter = rowAfter.querySelector('[data-slot="switch"]') || rowAfter.querySelector('input[type="checkbox"]') || sw;
+      return { before, after: readOn(swAfter), rowCls: rowAfter.className, stText: (rowAfter.querySelector('.status') || {}).textContent || '' };
     })()`, true);
     console.log('  [settings toggle] ' + fid + ' => ' + JSON.stringify(r));
     return r;
@@ -644,7 +662,11 @@ try {
   // 设置页清空搜索框，切到「当前页面」或保留搜索 activity.filter 以拍到横幅+行
   await evalJs(stSid, `(() => {
     const inp = document.getElementById('searchMod');
-    if (inp) { inp.value = 'activity.filter'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (inp) {
+      const setVal = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      if (setVal) setVal.call(inp, 'activity.filter'); else inp.value = 'activity.filter';
+      inp.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    }
     window.scrollTo(0, 0);
   })()`);
   await send('Target.activateTarget', { targetId: stId });
@@ -673,7 +695,7 @@ try {
   check('S6.功能点名称「动态筛选」单行不折行', nameSingleLine.ok, nameSingleLine);
 
   // 附加：Popup 冒烟检查（在模块内联显示 activity.filter 的「需刷新」与横幅）
-  const pop = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/popup.html' });
+  const pop = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/popup.html' });
   const popSid = (await send('Target.attachToTarget', { targetId: pop.targetId, flatten: true })).sessionId;
   await send('Page.enable', {}, popSid);
   await send('Runtime.enable', {}, popSid);
@@ -816,7 +838,7 @@ try {
     { psplus: fmap['psplus.overlay'], tidy: fmap['tidy.tools'], keyscan: fmap['keyscan.dump'], sonkwo: fmap['sonkwo.enhance'] });
 
   // ================= 场景 9：扩展内帮助页与入口接线 =================
-  const hp = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/help.html' });
+  const hp = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/help.html' });
   const hpSid = (await send('Target.attachToTarget', { targetId: hp.targetId, flatten: true })).sessionId;
   await send('Page.enable', {}, hpSid);
   await send('Runtime.enable', {}, hpSid);
@@ -848,7 +870,7 @@ try {
   console.log('  [S9 settings help]', JSON.stringify(helpBtn));
   check('S9.设置页帮助按钮存在且点击打开 help.html', helpBtn.exists && /help\.html$/.test(helpBtn.opened || ''), helpBtn);
 
-  const pop2 = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/popup.html' });
+  const pop2 = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/popup.html' });
   const pop2Sid = (await send('Target.attachToTarget', { targetId: pop2.targetId, flatten: true })).sessionId;
   await send('Page.enable', {}, pop2Sid);
   await send('Runtime.enable', {}, pop2Sid);
@@ -879,5 +901,6 @@ try {
   writeReport({ ok: false, loadMode: 'unknown', fatal: String(e && e.stack ? e.stack : e).slice(0, 2000) });
 } finally {
   try { ws.close(); } catch (_) {}
-  try { chrome.kill('SIGKILL'); } catch (_) {}
+  try { if (chrome && chrome.pid) process.kill(chrome.pid, 'SIGKILL'); } catch (_) {}
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch (_) {}
 }

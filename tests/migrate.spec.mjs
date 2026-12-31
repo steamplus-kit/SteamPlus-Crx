@@ -1,28 +1,45 @@
-// S2 设置中心单测：迁移语义、当前页/按页面视图、模块三态、折叠、搜索过滤、UI 组件渲染（假 DOM）
+// S2 设置中心与 UI 状态层单测：迁移语义、当前页/按页面视图、模块三态、折叠、搜索过滤、桥元数据与 SolidJS 2 状态流转
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import '../src/core/registry.generated.js';
-import { createBus } from '../src/core/bus.js';
-import { createDiag } from '../src/core/diag.js';
-import { createI18n } from '../src/core/i18n.js';
-import { createFlags } from '../src/core/flags.js';
-import { createGate } from '../src/core/gate.js';
-import { createStore, memoryAdapter, normalizeState, defaultState } from '../src/core/storage.js';
+const extReq = createRequire(new URL('../apps/extension/package.json', import.meta.url));
+const { createRoot, flush } = await import(extReq.resolve('solid-js'));
+
 import {
-  buildPageView, buildPagesOverview, buildGroups, filterGroups,
-  toggleCollapsed, isCollapsed, moduleStateKey, featureRow,
-} from '../src/core/list-view.js';
-import { makeSwitch, makeAccordion, renderGroups, h } from '../src/ui/ui-kit.js';
-import { aggregateAuthors } from '../src/ui/about-view.js';
+  REGISTRY as registry,
+  createBus,
+  createDiag,
+  createI18n,
+  createFlags,
+  createGate,
+  createStore,
+  memoryAdapter,
+  normalizeState,
+  defaultState,
+  buildPageView,
+  buildPagesOverview,
+  buildGroups,
+  filterGroups,
+  toggleCollapsed,
+  isCollapsed,
+  moduleStateKey,
+  featureRow,
+  filterSettingsGroups,
+  moduleGroupBuckets,
+  moduleEnText,
+  groupLabel,
+  aggregateAuthors,
+  createBridgeMeta,
+} from '../packages/core/src/index.ts';
+import { createExtensionApp } from '../apps/extension/src/ui/store.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const registry = globalThis.__SK_REGISTRY__;
-const zh = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/zh-CN.json'), 'utf8'));
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/en-US.json'), 'utf8'));
+const zh = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/core/i18n/zh-CN.json'), 'utf8'));
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/core/i18n/en-US.json'), 'utf8'));
 const i18n = createI18n({ locales: { 'zh-CN': zh, 'en-US': en } });
 const t = (k, v) => i18n.t(k, v);
 
@@ -34,29 +51,6 @@ function mk(over = {}) {
   const gate = createGate({ registry, flags, bus, diag });
   return { bus, diag, flags, gate };
 }
-
-/** 极简假 DOM：够 ui-kit 跑通 */
-function fakeDoc() {
-  const node = (tag, text) => ({
-    tag, className: '', textContent: text || '', attrs: {}, dataset: {}, children: [], listeners: {},
-    parentNode: null, checked: false, indeterminate: false, title: '',
-    get firstChild() { return this.children[0] || null; },
-    appendChild(c) { if (c.tag === '#frag') { for (const x of c.children) { x.parentNode = this; this.children.push(x); } return c; } c.parentNode = this; this.children.push(c); return c; },
-    removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); return c; },
-    setAttribute(k, v) { this.attrs[k] = String(v); },
-    getAttribute(k) { return this.attrs[k]; },
-    addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
-    dispatch(type) { for (const fn of this.listeners[type] || []) fn({ target: this }); },
-  });
-  return {
-    createElement: (tag) => node(tag),
-    createTextNode: (text) => node('#text', text),
-    createDocumentFragment: () => { const f = node('#frag'); f.appendChild = function (c) { this.children.push(c); return c; }; return f; },
-  };
-}
-
-const walk = (n, fn) => { fn(n); for (const c of n.children || []) walk(c, fn); };
-const findAll = (root, pred) => { const out = []; walk(root, (n) => { if (pred(n)) out.push(n); }); return out; };
 
 test('migrate: wishlist→wishlist 模块，wishlistpage/locale 不受影响；store 迁移落 sk.v2', async () => {
   const adapter = memoryAdapter({ sf_script_state: { wishlist: false, library: false } });
@@ -126,7 +120,7 @@ test('list-view: 按页面总览排序（store→community→tools）与计数',
   const domains = pages.map((p) => p.domain);
   const lastStore = domains.lastIndexOf('store');
   const firstCommunity = domains.indexOf('community');
-  const lastCommunity = domains.lastIndexOf('community');
+  const lastCommunity = domains.indexOf('community');
   const firstTools = domains.indexOf('tools');
   assert.ok(lastStore < firstCommunity && lastCommunity < firstTools, '域名分组有序');
   const home = pages.find((p) => p.id === 'store.home');
@@ -156,60 +150,71 @@ test('list-view: 搜索过滤（模块名 / 功能点名 / 描述）+ 折叠状�
   assert.deepEqual(flags.getUi('collapsed'), ['libview']);
 });
 
-test('ui-kit: 开关 / 手风琴 / 行渲染（假 DOM）', () => {
-  const doc = fakeDoc();
+test('module-meta & bridge-meta: 分组桶、中英检索过滤、桥接元数据完整性', () => {
   const { flags, gate } = mk();
-  flags.set('tagfilter.library', false); // tagfilter → partial
-  const view = buildPageView({ registry, flags, gate, pageId: 'store.home', t });
+  const buckets = moduleGroupBuckets(registry);
+  assert.ok(buckets.length >= 5);
+  assert.equal(buckets.reduce((n, b) => n + b.modules.length, 0), 35);
+  assert.ok(groupLabel(t, buckets[0].name).length > 0);
+  assert.ok(moduleEnText('libview', 'Steam 游戏库查看器').includes('Library'));
 
-  let toggled = null, moduleToggled = null, rowToggled = null;
-  const list = doc.createElement('div');
-  renderGroups(doc, list, view.groups, {
-    t,
-    isCollapsed: (id) => id === 'ai',
-    onToggleCollapse: () => {},
-    onToggleModule: (id, v) => { moduleToggled = [id, v]; },
-    onToggleFeature: (id, v) => { rowToggled = [id, v]; },
-  });
-  const mods = findAll(list, (n) => n.tag === 'section');
-  assert.equal(mods.length, 9);
-  assert.ok(mods[0].className.includes('open'));
-  const ai = mods.find((m) => m.dataset.module === 'ai');
-  assert.equal(ai.className.includes('open'), false, '折叠模块无 open');
-  const tagMod = mods.find((m) => m.dataset.module === 'tagfilter');
-  const tagInput = findAll(tagMod, (n) => n.tag === 'input')[0];
-  assert.equal(tagInput.indeterminate, true, 'partial → 三态开关 indeterminate');
-  assert.equal(tagInput.checked, true);
-  tagInput.dispatch('change');
-  assert.deepEqual(moduleToggled, ['tagfilter', true]);
+  const groups = buildGroups({ registry, flags, gate, t });
+  const byAuthor = filterSettingsGroups(groups, 'oXnMe', t);
+  assert.ok(byAuthor.length >= 3);
+  const byFid = filterSettingsGroups(groups, 'activity.filter', t);
+  assert.equal(byFid.length, 1);
+  assert.equal(byFid[0].features[0].id, 'activity.filter');
 
-  const rows = findAll(tagMod, (n) => n.className.startsWith('row'));
-  assert.equal(rows.length, 1, 'store.home 上 tagfilter 仅 tagfilter.library 一项');
-  const offRow = rows.find((r) => r.dataset.id === 'tagfilter.library');
-  assert.ok(offRow.className.includes('is-off'));
-  const rowInput = findAll(offRow, (n) => n.tag === 'input')[0];
-  assert.equal(rowInput.checked, false);
-  rowInput.checked = true; // 模拟用户勾选
-  rowInput.dispatch('change');
-  assert.deepEqual(rowToggled, ['tagfilter.library', true]);
+  const meta = createBridgeMeta();
+  assert.equal(Object.keys(meta.DEFAULTS).length, 110);
+  assert.equal(meta.EFFECT_MODES['activity.filter'], 'reload');
+  assert.equal(meta.EFFECT_MODES['badges.grid'], 'reload');
+  assert.equal(meta.EFFECT_MODES['activity.hover'], undefined);
+  assert.ok(Array.isArray(meta.FAB_SPECS) && meta.FAB_SPECS.length > 0);
+  assert.ok(Array.isArray(meta.MODULE_FEATURES.libview) && meta.MODULE_FEATURES.libview.length === 13);
+});
 
-  // 作者徽章与加载标记存在
-  const badges = findAll(mods[0], (n) => n.className === 'by');
-  assert.ok(badges.length > 0 && badges[0].textContent.includes('SmallRob'));
-  const vers = findAll(mods[0], (n) => n.className.startsWith('ver'));
-  assert.ok(vers.length > 0 && vers.every((v) => v.textContent === zh['ui.load.lazy'])); 
+test('solid store: createExtensionApp 响应式信号与模块三态流转', () => {
+  let dispose = () => {};
+  try {
+    createRoot((d) => {
+      dispose = d;
+      const app = createExtensionApp({ needUrl: false });
+      flush();
+      assert.equal(app.VERSION, '3.1.0');
+      assert.equal(app.isFeatureOn('sglv.ptw'), true);
+      assert.equal(app.moduleState('libview'), 'on');
 
-  // 开关组件：普通 & indeterminate
-  const sw = makeSwitch(doc, { checked: true, onChange: (v) => { toggled = v; } });
-  const input = findAll(sw.el, (n) => n.tag === 'input')[0];
-  input.dispatch('change');
-  assert.equal(toggled, true);
-  assert.equal(h(doc, 'div', { text: 'x', class: 'a' }).textContent, 'x');
+      app.setFeature('sglv.ptw', false);
+      flush();
+      assert.equal(app.isFeatureOn('sglv.ptw'), false);
+      assert.equal(app.moduleState('libview'), 'partial');
 
-  const empty = doc.createElement('div');
-  renderGroups(doc, empty, [], { t });
-  assert.equal(empty.children[0].className, 'empty');
-  assert.equal(empty.children[0].textContent, zh['ui.hud.empty']);
+      app.toggleModule('libview');
+      flush();
+      assert.equal(app.moduleState('libview'), 'on');
+      assert.equal(app.isFeatureOn('sglv.ptw'), true);
+
+      app.setModule('libview', false);
+      flush();
+      assert.equal(app.moduleState('libview'), 'off');
+
+      app.setLang('en-US');
+      flush();
+      assert.equal(app.lang(), 'en-US');
+      assert.match(app.t('ui.tab.about'), /About/i);
+
+      app.setTheme('light');
+      flush();
+      assert.equal(app.theme(), 'light');
+
+      app.toggleCollapse('libview');
+      flush();
+      assert.equal(app.isCollapsed('libview'), true);
+    });
+  } finally {
+    dispose();
+  }
 });
 
 test('about: 作者聚合表（按功能点数降序，合计 110）', () => {

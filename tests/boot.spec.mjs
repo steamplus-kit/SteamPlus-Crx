@@ -1,15 +1,16 @@
-// 打包产物 content/boot.js IIFE 启动冒烟测试：
-// 在带最小 DOM / chrome.storage 桩的 Node vm 沙箱中真实执行打包后的内容脚本 bundle，
-// 捕获「作用域变量拼写错误（ReferenceError）、打包子集转换错误、启动顺序中断」导致的外围组件与存储订阅漏挂。
+// WXT 打包产物 content-scripts/{bridge,boot}.js 启动冒烟测试：
+// 在带最小 DOM / chrome.storage 桩的 vm 沙箱中真实执行 WXT 构建后的内容脚本 bundle，
+// 验证 document_start 开关桥与 document_idle 内核/HUD/FAB Dock/刷新提示完整挂载且无 ReferenceError。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { buildDebugPack } from '../build/debug-pack.mjs';
+import { ensureWxtBuild } from '../build/debug-pack.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WXT_OUT = path.join(ROOT, 'apps', 'extension', '.output', 'chrome-mv3');
 
 function createMiniDom() {
   const byId = new Map();
@@ -32,7 +33,13 @@ function createMiniDom() {
         getPropertyValue(k) { return this._m.get(k) || ''; },
         removeProperty(k) { this._m.delete(k); },
         get cssText() { return [...this._m.entries()].map(([k, v]) => `${k}:${v}`).join(';'); },
-        set cssText(v) { this._m.clear(); String(v || '').split(';').forEach((p) => { const i = p.indexOf(':'); if (i > 0) this._m.set(p.slice(0, i).trim(), p.slice(i + 1).trim()); }); },
+        set cssText(v) {
+          this._m.clear();
+          String(v || '').split(';').forEach((p) => {
+            const i = p.indexOf(':');
+            if (i > 0) this._m.set(p.slice(0, i).trim(), p.slice(i + 1).trim());
+          });
+        },
       },
       dataset: {},
       children: [],
@@ -99,7 +106,6 @@ function createMiniDom() {
 
   function queryWithin(rootEl, sel) {
     const s = String(sel || '').trim();
-    // 支持最常见的 #id / .class / tag / 简单后代组合（测试桩够用即可）
     const last = s.split(/\s+/).pop();
     const pool = [];
     (function walk(n) {
@@ -117,6 +123,7 @@ function createMiniDom() {
 
   const doc = makeEl('#document');
   doc.nodeType = 9;
+  doc.readyState = 'complete';
   doc.styleSheets = [];
   doc.head = makeEl('head');
   doc.body = makeEl('body');
@@ -140,10 +147,12 @@ function createMiniDom() {
   return { doc, byId, all, docListeners };
 }
 
-test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、存储订阅/FAB Dock/Toast 全部挂载', async () => {
-  buildDebugPack();
-  const outDir = path.join(ROOT, 'dist/steamplus-crx-3.1.0-debug');
-  const code = fs.readFileSync(path.join(outDir, 'content/boot.js'), 'utf8');
+test('WXT content-scripts/{bridge,boot}.js bundle 冒烟：完整启动、无 ReferenceError、存储订阅/FAB Dock/Toast 全部挂载', async () => {
+  if (!fs.existsSync(path.join(WXT_OUT, 'content-scripts', 'boot.js'))) {
+    ensureWxtBuild();
+  }
+  const bridgeCode = fs.readFileSync(path.join(WXT_OUT, 'content-scripts', 'bridge.js'), 'utf8');
+  const bootCode = fs.readFileSync(path.join(WXT_OUT, 'content-scripts', 'boot.js'), 'utf8');
 
   const { doc, byId, all, docListeners } = createMiniDom();
   const storageListeners = [];
@@ -156,19 +165,22 @@ test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、�
     runtime: {
       id: 'test-extension-id',
       getManifest: () => ({ version: '3.1.0' }),
-      getURL: (p) => 'chrome-extension://test-extension-id/' + p,
+      getURL: (p) => 'chrome-extension://test-extension-id/' + String(p || '').replace(/^\//, ''),
       sendMessage: (_m, cb) => { if (typeof cb === 'function') cb({ ok: true }); return Promise.resolve({ ok: true }); },
       onMessage: { addListener: (fn) => runtimeMsgListeners.push(fn) },
       openOptionsPage: () => Promise.resolve(),
     },
     storage: {
       local: {
-        get: (keys) => {
-          if (typeof keys === 'string') return Promise.resolve(keys in store ? { [keys]: store[keys] } : {});
-          if (Array.isArray(keys)) { const o = {}; for (const k of keys) if (k in store) o[k] = store[k]; return Promise.resolve(o); }
-          return Promise.resolve({ ...store });
+        get: (keys, cb) => {
+          let out;
+          if (typeof keys === 'string') out = keys in store ? { [keys]: store[keys] } : {};
+          else if (Array.isArray(keys)) { out = {}; for (const k of keys) if (k in store) out[k] = store[k]; }
+          else out = { ...store };
+          if (typeof cb === 'function') cb(out);
+          return Promise.resolve(out);
         },
-        set: (obj) => { Object.assign(store, obj); return Promise.resolve(); },
+        set: (obj, cb) => { Object.assign(store, obj); if (typeof cb === 'function') cb(); return Promise.resolve(); },
       },
       onChanged: { addListener: (fn) => storageListeners.push(fn) },
     },
@@ -182,25 +194,47 @@ test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、�
       error: (...args) => { consoleErrors.push(args.map((a) => (a && a.stack) ? a.stack : String(a)).join(' ')); },
     },
     document: doc,
-    navigator: { language: 'zh-CN', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0' },
-    location: { href: 'https://steamcommunity.com/id/tester/home', hostname: 'steamcommunity.com', pathname: '/id/tester/home', protocol: 'https:', reload() {} },
+    navigator: { language: 'zh-CN', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0' },
+    location: { href: 'https://steamcommunity.com/id/tester/home', origin: 'https://steamcommunity.com', hostname: 'steamcommunity.com', pathname: '/id/tester/home', protocol: 'https:', reload() {} },
     localStorage: { getItem: (k) => (lsMap.has(k) ? lsMap.get(k) : null), setItem: (k, v) => lsMap.set(k, String(v)), removeItem: (k) => lsMap.delete(k) },
     chrome: chromeStub,
+    browser: chromeStub,
+    URL,
+    URLSearchParams,
+    AbortController,
+    AbortSignal,
+    performance,
     MutationObserver: class { constructor() {} observe() {} disconnect() {} },
+    ResizeObserver: class { constructor() {} observe() {} disconnect() {} },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
     Event: class { constructor(type) { this.type = type; } },
+    MessageEvent: class { constructor(type, init) { this.type = type; this.data = init && init.data; } },
     setTimeout, clearTimeout, setInterval, clearInterval,
+    requestAnimationFrame: (cb) => setTimeout(cb, 0),
+    cancelAnimationFrame: clearTimeout,
     queueMicrotask,
+    postMessage() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent() { return true; },
+    matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
     getComputedStyle: () => ({ position: 'fixed', display: 'flex', visibility: 'visible', opacity: '1' }),
   };
   sandbox.window = sandbox;
   sandbox.self = sandbox;
+  sandbox.top = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(code, sandbox, { filename: 'content/boot.js' });
 
-  // 等待异步 init 完成
-  await new Promise((r) => setTimeout(r, 350));
+  // 1) document_start: 执行 bridge.js
+  vm.runInContext(bridgeCode, sandbox, { filename: 'content-scripts/bridge.js' });
+  assert.equal(sandbox.__SK_BRIDGE_LOADED__, true, '开关桥应同步就绪');
+  assert.equal(sandbox.__SK_ON__('activity.filter'), true);
+  assert.ok(byId.has('__sk_off_style'), '应挂载 #__sk_off_style');
+
+  // 2) document_idle: 执行 boot.js
+  vm.runInContext(bootCode, sandbox, { filename: 'content-scripts/boot.js' });
+  await new Promise((r) => setTimeout(r, 400));
 
   assert.equal(doc.documentElement.getAttribute('data-sk-boot-error'), null, 'data-sk-boot-error 应为空');
   assert.equal(consoleErrors.filter((e) => e.includes('boot failed')).length, 0, '不得出现 [SteamPlus] boot failed');
@@ -209,16 +243,20 @@ test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、�
   assert.ok(byId.has('sk-reload-toast'), '刷新提示 Toast 宿主应挂载');
   assert.ok(storageListeners.length >= 1, '必须注册 chrome.storage.onChanged 监听');
 
-  // 模拟外部设置页写入 sk.v2（关闭 activity.filter）→ 本页 flags 内存必须同步为 false
+  // 3) 模拟外部设置页写入 sk.v2（关闭 activity.filter）→ 桥与内核立即同步
   const base = store['sk.v2'];
   assert.ok(base && base.features, 'sk.v2 状态已由 store.load 落盘');
   const next = { ...base, features: { ...base.features, 'activity.filter': false } };
   store['sk.v2'] = next;
   for (const fn of storageListeners) fn({ 'sk.v2': { newValue: next, oldValue: base } }, 'local');
-  await new Promise((r) => setTimeout(r, 200));
+  await new Promise((r) => setTimeout(r, 220));
 
   assert.ok(sandbox.__SK__, 'window.__SK__ 内核实例应挂载');
   assert.equal(sandbox.__SK__.flags.isOn('activity.filter'), false, '外部修改 sk.v2 后 flags 内存应立即同步为 false');
+  assert.equal(sandbox.__SK_ON__('activity.filter'), false, '开关桥实时状态应同步为 false');
+  assert.equal(sandbox.__SK_BOOT_ON__('activity.filter'), true, 'reload 类功能启动基线在刷新前保持 true');
+  assert.match(byId.get('__sk_off_style').textContent, /#sf-waterfall-btn/, '关联 FAB 立即写入隐藏 CSS');
+
   // HUD 列表懒渲染：模拟点击胶囊展开面板后断言 pending 行
   const pillEl = all.find((el) => el.id === 'sk-hud-pill');
   assert.ok(pillEl, 'HUD 胶囊按钮存在');

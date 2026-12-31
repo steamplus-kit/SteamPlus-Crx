@@ -9,7 +9,7 @@ A browser cannot unload a script that has already run. SteamPlus therefore hides
 | Live | Hiding the feature's elements and guarding its entry points fully stops it | Immediate |
 | Reload | The feature restructures the page or installs global handlers | Pending until the page reloads |
 
-Features are live by default. The reload list in `src/core/effect-policy.js` is shared by the kernel, interface and build, so they cannot disagree about a feature.
+Features are live by default. The reload list in `packages/core/src/effect-policy.ts` is shared by the kernel, interface and build, so they cannot disagree about a feature.
 
 Never present a pending change as active. The page prompt, status panel, settings and toolbar badge must all show the same pending state.
 
@@ -40,4 +40,4 @@ Button visibility follows the current switch even for reload features. The butto
 
 ## Adding a floating button
 
-Add an entry to `src/core/fab-specs.js` with a stable selector and the features that own the button. Leave drawers and edge handles out of the stack, because moving them breaks their own animation.
+Add an entry to `packages/core/src/fab-specs.ts` with a stable selector and the features that own the button. Leave drawers and edge handles out of the stack, because moving them breaks their own animation.

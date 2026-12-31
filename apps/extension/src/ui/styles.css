@@ -1,0 +1,166 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-radius: 0.625rem;
+  --ui-primary: oklch(0.74 0.14 218);
+  --ui-primary-foreground: oklch(0.15 0.02 245);
+  --ui-ring: oklch(0.74 0.14 218 / 0.24);
+  --ui-ring-border: oklch(0.72 0.13 218);
+  --ui-background: oklch(0.165 0.018 250);
+  --ui-foreground: oklch(0.955 0.008 240);
+  --ui-muted: oklch(0.235 0.02 250);
+  --ui-muted-foreground: oklch(0.71 0.018 245);
+  --ui-border: oklch(0.285 0.02 250);
+  --ui-input: oklch(0.32 0.022 250);
+
+  --sp-bg: #0c111b;
+  --sp-surface: #121a28;
+  --sp-card: #151e2e;
+  --sp-card-hover: #192437;
+  --sp-subtle: rgba(148, 163, 184, 0.07);
+  --sp-border: rgba(148, 163, 184, 0.15);
+  --sp-border-strong: rgba(56, 189, 248, 0.36);
+  --sp-text: #f1f5f9;
+  --sp-text-muted: #94a3b8;
+  --sp-text-dim: #64748b;
+  --sp-accent: #38bdf8;
+  --sp-accent-fg: #082f49;
+  --sp-accent-soft: rgba(56, 189, 248, 0.13);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ui-primary: oklch(0.54 0.16 234);
+  --ui-primary-foreground: oklch(0.99 0 0);
+  --ui-ring: oklch(0.54 0.16 234 / 0.18);
+  --ui-ring-border: oklch(0.6 0.14 234);
+  --ui-background: oklch(0.985 0.004 245);
+  --ui-foreground: oklch(0.19 0.02 250);
+  --ui-muted: oklch(0.945 0.008 245);
+  --ui-muted-foreground: oklch(0.45 0.02 250);
+  --ui-border: oklch(0.885 0.01 245);
+  --ui-input: oklch(0.84 0.014 245);
+
+  --sp-bg: #f3f6fb;
+  --sp-surface: #ffffff;
+  --sp-card: #ffffff;
+  --sp-card-hover: #f8fafc;
+  --sp-subtle: rgba(15, 23, 42, 0.04);
+  --sp-border: rgba(15, 23, 42, 0.1);
+  --sp-border-strong: rgba(2, 132, 199, 0.34);
+  --sp-text: #0f172a;
+  --sp-text-muted: #475569;
+  --sp-text-dim: #64748b;
+  --sp-accent: #0284c7;
+  --sp-accent-fg: #ffffff;
+  --sp-accent-soft: rgba(2, 132, 199, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--sp-bg);
+  color: var(--sp-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Module collapsible triggers carry multi-line titles and descriptions */
+.sp-collapsible-trigger[data-slot="collapsible-trigger"] {
+  height: auto;
+  min-height: 0;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.sp-collapsible-trigger[data-slot="collapsible-trigger"]::after {
+  content: none;
+}
+
+.sp-collapsible-trigger[data-slot="collapsible-trigger"]:hover {
+  background: transparent;
+}
+
+/* Pill-bar tabs in Settings override web.css underline tab defaults */
+#tabs[data-slot="tabs-list"] {
+  border-bottom-color: var(--sp-border);
+}
+
+.tab[data-slot="tabs-tab"] {
+  height: auto;
+  margin-bottom: 0;
+  border-bottom: 0;
+  color: var(--sp-text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tab[data-slot="tabs-tab"]:hover:not([data-disabled]) {
+  background: var(--sp-subtle);
+  color: var(--sp-text);
+}
+
+.tab[data-slot="tabs-tab"][data-selected] {
+  background: var(--sp-accent-soft);
+  color: var(--sp-accent);
+  box-shadow: inset 0 0 0 1px var(--sp-border-strong);
+}
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Tri-state partial module switch uses amber fill to distinguish partial from all-on */
+.sp-switch-partial[data-slot="switch"] {
+  --ui-primary: oklch(0.75 0.15 74);
+}
+
+[data-slot="segmented-control-indicator"] {
+  border-color: transparent;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+[data-slot="collapsible-panel"] {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 0.18s ease-out;
+}
+
+[data-slot="collapsible-panel"]:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
