@@ -1,0 +1,82 @@
+<h1 align="center">SteamPlus</h1>
+
+<p align="center">
+  <a href="../../README.md">English</a> |
+  <strong>简体中文</strong>
+</p>
+
+<p align="center">
+  <a href="https://steamplus.cn"><img alt="官网" src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-steamplus.cn-66c0f4"></a>
+  <a href="../../LICENSE"><img alt="许可证" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
+
+<p align="center">
+  增强 Steam 商店与社区的 Chrome / Edge 扩展，每项功能都可以单独开关。
+</p>
+
+## 功能
+
+- **商店**：分析游戏库和愿望单，在购物车里比价，查看入库与消费记录。
+- **社区**：聚合市场挂单，用卡片查看徽章，管理好友，改进动态页和个人主页。
+- **其他站点**：增强 SteamDB、Nexus Mods、Epic、EA 和杉果。
+- **单独开关**：可以开关单项功能、整个模块，或当前页面的全部功能。
+- **页面状态**：查看哪些功能已开启、已加载，哪些需要刷新页面。
+- **可选外部脚本**：按需开启 PS Plus 会免叠加层、Steam 整理助手或 KeyScanDumper。
+
+## 安装
+
+GitHub 上还没有打包好的 SteamPlus 版本。请先[构建扩展](#开发)，再加载：
+
+1. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`。浏览器版本需为 111 或更高。
+2. 打开开发者模式，选择加载已解压的扩展程序。
+3. 选择 `dist/steamplus-crx-<version>-debug` 文件夹。
+
+不要同时在用户脚本管理器里运行相同的脚本，否则会重复注入。
+
+## 开始使用
+
+1. 打开一个 Steam 页面。右下角的胶囊会显示已开启和已加载的功能数。
+2. 点击工具栏图标，开关当前页面的功能；也可以打开设置中心管理全部功能。
+3. 功能标有「需刷新」时，刷新页面。
+4. 打开**帮助**，查看哪些功能会写入你的账户。
+
+部分会操作账户或市场挂单的功能默认开启，包括批量激活 Key、批量领取免费许可和重新上架。请关闭不需要的功能。
+
+## 开发
+
+需要 [Bun](https://bun.sh) 1.4 或更高版本。项目没有需要安装的依赖包。所有命令都在存储库根目录运行。
+
+以下命令只需要本存储库：
+
+```sh
+bun run verify
+bun test ./tests/registry.spec.mjs ./tests/core.spec.mjs ./tests/migrate.spec.mjs
+```
+
+打包和完整测试还会读取以下目录，请把它们放在本存储库旁边：
+
+| 目录 | 提供的内容 | 覆盖变量 |
+| --- | --- | --- |
+| [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | 主要用户脚本 | `SP_UPSTREAM_DIR` |
+| [`steam-namespace`](https://github.com/steamplus-kit/steam-namespace) | 共享库 | `SP_NAMESPACE_DIR` |
+| `SteamKit-Crx/ext` | 内置依赖库、数据和 GM 垫片 | `SP_LEGACY_EXT_DIR` |
+| `steam-userscripts` | 标签筛选和愿望单页内增强脚本 | `SP_LEGACY_US_DIR` |
+
+后两个目录没有公开，因此只有持有它们的维护者才能构建完整的扩展包。
+
+```sh
+bun run test
+bun run debug
+```
+
+`bun run debug` 会重新生成文件、运行校验和测试、在 `dist/` 中生成文件夹与 ZIP，再用 Chrome 和 Edge 测试。用 `bun run debug:no-browser` 可跳过浏览器，用 `bun run debug:offline` 可禁止联网。
+
+浏览器测试只会在 Windows 上自动查找 Chrome 和 Edge。在其他系统上，请把 `CHROME_PATH` 设为浏览器可执行文件的路径。
+
+修改代码前请阅读 [ARCHITECTURE.md](../../ARCHITECTURE.md)，协作规则见 [AGENTS.md](../../AGENTS.md)。问题和建议请提交到 [GitHub Issues](https://github.com/steamplus-kit/SteamPlus-Crx/issues)。
+
+## 许可证
+
+SteamPlus 使用 [MIT 许可证](../../LICENSE)。[NOTICE](../../NOTICE) 列出了每个内置脚本的作者、来源和许可证。
+
+家庭库模块的作者 SmallRob 于 2026-12-23 将其许可证从 GPL-3.0 改为 MIT。PS Plus 会免叠加层、Steam 整理助手和 KeyScanDumper 由 oXnMe 维护，同样使用 MIT 许可证。

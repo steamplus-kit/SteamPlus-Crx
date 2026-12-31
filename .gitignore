@@ -5,3 +5,5 @@ build/recolor.report.json
 *.log
 .DS_Store
 Thumbs.db
+._*
+desktop.ini
