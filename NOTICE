@@ -1,15 +1,16 @@
 SteamPlus CRX
 Copyright (c) 2026 Healer007 / SmallRob
 
-This project is licensed under the MIT License. See LICENSE for the full text.
+The project's own code is licensed under the MIT License. See LICENSE for the full text.
 
 = Third-party notices ==============================
 
 SteamPlus (formerly SteamKit) bundles and adapts the following upstream userscripts.
-All bundled modules are distributed under the MIT License;
-the family module (steam-family-analysis) was originally released
-under GPL-3.0 by its author (SmallRob) and is re-licensed under MIT
-for this project as of 2026-12-23.
+Most bundled modules are distributed under the MIT License.
+The family module (steam-family-analysis, by SmallRob) is upstream GNU GPL v3 licensed
+and is redistributed here under GPL-3.0; because that module ships as part of the
+distributed extension, the complete redistributed package is offered under the
+GNU General Public License v3.0 as well. See LICENSE-GPL-3.0 for the full text.
 Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;
 the wishlistpage module still comes from the legacy userscripts repository.
 The psplus, tidy and keyscan modules are bundled from their own repositories,
@@ -23,7 +24,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
 
 ## family — 家庭库分析
    authors : SmallRob
-   license : MIT
+   license : GPL-3.0
    source  : steam-family-analysis
    upstream: family v2.44.0 [upstream] ../steam-scriptcat-scripts/steam-family-analysis/steam-family-game-analysis.user.js
 
@@ -189,13 +190,13 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    authors : SmallRob
    license : MIT
    source  : steam-collection-manager
-   upstream: collection v1.0.0 [upstream] ../steam-scriptcat-scripts/steam-client-helper/steam-local-clients/steam-collection-manager/steam-collection-manager.user.js
+   upstream: collection v1.0.1 [upstream] ../steam-scriptcat-scripts/steam-client-helper/steam-local-clients/steam-collection-manager/steam-collection-manager.user.js
 
 ## notes — 笔记管理器
    authors : SmallRob
    license : MIT
    source  : steam-notes-manager
-   upstream: notes v1.0.0 [upstream] ../steam-scriptcat-scripts/steam-client-helper/steam-local-clients/steam-notes-manager/steam-notes-manager.user.js
+   upstream: notes v1.0.1 [upstream] ../steam-scriptcat-scripts/steam-client-helper/steam-local-clients/steam-notes-manager/steam-notes-manager.user.js
 
 ## inventory — 库存增强（第三方）
    authors : RayRoad

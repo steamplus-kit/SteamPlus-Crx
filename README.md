@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://steamplus.cn"><img alt="Website" src="https://img.shields.io/badge/Website-steamplus.cn-66c0f4"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT%20%2F%20GPL-3.0-blue"></a>
 </p>
 
 <p align="center">
@@ -87,6 +87,6 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing code and [AGENTS.md](AGE
 
 ## License
 
-SteamPlus is available under the [MIT License](LICENSE). [NOTICE](NOTICE) lists the author, source and license of every bundled script.
+The project's own code is under the [MIT License](LICENSE). [NOTICE](NOTICE) lists the author, source and license of every bundled script.
 
-SmallRob, the author of the family library module, relicensed it from GPL-3.0 to MIT on 2026-12-23. The PS Plus overlay, Steam Tidy and KeyScanDumper are maintained by oXnMe under MIT.
+The family library module keeps the license of its upstream script, [GPL-3.0](LICENSE-GPL-3.0), so the packaged extension is offered under GPL-3.0 as a whole. The PS Plus overlay, Steam Tidy and KeyScanDumper are maintained by oXnMe under MIT.

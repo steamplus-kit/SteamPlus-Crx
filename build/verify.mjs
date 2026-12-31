@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readJson, validate, validateSources, paths, DOMAINS } from './lib/registry-check.mjs';
+import { readJson, validate, validateSources, paths, DOMAINS, LICENSES } from './lib/registry-check.mjs';
 import { renderRegistry } from './registry.mjs';
 import { renderNotice } from './notice.mjs';
 import { buildI18n } from './i18n.mjs';
@@ -144,10 +144,16 @@ function main() {
   }
   if (DOMAINS.every((d) => fs.existsSync(path.join(P.themeDir, 'profiles', `${d}.css`)))) ok('theme.profiles', DOMAINS.join(' / '));
 
-  // 7) MIT licenses
-  const nonMit = reg.features.filter((f) => f.license !== 'MIT');
-  if (nonMit.length) bad('license', `${nonMit.length} features non-MIT: ${nonMit.map((f) => f.id).join(',')}`);
-  else ok('license', `MIT × ${reg.features.length}`);
+  // 7) Licenses: our own code is MIT; upstream modules keep their own license (family is GPLv3)
+  const badLic = [...reg.modules, ...reg.features].filter((x) => !LICENSES.includes(x.license));
+  if (badLic.length) {
+    bad('license', `${badLic.length} items outside ${LICENSES.join('/')}: ${badLic.map((x) => x.id).join(',')}`);
+  } else {
+    const licCount = {};
+    for (const f of reg.features) licCount[f.license] = (licCount[f.license] || 0) + 1;
+    const copyleft = reg.modules.filter((m) => m.license !== 'MIT').map((m) => m.id);
+    ok('license', `${Object.entries(licCount).map(([k, v]) => `${k} × ${v}`).join(' · ')}${copyleft.length ? ` (copyleft: ${copyleft.join(', ')} — the packaged extension is offered under GPL-3.0)` : ''}`);
+  }
 
   // 7.1) Syntax check across TS/TSX/JS/MJS files via Bun.Transpiler (parse only, never executes)
   {

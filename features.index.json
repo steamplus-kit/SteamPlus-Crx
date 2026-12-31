@@ -371,11 +371,11 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "sourceFile": "steam-family-analysis",
       "sourceUrl": "",
       "namespace": "",
-      "licenseNote": "原脚本 GPL-3.0，作者 SmallRob 于 2026-12-23 改为 MIT 统一授权"
+      "licenseNote": "上游脚本 steam-family-game-analysis 以 GNU GPL v3 发布（脚本头 @license GPLv3），本仓按原许可以 GPL-3.0 收录与再分发"
     },
     {
       "id": "wishlist",
@@ -1218,7 +1218,7 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "domains": [
         "store",
         "tools"
@@ -1246,7 +1246,7 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "domains": [
         "store"
       ]
@@ -1271,7 +1271,7 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "domains": [
         "store"
       ]
@@ -1296,7 +1296,7 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "domains": [
         "store"
       ]
@@ -1321,7 +1321,7 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "domains": [
         "store"
       ]
@@ -1347,7 +1347,7 @@
       "authors": [
         "SmallRob"
       ],
-      "license": "MIT",
+      "license": "GPL-3.0",
       "domains": [
         "store"
       ]

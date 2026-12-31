@@ -16,6 +16,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { HIDE } from './feature-gates.mjs';
+import { normalizeLicense } from './lib/registry-check.mjs';
 import { FEATURE_EFFECT } from '../packages/core/src/effect-policy.ts';
 import { FAB_SPECS } from '../packages/core/src/fab-specs.ts';
 import {
@@ -360,7 +361,8 @@ export function collectSourceEntries(dirs, registry, specs) {
       name: mod.name,
       authors: mod.authors.slice(),
       upstreamAuthor: (spec.header && spec.header.author) || '',
-      license: 'MIT',
+      // 许可以脚本头部为准（上游按原许可发布，family 为 GPLv3）；头部缺失时回落到注册表模块声明
+      license: normalizeLicense((spec.header && spec.header.license) || mod.license),
       version: (spec.header && spec.header.version) || '',
       bundledFile: spec.mainOut,
       bundledBytes: Buffer.byteLength(built.text),

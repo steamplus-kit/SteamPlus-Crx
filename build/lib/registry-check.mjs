@@ -7,6 +7,19 @@ export const LOADS = ['eager', 'idle', 'lazy'];
 export const RISKS = ['normal', 'account-write', 'market-write'];
 export const DOMAINS = ['store', 'community', 'tools'];
 export const RUNATS = ['document_start', 'document_end', 'document_idle'];
+/** 允许的许可：本仓自有代码 MIT；上游按原许可收录（family 脚本上游为 GPLv3） */
+export const LICENSES = ['MIT', 'GPL-3.0'];
+
+/** 脚本头部许可 → 注册表许可标识（上游写法不一，统一归一） */
+export function normalizeLicense(raw) {
+  const s = String(raw || '').trim();
+  const low = s.toLowerCase();
+  if (!low) return 'MIT';
+  if (low.includes('gpl')) return 'GPL-3.0';
+  if (low.includes('mit')) return 'MIT';
+  if (low.includes('apache')) return 'Apache-2.0';
+  return s;
+}
 
 export function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -42,15 +55,17 @@ export function validate(reg) {
 
   // ---- modules ----
   const modIds = new Set();
+  const modById = new Map();
   for (const m of modules) {
     if (!m.id) { E('module: missing id'); continue; }
     if (modIds.has(m.id)) E(`module ${m.id}: duplicate id`);
     modIds.add(m.id);
+    modById.set(m.id, m);
     if (!m.name) E(`module ${m.id}: missing name`);
     if (!RUNATS.includes(m.runAt)) E(`module ${m.id}: bad runAt ${m.runAt}`);
     if (!m.source) E(`module ${m.id}: missing source`);
     if (!Array.isArray(m.authors) || !m.authors.length) E(`module ${m.id}: authors empty`);
-    if (m.license !== 'MIT') E(`module ${m.id}: license must be MIT, got ${m.license}`);
+    if (!LICENSES.includes(m.license)) E(`module ${m.id}: license must be one of ${LICENSES.join('/')}, got ${m.license}`);
   }
 
   // ---- features ----
@@ -81,7 +96,11 @@ export function validate(reg) {
     if (!RISKS.includes(f.risk || 'normal')) E(`feature ${f.id}: bad risk ${f.risk}`);
     if (!Array.isArray(f.effects) || !f.effects.length) E(`feature ${f.id}: effects empty`);
     if (!Array.isArray(f.authors) || !f.authors.length) E(`feature ${f.id}: authors empty`);
-    if (f.license !== 'MIT') E(`feature ${f.id}: license must be MIT, got ${f.license}`);
+    if (!LICENSES.includes(f.license)) E(`feature ${f.id}: license must be one of ${LICENSES.join('/')}, got ${f.license}`);
+    else {
+      const owner = modById.get(f.module);
+      if (owner && owner.license !== f.license) E(`feature ${f.id}: license ${f.license} differs from module ${f.module} license ${owner.license}`);
+    }
     if (!Array.isArray(f.domains) || !f.domains.length) E(`feature ${f.id}: domains empty`);
     (byModule[f.module] = byModule[f.module] || []).push(f.id);
   }
@@ -131,7 +150,8 @@ export function validateSources(reg, sources) {
   for (const s of list) {
     const m = mods.get(s.module);
     if (!m) { errors.push(`sources: ${s.id} references unknown module ${s.module}`); continue; }
-    if (s.license !== 'MIT') errors.push(`sources: ${s.id} license must be MIT`);
+    if (!LICENSES.includes(s.license)) errors.push(`sources: ${s.id} license must be one of ${LICENSES.join('/')}, got ${s.license}`);
+    else if (s.license !== m.license) errors.push(`sources: ${s.id} license ${s.license} differs from module ${s.module} license ${m.license}`);
     if (s.via !== 'merged' && !s.sha256) errors.push(`sources: ${s.id} missing sha256`);
     if (s.via !== 'merged' && s.upstreamExists === false) warnings.push(`sources: ${s.id} upstream path missing`);
     if (s.via !== 'merged' && !s.version) warnings.push(`sources: ${s.id} version empty`);

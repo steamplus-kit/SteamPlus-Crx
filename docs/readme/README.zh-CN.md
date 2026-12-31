@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://steamplus.cn"><img alt="官网" src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-steamplus.cn-66c0f4"></a>
-  <a href="../../LICENSE"><img alt="许可证" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="../../LICENSE"><img alt="许可证" src="https://img.shields.io/badge/license-MIT%20%2F%20GPL-3.0-blue"></a>
 </p>
 
 <p align="center">
@@ -87,6 +87,6 @@ bun run debug
 
 ## 许可证
 
-SteamPlus 使用 [MIT 许可证](../../LICENSE)。[NOTICE](../../NOTICE) 列出了每个内置脚本的作者、来源和许可证。
+本仓自有代码使用 [MIT 许可证](../../LICENSE)。[NOTICE](../../NOTICE) 列出了每个内置脚本的作者、来源和许可证。
 
-家庭库模块的作者 SmallRob 于 2026-12-23 将其许可证从 GPL-3.0 改为 MIT。PS Plus 会免叠加层、Steam 整理助手和 KeyScanDumper 由 oXnMe 维护，同样使用 MIT 许可证。
+家庭库模块保留其上游脚本的原始许可 [GPL-3.0](../../LICENSE-GPL-3.0)，因此整个扩展包以 GPL-3.0 提供。PS Plus 会免叠加层、Steam 整理助手和 KeyScanDumper 由 oXnMe 维护，使用 MIT 许可证。

@@ -78,15 +78,17 @@ function getPlatformCandidates(browser, platform, env) {
           ? ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']
           : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'];
 
+  // POSIX semantics for this branch, so a simulated Linux host resolves the same way on every machine
+  const posix = path.posix;
   const pathDirs = (env.PATH || '')
-    .split(path.delimiter)
+    .split(posix.delimiter)
     .map((d) => d.trim())
     .filter(Boolean);
   const stdDirs = ['/usr/bin', '/usr/local/bin', '/snap/bin'];
   const dirs = [...new Set([...pathDirs, ...stdDirs])];
   const out = [];
   for (const name of names) {
-    for (const dir of dirs) out.push(path.join(dir, name));
+    for (const dir of dirs) out.push(posix.join(dir, name));
   }
   return out;
 }

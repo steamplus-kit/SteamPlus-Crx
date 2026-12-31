@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readJson, validate, validateSources, paths } from '../build/lib/registry-check.mjs';
+import { readJson, validate, validateSources, paths, LICENSES } from '../build/lib/registry-check.mjs';
 import { renderRegistry } from '../build/registry.mjs';
 import { buildI18n } from '../build/i18n.mjs';
 
@@ -20,15 +20,18 @@ test('registry: 110 features / 35 modules / 32 pages, no validation errors', () 
   assert.equal(reg.pageRules.length, 32);
 });
 
-test('registry: all features MIT and have authors', () => {
+test('registry: features carry an allowed license and have authors', () => {
   const reg = readJson(P.registry);
   for (const f of reg.features) {
-    assert.equal(f.license, 'MIT', f.id);
+    assert.ok(LICENSES.includes(f.license), `${f.id}: ${f.license}`);
     assert.ok(f.authors.length > 0, f.id);
   }
   const fam = reg.features.filter((f) => f.module === 'family');
   assert.equal(fam.length, 6);
-  assert.ok(fam.every((f) => f.license === 'MIT'));
+  assert.ok(fam.every((f) => f.license === 'GPL-3.0'), 'family 随上游脚本以 GPL-3.0 分发');
+  const famMod = reg.modules.find((m) => m.id === 'family');
+  assert.equal(famMod.license, 'GPL-3.0');
+  assert.ok(reg.features.filter((f) => f.module !== 'family').every((f) => f.license === 'MIT'));
 });
 
 test('registry: id prefix matches module', () => {

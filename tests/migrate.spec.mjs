@@ -224,6 +224,8 @@ test('about: 作者聚合表（按功能点数降序，合计 110）', () => {
   assert.equal(total, expected, '多作者功能点按作者各计一次');
   assert.equal(rows[0].author, 'SmallRob');
   assert.ok(rows.some((r) => r.author === 'SmallRob' && r.modules.includes('family')));
-  assert.ok(rows.every((r) => r.license === 'MIT'));
+  assert.ok(rows.every((r) => r.license.split(' / ').every((l) => l === 'MIT' || l === 'GPL-3.0')));
+  const familyAuthor = rows.find((r) => r.modules.includes('family'));
+  assert.ok(familyAuthor && familyAuthor.license.includes('GPL-3.0'), 'family 贡献者需标注 GPL-3.0');
   for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i - 1].features >= rows[i].features);
 });

@@ -7,6 +7,9 @@ export function AboutView() {
   const app = useContext(ExtensionContext);
   const [copied, setCopied] = createSignal(false);
   const authors = createMemo(() => aggregateAuthors(app.registry));
+  const licenses = createMemo(() =>
+    [...new Set((app.registry.modules || []).map((m) => m.license || 'MIT'))].join(' · '),
+  );
   const diagJson = createMemo(() => {
     app.rev();
     return JSON.stringify(app.diagDump(), null, 2);
@@ -68,7 +71,7 @@ export function AboutView() {
           </div>
           <div class="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-subtle)] p-3.5">
             <div class="text-xs text-[var(--sp-text-muted)]">{app.t('ui.about.license')}</div>
-            <div class="mt-1 text-sm font-semibold text-emerald-400">MIT</div>
+            <div class="mt-1 text-sm font-semibold text-emerald-400">{licenses()}</div>
           </div>
           <div class="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-subtle)] p-3.5">
             <div class="text-xs text-[var(--sp-text-muted)]">Registry</div>

@@ -46,7 +46,7 @@ const HELP_COPY = {
     riskHub: '收藏夹管理器与笔记管理器需要自建 Hub 服务才能读写 Steam 客户端本地数据。',
     privacy: '许可与隐私',
     privacyItems: [
-      '全仓 MIT；每个功能点的作者与来源见「关于」页与仓库 NOTICE。',
+      '本仓自有代码为 MIT；家庭库模块按上游脚本原始许可 GPL-3.0 分发，因此整个扩展包以 GPL-3.0 提供。每个功能点的作者与来源见「关于」页与仓库 NOTICE。',
       '跨域请求由扩展后台代理；仅在脚本需要的登录域（Steam、杉果、Givee / GamesForFarm）附带 Cookie。',
       '脚本写入的敏感配置（API Key、令牌、密码等）会在页面脚本运行前从页面 localStorage 移除，页面脚本读不到。',
       '扩展自身不收集、不上传用户数据；第三方脚本自身的数据请求以其仓库说明为准。',
@@ -98,7 +98,7 @@ const HELP_COPY = {
     riskHub: 'Collection Manager and Notes Manager require a self-hosted Hub service to read and write local Steam client data.',
     privacy: 'License & privacy',
     privacyItems: [
-      'MIT across the board; per-feature authors and sources are listed on the About tab and in NOTICE.',
+      "This project's own code is MIT; the family module keeps its upstream GPL-3.0 license, so the packaged extension is offered under GPL-3.0. Per-feature authors and sources are listed on the About tab and in NOTICE.",
       'Cross-origin requests go through the extension background and carry cookies only for login domains the scripts require (Steam, Sonkwo, Givee / GamesForFarm).',
       'Sensitive settings written by scripts (API keys, tokens, passwords) are removed from page localStorage before page scripts run.',
       'The extension itself neither collects nor uploads user data; third-party scripts follow their own repositories.',

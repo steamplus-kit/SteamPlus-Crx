@@ -1,3 +1,9 @@
+Scope: this file covers the code in this repository. The bundled family library
+module (steam-family-analysis) is upstream GNU GPL v3 licensed and is
+redistributed under GPL-3.0; because it ships inside the extension, the
+packaged extension is offered under GPL-3.0 as well. See LICENSE-GPL-3.0 for
+the full text.
+
 MIT License
 
 Copyright (c) 2026 Healer007 / SmallRob

@@ -111,16 +111,17 @@ export function filterSettingsGroups(
 }
 
 export function aggregateAuthors(registry: Registry): AuthorSummary[] {
-  const map = new Map<string, { author: string; features: number; modules: Set<string>; license: string }>();
+  const map = new Map<string, { author: string; features: number; modules: Set<string>; licenses: Set<string> }>();
   for (const f of registry.features) {
     for (const a of f.authors || []) {
-      if (!map.has(a)) map.set(a, { author: a, features: 0, modules: new Set(), license: f.license });
+      if (!map.has(a)) map.set(a, { author: a, features: 0, modules: new Set(), licenses: new Set() });
       const rec = map.get(a)!;
       rec.features += 1;
       rec.modules.add(f.module);
+      rec.licenses.add(f.license);
     }
   }
   return [...map.values()]
-    .map((r) => ({ author: r.author, features: r.features, modules: [...r.modules], license: r.license }))
+    .map((r) => ({ author: r.author, features: r.features, modules: [...r.modules], license: [...r.licenses].join(' / ') }))
     .sort((a, b) => b.features - a.features);
 }

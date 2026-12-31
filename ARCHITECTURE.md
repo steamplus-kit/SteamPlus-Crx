@@ -26,7 +26,7 @@ SteamPlus packages existing userscripts as a Manifest V3 extension and puts a sw
 - Feature IDs are permanent. Saved switches refer to them, and renaming one silently resets the user's choice.
 - The `SK.*`, `sk.v2`, `--sk-*` and `__SK_*` names predate the SteamPlus brand. Keep them so existing installations retain their state.
 - Upstream scripts are never edited in this repository. Gate them through [build patches](docs/architecture/upstream-build.md#patches).
-- Every bundled module is MIT-licensed and names its authors, because `NOTICE` is generated from that data.
+- Every bundled module keeps the license of its upstream script and names its authors, because `NOTICE` is generated from that data. The family module is GPL-3.0 upstream, so the packaged extension is offered under GPL-3.0 as a whole.
 - The in-page status panel is read-only. Switches live only in the popup and settings, so there is one place to change state.
 
 ## Core flows
