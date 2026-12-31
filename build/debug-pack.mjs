@@ -92,6 +92,13 @@ function listThemeCss(dir, base = dir) {
   return out.sort((a, b) => (a.includes('tokens') ? -1 : b.includes('tokens') ? 1 : a.localeCompare(b)));
 }
 
+/** 把链匹配规则（可能带路径与查询串）收敛为 manifest 可用的 host 级模式：scheme://host/* */
+function hostPatternOf(pattern) {
+  const m = /^(\*|https?):\/\/([^/]+)(\/.*)?$/.exec(String(pattern || ''));
+  if (!m) return null;
+  return `${m[1]}://${m[2]}/*`;
+}
+
 export function buildDebugPack() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
@@ -126,10 +133,26 @@ export function buildDebugPack() {
   man.web_accessible_resources = [{ resources: ['icons/*', 'ui/settings.html'], matches: ['<all_urls>'] }];
 
   const themeCss = listThemeCss(path.join(SRC, 'theme')).map((p) => `theme/${p}`);
+  // 业务域匹配清单：由链匹配规则派生 host 级模式，新增脚本域名无需再手工维护静态清单
+  const hostPatterns = (syncInfo.chainMatches || []).map(hostPatternOf).filter(Boolean);
+  const uniq = (arr) => [...new Set(arr)];
+  const primeMatches = uniq([
+    'https://store.steampowered.com/*', 'https://steamcommunity.com/*', 'https://steamdb.info/*',
+    'https://www.nexusmods.com/*', 'https://nexusmods.com/*', 'https://keylol.com/*', 'https://steamdb.keylol.com/*',
+    ...hostPatterns,
+  ]);
+  const bootMatches = uniq([
+    'https://store.steampowered.com/*', 'https://checkout.steampowered.com/*',
+    'https://steamcommunity.com/*', 'https://steamdb.info/*', 'https://keylol.com/*',
+    'https://www.nexusmods.com/*', 'https://nexusmods.com/*',
+    'https://www.epicgames.com/*', 'https://store.epicgames.com/*',
+    'https://www.ea.com/*', 'https://ea.com/*',
+    ...hostPatterns,
+  ]);
   man.content_scripts = [
-    // 上游 GM 预初始化（沿用旧上线包 document_start 静态注入）
+    // 上游 GM 预初始化（沿用旧上线包 document_start 静态注入；覆盖全部业务域，避免敏感 GM 键落在页面 localStorage）
     {
-      matches: ['https://store.steampowered.com/*', 'https://steamcommunity.com/*', 'https://steamdb.info/*', 'https://www.nexusmods.com/*', 'https://nexusmods.com/*', 'https://keylol.com/*', 'https://steamdb.keylol.com/*'],
+      matches: primeMatches,
       js: ['gm-prime.js'], run_at: 'document_start', all_frames: false,
     },
     // 开关桥：在任何 http/https 页面 document_start 同步 __SF_STATE__ 与功能点隐藏 CSS（防闪烁）
@@ -144,13 +167,7 @@ export function buildDebugPack() {
     },
     // 内核与 HUD（自包含 IIFE + 主题 CSS），业务域页面注入
     {
-      matches: [
-        'https://store.steampowered.com/*', 'https://checkout.steampowered.com/*',
-        'https://steamcommunity.com/*', 'https://steamdb.info/*', 'https://keylol.com/*',
-        'https://www.nexusmods.com/*', 'https://nexusmods.com/*',
-        'https://www.epicgames.com/*', 'https://store.epicgames.com/*',
-        'https://www.ea.com/*', 'https://ea.com/*',
-      ],
+      matches: bootMatches,
       js: ['content/boot.js'],
       ...(themeCss.length ? { css: themeCss } : {}),
       run_at: 'document_idle', all_frames: false,

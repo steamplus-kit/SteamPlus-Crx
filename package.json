@@ -1,6 +1,6 @@
 {
   "name": "steamplus-crx",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "SteamPlus — feature-level Steam store & community enhancements for Chrome and Edge",
   "type": "module",
   "private": false,

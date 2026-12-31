@@ -11,13 +11,13 @@ import { buildI18n } from '../build/i18n.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = paths(ROOT);
 
-test('registry: 106 features / 31 modules / 28 pages, no validation errors', () => {
+test('registry: 110 features / 35 modules / 32 pages, no validation errors', () => {
   const reg = readJson(P.registry);
   const r = validate(reg);
   assert.deepEqual(r.errors, []);
-  assert.equal(reg.features.length, 106);
-  assert.equal(reg.modules.length, 31);
-  assert.equal(reg.pageRules.length, 28);
+  assert.equal(reg.features.length, 110);
+  assert.equal(reg.modules.length, 35);
+  assert.equal(reg.pageRules.length, 32);
 });
 
 test('registry: all features MIT and have authors', () => {
@@ -46,13 +46,13 @@ test('generated registry is up to date', () => {
   assert.deepEqual(gen.errors, []);
   const disk = fs.readFileSync(P.generated, 'utf8');
   assert.equal(disk, gen.text);
-  assert.ok(gen.data.features.length === 106);
+  assert.ok(gen.data.features.length === 110);
 });
 
-test('sources: 33 entries, MIT, module coverage', () => {
+test('sources: 37 entries, MIT, module coverage', () => {
   const reg = readJson(P.registry);
   const src = readJson(P.sources);
-  assert.equal(src.sources.length, 33);
+  assert.equal(src.sources.length, 37);
   const r = validateSources(reg, src);
   assert.deepEqual(r.errors, []);
 });
@@ -60,17 +60,17 @@ test('sources: 33 entries, MIT, module coverage', () => {
 test('i18n: zh-CN covers all generated keys; en-CN has ui keys', () => {
   const r = buildI18n(ROOT, { check: true });
   assert.equal(r.report.zhCovered, r.report.zhGenerated);
-  assert.equal(r.report.zhGenerated, 271);
+  assert.equal(r.report.zhGenerated, 287);
   assert.equal(r.report.enUiCovered, r.report.enUiTotal);
 });
 
-test('version is 3.0.0 in pkg / registry / manifest / changelog', () => {
+test('version is 3.1.0 in pkg / registry / manifest / changelog', () => {
   const pkg = readJson(P.pkg);
   const reg = readJson(P.registry);
   const man = readJson(P.manifest);
   const ch = fs.readFileSync(P.changelog, 'utf8');
-  assert.equal(pkg.version, '3.0.0');
+  assert.equal(pkg.version, '3.1.0');
   assert.equal(reg.version, pkg.version);
   assert.equal(man.version, pkg.version);
-  assert.match(ch, /## \[3\.0\.0\]/);
+  assert.match(ch, /## \[3\.1\.0\]/);
 });

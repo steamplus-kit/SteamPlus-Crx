@@ -33,6 +33,8 @@ export function renderNotice(root = ROOT) {
   L.push('for this project as of 2026-12-23.');
   L.push('Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;');
   L.push('the tagfilter and wishlistpage modules still come from the legacy userscripts repository.');
+  L.push('The psplus, tidy and keyscan modules are bundled from their own repositories,');
+  L.push('independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.json.');
   L.push('');
   for (const m of reg.modules) {
     const ss = byMod.get(m.id) || [];

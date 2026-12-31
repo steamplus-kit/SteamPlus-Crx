@@ -19,8 +19,8 @@ import { HIDE, CODE_PATCHES, applyCodePatches } from './feature-gates.mjs';
 import { FEATURE_EFFECT } from '../src/core/effect-policy.js';
 import { FAB_SPECS } from '../src/core/fab-specs.js';
 import {
-  DIRS, requireDirs, LEGACY_PACK_SOURCES, CUSTOM_PACK_SOURCES, NEW_PACKS,
-  resolveRequire, buildResourceMap, readUpstreamFile, legacyKeyOf, parseUserscriptHeader,
+  DIRS, requireDirs, LEGACY_PACK_SOURCES, CUSTOM_PACK_SOURCES, ALL_NEW_PACKS,
+  resolveRequire, buildResourceMap, readUpstreamFile, readVendorFile, legacyKeyOf, parseUserscriptHeader,
 } from './upstream-config.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -172,13 +172,14 @@ export function buildPackSpecs(dirs, metaScripts, sharedMeta = []) {
     specs.set(packId, spec);
   }
 
-  // ---- 新增 Steam 域脚本 ----
-  for (const np of NEW_PACKS) {
-    const src = readUpstreamFile(dirs, np.upstream);
+  // ---- 新增 Steam 域脚本 + 独立仓库外部脚本 ----
+  for (const np of ALL_NEW_PACKS) {
+    const src = np.vendorFile ? readVendorFile(np.vendorFile) : readUpstreamFile(dirs, np.upstream);
     const spec = {
-      pack: np.pack, mainOut: np.out, sourceKind: 'upstream', srcPath: src.abs, header: src.header,
+      pack: np.pack, mainOut: np.out, sourceKind: np.vendorFile ? 'external-repo' : 'upstream', srcPath: src.abs, header: src.header,
       deps: [], matches: src.header.matches.slice(), excludeMatches: [], runAt: src.header.runAt || 'document_idle',
       world: src.header.grantNone ? 'MAIN' : 'ISOLATED', guard: true, badgesGridBase: false, warnings: [],
+      repo: np.repo || '',
     };
     const baseDeps = spec.world === 'MAIN' ? [] : [{ outRel: 'gm-shim.js', srcPath: path.join(dirs.legacyExt, 'gm-shim.js'), kind: 'legacy', key: 'gm-shim' }];
     spec.deps = resolveDeps(src.header, baseDeps, spec);
@@ -259,8 +260,8 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures, specs 
     mainOut: rk.mainOut, spec: rk,
   });
 
-  // 新增 Steam 域脚本链
-  for (const np of NEW_PACKS) {
+  // 新增 Steam 域脚本链 + 独立仓库外部脚本链
+  for (const np of ALL_NEW_PACKS) {
     const spec = specs.get(np.pack);
     const key = `m-${np.pack}`;
     const js = [];
@@ -299,10 +300,12 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures, specs 
     featureChain[f.id] = chains.filter((c) => c.features.includes(f.id)).map((c) => c.key);
   }
 
-  // 上游 __SF_STATE__ 包 id → 功能点列表
+  // 上游 __SF_STATE__ 包 id → 功能点列表（覆盖全部链的 pack，含新脚本与外部仓库脚本；
+  // 旧实现只遍历 scripts-meta 的包 id，导致新包的启停守卫读不到状态）
   const packFeatures = {};
-  for (const s of metaScripts) {
-    packFeatures[s.id] = chains.filter((c) => c.pack === s.id).flatMap((c) => c.features);
+  for (const c of chains) {
+    if (!packFeatures[c.pack]) packFeatures[c.pack] = [];
+    for (const fid of c.features) if (!packFeatures[c.pack].includes(fid)) packFeatures[c.pack].push(fid);
   }
 
   return { chains, sharedChains, featureChain, packFeatures };
@@ -363,6 +366,7 @@ export function collectSourceEntries(dirs, registry, specs) {
       upstreamPath: path.relative(ROOT, spec.srcPath).split(path.sep).join('/'),
       upstreamExists: true,
       via: spec.sourceKind,
+      ...(spec.repo ? { repo: spec.repo } : {}),
     });
   };
   for (const m of SIMPLE_MODULES) add(m, m);
@@ -370,7 +374,7 @@ export function collectSourceEntries(dirs, registry, specs) {
   add('tagfilter', 'tagfilter');
   add('wishlistpage', 'wishlistpage');
   add('registerkey', 'registerkey');
-  for (const np of NEW_PACKS) add(np.module, np.pack);
+  for (const np of ALL_NEW_PACKS) add(np.module, np.pack);
   return out;
 }
 
@@ -519,6 +523,7 @@ export function syncUpstream(outDir, opts = {}) {
     copiedFiles: depFiles.size, bizMB: +(totalBizJsBytes / 1024 / 1024).toFixed(2),
     patched: patchedSummary, featureCount: registry.features.length,
     warnings,
+    chainMatches: [...new Set(plan.chains.flatMap((c) => c.matches || []))],
     packs: [...specs.values()].map((s) => ({
       pack: s.pack, source: s.sourceKind, version: (s.header && s.header.version) || '', mainOut: s.mainOut,
       deps: s.deps.map((d) => d.outRel),

@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本号遵循 SemVer。2.20.0 是功能点化重构后的首个版本（全新仓）；3.0.0 起品牌由 SteamKit 更名为 SteamPlus，主脚本源切换到组织上游仓库。
 
+## [3.1.0] - 2026-12-31
+
+### Added
+- 新增「杉果平台增强」模块 `sonkwo`（功能点 `sonkwo.enhance`，默认开启）：特惠雷达逐款比对 Steam 国区史低、订单记录导出 CSV/JSON、消费与折扣分析、搜索页史低徽标；命中 `www.sonkwo.cn` / `www.sonkwo.hk`。
+- 新增三个独立仓库外部脚本模块（各 1 个功能点，默认关闭）：PS Plus 会免叠加层 `psplus`、Steam 整理助手 `tidy`、KeyScanDumper `keyscan`；构建期由 `build/vendor-deps.mjs` 从各自 GitHub 仓库拉取并写入 `vendor-lock.json` 指纹（`via=external-repo`，来源清单含仓库地址）。`tidy` 与 `keyscan` 会写入 Steam 账户（批量忽略、移出库、批量激活 Key），标记 `risk: account-write`。
+- 新增页面规则：`sonkwo`、`keyshop`（Fanatical / Humble Bundle / DailyIndieGame）、`givee`（Givee / GamesForFarm）、`community.group`（社区群组页）。
+- 新增扩展内「帮助」页面（`src/ui/help.html`）：功能点总览、外部脚本库与仓库链接、开关与「需刷新」机制说明、账号写操作风险提示、许可与隐私、常见问题；设置中心与弹窗均加入口。
+- 浏览器冒烟新增场景 8 / 9：杉果页默认注入 `m-sonkwo`；Steam 商店页与 Key 商店页默认 0 注入 `m-psplus` / `m-tidy` / `m-keyscan`，逐项开启后刷新即注入、再次关闭后回到 0 注入；帮助页渲染与设置页 / 弹窗入口接线（点击确实打开 `help.html`）。
+
+### Changed
+- 注册表规模：35 个模块 / 110 个功能点 / 32 类页面。
+- `__SF_STATE__` 包状态改为按全部链的 pack 生成（原实现只覆盖旧 scripts-meta 的包 id，新脚本包的启停守卫读不到状态）。
+- 后台 GM 跨域代理的凭据域从「仅 Steam 域」扩展到脚本实际使用的登录域（杉果、Givee / GamesForFarm），避免登录态请求被静默去凭据。
+- 打包层静态注入（`gm-prime.js` 与内核 `content/boot.js`）的匹配域改为由链匹配规则派生，新域名无需再手工维护清单；`gm-prime.js` 覆盖新业务域，避免脚本写入页面 `localStorage` 的敏感键被页面脚本读取。
+
 ## [3.0.0] - 2026-12-31
 
 ### Added

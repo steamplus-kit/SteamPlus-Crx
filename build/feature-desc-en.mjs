@@ -1,4 +1,4 @@
-// 100 项功能点英文描述（与 registry.features 的 id 一一对应，由 build/i18n.mjs 合并到 en-US.json）
+// 110 项功能点英文描述（与 registry.features 的 id 一一对应，由 build/i18n.mjs 合并到 en-US.json）
 export const FEATURE_DESC_EN = {
   'sglv.panel': 'Top-bar "Library" entry plus central overlay panel',
   'sglv.marks': 'Mark owned status, playtime and achievements on store cards & app pages',
@@ -106,4 +106,8 @@ export const FEATURE_DESC_EN = {
   'collection.manage': 'Read and write official Steam collections (self-hosted Hub service required)',
   'notes.manage': 'Read, search and edit game notes (self-hosted Hub service required)',
   'inventory.enhance': 'Archived third-party script: redesigned inventory layout, filters and market info',
+  'sonkwo.enhance': 'Sonkwo deal radar vs Steam CN historical lows, order CSV/JSON export, spending analytics and Steam-low badges on search cards',
+  'psplus.overlay': 'External repo script: PS Plus tier status, current lineup and expiry countdowns on Steam store pages (off by default)',
+  'tidy.tools': 'External repo script: bulk ignore, wishlist & follow cleanup, Givee / GamesForFarm catch-up, ASF idling and library removal, save protection (off by default, writes to your account)',
+  'keyscan.dump': 'External repo script: scan Fanatical / Humble Bundle / DailyIndieGame, bulk key reveal, per-order summaries and bulk Steam activation (off by default, writes to your account)',
 };

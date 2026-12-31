@@ -264,6 +264,8 @@ body.settings {
 }
 .s-cur-chip:hover, .s-lang-btn:hover { color: #67e8f9; border-color: rgba(103, 232, 249, .38); background: rgba(103, 232, 249, .09); }
 .s-lang-btn { font-weight: 600; color: #67e8f9; border-color: rgba(103, 232, 249, .24); }
+.s-help-btn { font-weight: 600; color: #c4b5fd; border-color: rgba(167, 139, 250, .26); }
+.s-help-btn:hover { color: #ddd6fe; border-color: rgba(167, 139, 250, .46); background: rgba(167, 139, 250, .1); }
 
 /* —— 4 张统计概览卡 —— */
 .s-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 16px 0 18px; }

@@ -1,7 +1,7 @@
 {
   "$schema": "./features.schema.json",
-  "version": "3.0.0",
-  "note": "功能点注册表（单一数据源）。id 发布后不可改名。split: A=文件级裁剪 / B=包内门控 / L=懒加载优先；load: eager|idle|lazy；license 指上游来源许可证。 3.0.0：主脚本源切换到组织上游 steam-scriptcat-scripts，新增 Steam 域脚本模块（cloud / guide / showcase / collection / notes / inventory）。",
+  "version": "3.1.0",
+  "note": "功能点注册表（单一数据源）。id 发布后不可改名。split: A=文件级裁剪 / B=包内门控 / L=懒加载优先；load: eager|idle|lazy；license 指上游来源许可证。 3.0.0：主脚本源切换到组织上游 steam-scriptcat-scripts，新增 Steam 域脚本模块（cloud / guide / showcase / collection / notes / inventory）。 3.1.0：新增杉果平台增强（sonkwo，默认开启）与三个独立仓库外部脚本模块（psplus / tidy / keyscan，默认关闭；tidy 与 keyscan 含账号写操作）。",
   "pageRules": [
     {
       "id": "store.app",
@@ -288,6 +288,52 @@
         "https://steamdb.keylol.com/*"
       ],
       "domain": "tools"
+    },
+    {
+      "id": "givee",
+      "match": [
+        "^https://(givee\\.club|give\\.gamesforfarm\\.com)/"
+      ],
+      "patterns": [
+        "https://givee.club/*",
+        "https://give.gamesforfarm.com/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "keyshop",
+      "match": [
+        "^https://(www\\.)?(fanatical\\.com|humblebundle\\.com|dailyindiegame\\.com)/"
+      ],
+      "patterns": [
+        "https://www.fanatical.com/*",
+        "https://www.humblebundle.com/*",
+        "https://www.dailyindiegame.com/*",
+        "https://dailyindiegame.com/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "sonkwo",
+      "match": [
+        "^https://www\\.sonkwo\\.(cn|hk)/"
+      ],
+      "patterns": [
+        "https://www.sonkwo.cn/*",
+        "https://www.sonkwo.hk/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "community.group",
+      "match": [
+        "^https://steamcommunity\\.com/(groups|gid)/"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/groups/*",
+        "https://steamcommunity.com/gid/*"
+      ],
+      "domain": "community"
     },
     {
       "id": "community.any",
@@ -744,6 +790,62 @@
       "sourceFile": "Better_SEE_Inventory.user.js",
       "sourceUrl": "https://scriptcat.org/zh-CN/script-show-page/9905",
       "namespace": "https://scriptcat.org/zh-CN/users/222033"
+    },
+    {
+      "id": "sonkwo",
+      "name": "杉果平台增强",
+      "group": "第三方站点",
+      "runAt": "document_idle",
+      "source": "sonkwo-platform-enhancer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "sonkwo-platform-enhancer.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/game-plant-export-script/sonkwo-platform-enhancer",
+      "namespace": "sonkwo-platform-enhancer"
+    },
+    {
+      "id": "psplus",
+      "name": "PS Plus 会免叠加层",
+      "group": "市场与商店",
+      "runAt": "document_idle",
+      "source": "steam-psplus-overlay",
+      "authors": [
+        "oXnMe"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-psplus.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-psplus-overlay",
+      "namespace": "https://github.com/oXnMe"
+    },
+    {
+      "id": "tidy",
+      "name": "Steam 整理助手",
+      "group": "游戏库",
+      "runAt": "document_idle",
+      "source": "steam-tidy",
+      "authors": [
+        "oXnMe"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-tidy.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-tidy",
+      "namespace": "https://github.com/oXnMe"
+    },
+    {
+      "id": "keyscan",
+      "name": "KeyScanDumper",
+      "group": "第三方站点",
+      "runAt": "document_idle",
+      "source": "steam-keyscan-dumper",
+      "authors": [
+        "oXnMe"
+      ],
+      "license": "MIT",
+      "sourceFile": "KeyScanDumper.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-keyscan-dumper",
+      "namespace": "https://github.com/oXnMe"
     }
   ],
   "features": [
@@ -3503,6 +3605,126 @@
       "license": "MIT",
       "domains": [
         "community"
+      ]
+    },
+    {
+      "id": "sonkwo.enhance",
+      "name": "杉果平台增强",
+      "module": "sonkwo",
+      "group": "第三方站点",
+      "desc": "杉果特惠雷达逐款比对 Steam 国区史低（持平/更低即标记）、订单购买记录导出 CSV/JSON、消费与折扣分析、搜索页 Steam 史低徽标",
+      "pages": [
+        "sonkwo"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "psplus.overlay",
+      "name": "PS Plus 会免状态",
+      "module": "psplus",
+      "group": "市场与商店",
+      "desc": "Steam 商店页展示游戏在 PS Plus 各档位状态、当期动态速览与临期倒计时（独立仓库脚本，默认关闭）",
+      "pages": [
+        "store.home",
+        "store.app",
+        "community.group"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "oXnMe"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "tidy.tools",
+      "name": "Steam 整理助手",
+      "module": "tidy",
+      "group": "游戏库",
+      "desc": "按发行商/开发商批量忽略，愿望单与关注批量清理，Givee / GamesForFarm 任务补做，ASF 挂时长与移出库，存档保护与到期清理（独立仓库脚本，默认关闭，含账号写操作）",
+      "pages": [
+        "store.home",
+        "store.app",
+        "community.group",
+        "givee"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page",
+        "write:storage",
+        "action:account"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "oXnMe"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community",
+        "tools"
+      ]
+    },
+    {
+      "id": "keyscan.dump",
+      "name": "Key 刮取与批量激活",
+      "module": "keyscan",
+      "group": "第三方站点",
+      "desc": "Fanatical / Humble Bundle / DailyIndieGame 一键扫描待刮条目、批量刮取 Key、按订单汇总清单与 Steam 批量激活（独立仓库脚本，默认关闭，含账号写操作）",
+      "pages": [
+        "keyshop"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page",
+        "write:storage",
+        "action:account"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "oXnMe"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
       ]
     }
   ],

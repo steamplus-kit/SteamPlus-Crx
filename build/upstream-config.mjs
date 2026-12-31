@@ -88,7 +88,22 @@ export const NEW_PACKS = [
   { pack: 'collection', module: 'collection', upstream: 'steam-client-helper/steam-local-clients/steam-collection-manager/steam-collection-manager.user.js', out: 'modules/vendor/steam-collection-manager.js' },
   { pack: 'notes', module: 'notes', upstream: 'steam-client-helper/steam-local-clients/steam-notes-manager/steam-notes-manager.user.js', out: 'modules/vendor/steam-notes-manager.js' },
   { pack: 'inventory', module: 'inventory', upstream: 'third-party/Better_SEE_Inventory/Better_SEE_Inventory.user.js', out: 'modules/vendor/better-see-inventory.js' },
+  { pack: 'sonkwo', module: 'sonkwo', upstream: 'game-plant-export-script/sonkwo-platform-enhancer/sonkwo-platform-enhancer.user.js', out: 'modules/vendor/sonkwo-platform-enhancer.js' },
 ];
+
+/**
+ * 独立仓库维护的外部用户脚本（oXnMe，MIT）：不在组织上游仓库内，
+ * 构建期由 build/vendor-deps.mjs 从各自仓库拉取到 upstream/vendor/ 并加 sha256 锁。
+ * vendorFile 必须与 VENDOR_DEPS 里的 file 同名。
+ */
+export const EXTERNAL_PACKS = [
+  { pack: 'psplus', module: 'psplus', vendorFile: 'ext-steam-psplus.user.js', out: 'modules/vendor/ext-steam-psplus.js', repo: 'https://github.com/steamplus-kit/steam-psplus-overlay' },
+  { pack: 'tidy', module: 'tidy', vendorFile: 'ext-steam-tidy.user.js', out: 'modules/vendor/ext-steam-tidy.js', repo: 'https://github.com/steamplus-kit/steam-tidy' },
+  { pack: 'keyscan', module: 'keyscan', vendorFile: 'ext-keyscan-dumper.user.js', out: 'modules/vendor/ext-keyscan-dumper.js', repo: 'https://github.com/steamplus-kit/steam-keyscan-dumper' },
+];
+
+/** NEW_PACKS + EXTERNAL_PACKS 的统一视图（链规划与来源清单按此遍历） */
+export const ALL_NEW_PACKS = [...NEW_PACKS, ...EXTERNAL_PACKS];
 
 /**
  * @require URL → 本地依赖文件映射。
@@ -184,6 +199,16 @@ export function legacyKeyOf(outRel) {
 export function readUpstreamFile(dirs, rel) {
   const abs = path.join(dirs.upstream, rel);
   if (!fs.existsSync(abs)) throw new Error(`上游脚本不存在：${abs}`);
+  const text = fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  return { abs, text, header: parseUserscriptHeader(text) };
+}
+
+/** 读取 upstream/vendor/ 下的外部仓库脚本（由 build/vendor-deps.mjs 拉取并锁定指纹） */
+export function readVendorFile(rel) {
+  const abs = path.join(VENDOR_DIR, rel);
+  if (!fs.existsSync(abs)) {
+    throw new Error(`外部仓库脚本未缓存：${abs}\n请先运行 node build/vendor-deps.mjs（联网拉取并写入 vendor-lock.json）。`);
+  }
   const text = fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
   return { abs, text, header: parseUserscriptHeader(text) };
 }

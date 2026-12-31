@@ -142,7 +142,7 @@ function createMiniDom() {
 
 test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、存储订阅/FAB Dock/Toast 全部挂载', async () => {
   buildDebugPack();
-  const outDir = path.join(ROOT, 'dist/steamplus-crx-3.0.0-debug');
+  const outDir = path.join(ROOT, 'dist/steamplus-crx-3.1.0-debug');
   const code = fs.readFileSync(path.join(outDir, 'content/boot.js'), 'utf8');
 
   const { doc, byId, all, docListeners } = createMiniDom();
@@ -155,7 +155,7 @@ test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、�
   const chromeStub = {
     runtime: {
       id: 'test-extension-id',
-      getManifest: () => ({ version: '3.0.0' }),
+      getManifest: () => ({ version: '3.1.0' }),
       getURL: (p) => 'chrome-extension://test-extension-id/' + p,
       sendMessage: (_m, cb) => { if (typeof cb === 'function') cb({ ok: true }); return Promise.resolve({ ok: true }); },
       onMessage: { addListener: (fn) => runtimeMsgListeners.push(fn) },

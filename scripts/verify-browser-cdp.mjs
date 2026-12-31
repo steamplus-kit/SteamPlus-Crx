@@ -215,6 +215,26 @@ function cloudHtml() {
   </body></html>`;
 }
 
+function sonkwoHtml() {
+  return `<!doctype html><html><head><meta charset="utf-8"><title>杉果 - 折扣游戏平台</title><style>${baseCss}</style></head><body>
+    <header id="global_header"><div class="gh-inner"><div class="gh-logo">SONK<span>WO</span></div><span>首页</span><span>特惠</span><span>订单</span></div></header>
+    <div id="responsive_page_template_content">
+      <div class="profile_header"><div class="ph-avatar">杉</div><div><div style="font-size:20px;font-weight:700;color:#fff">杉果特惠</div><div style="font-size:12px;color:#8f98a0;margin-top:4px">模拟杉果平台首页（离线确定性验证）</div></div></div>
+      <div id="sonkwo-list"><div class="blotter"><div class="blotter_header">游戏特惠</div><div style="font-size:12px;color:#8b9eb0">模拟商品列表区域</div></div></div>
+    </div>
+    </body></html>`;
+}
+
+function keyshopHtml() {
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Fanatical - Bundle Store</title><style>${baseCss}</style></head><body>
+    <header id="global_header"><div class="gh-inner"><div class="gh-logo">FANA<span>THICAL</span></div><span>Store</span><span>Bundles</span></div></header>
+    <div id="responsive_page_template_content">
+      <div class="profile_header"><div class="ph-avatar">F</div><div><div style="font-size:20px;font-weight:700;color:#fff">Bundle Store</div><div style="font-size:12px;color:#8f98a0;margin-top:4px">模拟 Key 商店页面（离线确定性验证）</div></div></div>
+      <div id="store-list"><div class="blotter"><div class="blotter_header">Bundles</div><div style="font-size:12px;color:#8b9eb0">模拟商品列表区域</div></div></div>
+    </div>
+    </body></html>`;
+}
+
 try {
   await connect();
 
@@ -230,10 +250,15 @@ try {
       const url = p.request.url;
       const rt = p.resourceType || '';
       const isStore = url.startsWith('https://store.steampowered.com/');
-      if (url.startsWith('https://steamcommunity.com/') || isStore) {
+      const isSonkwo = /^https:\/\/(www\.)?sonkwo\.(cn|hk)\//.test(url);
+      const isKeyshop = /^https:\/\/(www\.)?(fanatical\.com|humblebundle\.com|dailyindiegame\.com)\//.test(url);
+      if (url.startsWith('https://steamcommunity.com/') || isStore || isSonkwo || isKeyshop) {
         if (rt === 'Document') {
           const isBadges = new URL(url).pathname.includes('/badges');
-          const html = isStore ? cloudHtml() : (isBadges ? badgesHtml() : activityHtml());
+          const html = isStore ? cloudHtml()
+            : (isSonkwo ? sonkwoHtml()
+            : (isKeyshop ? keyshopHtml()
+            : (isBadges ? badgesHtml() : activityHtml())));
           send('Fetch.fulfillRequest', {
             requestId: p.requestId, responseCode: 200,
             responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
@@ -701,6 +726,145 @@ try {
   check('S7.关闭 cloud.save 后刷新即 0 注入（链不再注册）', !/(^|,)m-cloud(,|$)/.test(c2.chains) && c2.hud, c2);
   await shot(bizSid, 'v6-10-cloud-off.png');
   await toggleViaSettings('cloud.save', true);
+
+  // ================= 场景 8：新增外部脚本模块（psplus/tidy/keyscan）+ 杉果平台增强 =================
+  const chainExpr = `(document.documentElement.getAttribute('data-sk-chains') || '')`;
+  const hasChain = (key) => `/(^|,)${key}(,|$)/.test(${chainExpr})`;
+  async function waitChain(sid, key, tries = 60) {
+    for (let i = 0; i < tries; i++) {
+      await sleep(250);
+      try { if (await evalJs(sid, hasChain(key))) return true; } catch (_) {}
+    }
+    return false;
+  }
+  async function chainsOf(sid) {
+    return await evalJs(sid, `(() => ({
+      url: location.href,
+      chains: ${chainExpr},
+      hud: !!document.getElementById('sk-hud'),
+      bootError: document.documentElement.getAttribute('data-sk-boot-error') || '',
+      errs: (window.__SK_TEST_ERRS__ || []).slice(0, 6),
+    }))()`);
+  }
+
+  // 8.1 杉果平台增强：默认开启 → 杉果页应已注入 m-sonkwo 链
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.navigate', { url: 'https://www.sonkwo.cn/' }, bizSid);
+  const skOn = await waitChain(bizSid, 'm-sonkwo');
+  await sleep(1500);
+  const s8a = await chainsOf(bizSid);
+  console.log('\n--- S8 杉果页快照 ---\n' + JSON.stringify(s8a, null, 2));
+  check('S8.杉果平台增强默认开启并在杉果页注入（m-sonkwo）', skOn && /(^|,)m-sonkwo(,|$)/.test(s8a.chains), s8a.chains);
+  check('S8.杉果页内核正常启动（无 boot 错误）', s8a.hud && !s8a.bootError, { hud: s8a.hud, bootError: s8a.bootError });
+  await shot(bizSid, 'v6-11-sonkwo-injected.png');
+
+  // 8.2 三个外部脚本默认关闭：商店页不应出现 m-psplus / m-tidy
+  await send('Page.navigate', { url: 'https://store.steampowered.com/' }, bizSid);
+  await sleep(3500);
+  const s8b = await chainsOf(bizSid);
+  console.log('  [S8 store default]', JSON.stringify(s8b.chains));
+  check('S8.外部脚本默认关闭：商店页无 m-psplus / m-tidy 链',
+    !/(^|,)m-psplus(,|$)/.test(s8b.chains) && !/(^|,)m-tidy(,|$)/.test(s8b.chains), s8b.chains);
+
+  // 8.3 KeyScanDumper 默认关闭：Fanatical 页不应出现 m-keyscan
+  await send('Page.navigate', { url: 'https://www.fanatical.com/' }, bizSid);
+  await sleep(3500);
+  const s8c = await chainsOf(bizSid);
+  console.log('  [S8 keyshop default]', JSON.stringify(s8c.chains));
+  check('S8.KeyScanDumper 默认关闭：Key 商店页无 m-keyscan 链', !/(^|,)m-keyscan(,|$)/.test(s8c.chains), s8c.chains);
+
+  // 8.4 开启三项后刷新 → 对应链应注入
+  await toggleViaSettings('psplus.overlay', true);
+  await toggleViaSettings('tidy.tools', true);
+  await toggleViaSettings('keyscan.dump', true);
+  await sleep(2500); // 等后台增量注册 sk-dyn-*
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.navigate', { url: 'https://store.steampowered.com/' }, bizSid);
+  const psOn = await waitChain(bizSid, 'm-psplus');
+  const tidyOn = await waitChain(bizSid, 'm-tidy');
+  await sleep(1500);
+  const s8d = await chainsOf(bizSid);
+  console.log('  [S8 store enabled]', JSON.stringify(s8d.chains));
+  check('S8.开启后 PS Plus 会免与 Steam 整理助手在商店页注入',
+    psOn && tidyOn && /(^|,)m-psplus(,|$)/.test(s8d.chains) && /(^|,)m-tidy(,|$)/.test(s8d.chains), s8d.chains);
+  await shot(bizSid, 'v6-12-psplus-tidy-injected.png');
+
+  await send('Page.navigate', { url: 'https://www.fanatical.com/' }, bizSid);
+  const ksOn = await waitChain(bizSid, 'm-keyscan');
+  await sleep(1500);
+  const s8e = await chainsOf(bizSid);
+  console.log('  [S8 keyshop enabled]', JSON.stringify(s8e.chains));
+  check('S8.开启后 KeyScanDumper 在 Key 商店页注入', ksOn && /(^|,)m-keyscan(,|$)/.test(s8e.chains), s8e.chains);
+  await shot(bizSid, 'v6-13-keyscan-injected.png');
+
+  // 8.5 再次关闭 → 刷新后 0 注入（恢复默认态）
+  await toggleViaSettings('psplus.overlay', false);
+  await toggleViaSettings('tidy.tools', false);
+  await toggleViaSettings('keyscan.dump', false);
+  await sleep(2500);
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.reload', {}, bizSid);
+  await sleep(4500);
+  const s8f = await chainsOf(bizSid);
+  console.log('  [S8 keyshop restored]', JSON.stringify(s8f.chains));
+  check('S8.再次关闭后刷新即 0 注入（m-keyscan 消失）', !/(^|,)m-keyscan(,|$)/.test(s8f.chains), s8f.chains);
+  // 权威开关状态读扩展存储（__sk_flags 镜像按源写入，业务页上不一定存在）
+  const flagsJson = await evalJs(stSid, `new Promise(function(resolve){ chrome.storage.local.get('sk.v2', function(r){ var st = (r && r['sk.v2']) || {}; resolve(JSON.stringify(st.features || {})); }); })`, true);
+  const fmap = JSON.parse(flagsJson || '{}');
+  check('S8.开关落盘正确（三项 false / 杉果 true）',
+    fmap['psplus.overlay'] === false && fmap['tidy.tools'] === false && fmap['keyscan.dump'] === false && fmap['sonkwo.enhance'] === true,
+    { psplus: fmap['psplus.overlay'], tidy: fmap['tidy.tools'], keyscan: fmap['keyscan.dump'], sonkwo: fmap['sonkwo.enhance'] });
+
+  // ================= 场景 9：扩展内帮助页与入口接线 =================
+  const hp = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/help.html' });
+  const hpSid = (await send('Target.attachToTarget', { targetId: hp.targetId, flatten: true })).sessionId;
+  await send('Page.enable', {}, hpSid);
+  await send('Runtime.enable', {}, hpSid);
+  await send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 920, deviceScaleFactor: 1, mobile: false }, hpSid);
+  await sleep(2600);
+  const h1 = await evalJs(hpSid, `(() => ({
+    title: (document.getElementById('title') || {}).textContent || '',
+    cards: document.querySelectorAll('#help .about-card').length,
+    extRows: document.querySelectorAll('#help table.authors tbody tr').length,
+    text: (document.getElementById('help') || {}).textContent ? document.getElementById('help').textContent.replace(/\\s+/g, ' ') : '',
+  }))()`);
+  console.log('\n--- S9 帮助页快照 ---\n' + JSON.stringify({ title: h1.title, cards: h1.cards, extRows: h1.extRows, text: h1.text.slice(0, 400) }, null, 2));
+  check('S9.帮助页正常渲染（分区卡片 ≥ 6）', h1.cards >= 6, { cards: h1.cards, title: h1.title });
+  check('S9.帮助页外部脚本库表格列出 3 个独立仓库脚本', h1.extRows === 3, { extRows: h1.extRows });
+  check('S9.帮助页含外部脚本作者署名与功能点规模', h1.text.includes('oXnMe') && h1.text.includes('110') && h1.text.includes('PS Plus'), h1.text.slice(0, 160));
+  await shot(hpSid, 'v6-14-help-page.png');
+  await send('Target.closeTarget', { targetId: hp.targetId });
+
+  // 设置页 / 弹窗的帮助入口
+  const helpBtn = await evalJs(stSid, `(() => {
+    const b = document.getElementById('helpBtn');
+    if (!b) return { exists: false };
+    let opened = null;
+    const orig = globalThis.open;
+    globalThis.open = (u) => { opened = String(u); return { closed: false }; };
+    try { b.click(); } finally { globalThis.open = orig; }
+    return { exists: true, text: (b.textContent || '').trim(), opened };
+  })()`);
+  console.log('  [S9 settings help]', JSON.stringify(helpBtn));
+  check('S9.设置页帮助按钮存在且点击打开 help.html', helpBtn.exists && /help\.html$/.test(helpBtn.opened || ''), helpBtn);
+
+  const pop2 = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/popup.html' });
+  const pop2Sid = (await send('Target.attachToTarget', { targetId: pop2.targetId, flatten: true })).sessionId;
+  await send('Page.enable', {}, pop2Sid);
+  await send('Runtime.enable', {}, pop2Sid);
+  await sleep(2200);
+  const popHelp = await evalJs(pop2Sid, `(() => {
+    const b = document.getElementById('openHelp');
+    if (!b) return { exists: false };
+    let opened = null;
+    const orig = globalThis.open;
+    globalThis.open = (u) => { opened = String(u); return { closed: false }; };
+    try { b.click(); } finally { globalThis.open = orig; }
+    return { exists: true, text: (b.textContent || '').trim(), opened };
+  })()`);
+  console.log('  [S9 popup help]', JSON.stringify(popHelp));
+  check('S9.弹窗帮助入口存在且点击打开 help.html', popHelp.exists && /help\.html$/.test(popHelp.opened || ''), popHelp);
+  await send('Target.closeTarget', { targetId: pop2.targetId });
 
   // 汇总
   const failed = results.filter(r => !r.ok);

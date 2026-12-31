@@ -84,7 +84,7 @@ test('pages: URL match, prefixed extension page, domain', () => {
 
 test('storage: defaults / normalize / legacy migration / store load once', async () => {
   const fresh = defaultState(registry, 1);
-  assert.equal(Object.keys(fresh.features).length, 106);
+  assert.equal(Object.keys(fresh.features).length, 110);
   assert.ok(fresh.features['sglv.ptw']);
   const norm = normalizeState({ features: { 'sglv.ptw': false, bogus: false }, ui: { collapsed: ['ai', 'ai', 3], lang: 'en-US' } }, registry);
   assert.equal(norm.features['sglv.ptw'], false);
@@ -205,8 +205,8 @@ test('gate: off → null+gated, on → run, ready/fail counts, timeout tick, ena
   assert.ok(!hit.includes(lazyFeature));
   assert.equal(gate.stateOf('family.marks'), 'timeout');
   const c = gate.counts('store.home');
-  assert.equal(c.total, 27);
-  assert.equal(c.enabled + c.off, 27);
+  assert.equal(c.total, 29);
+  assert.equal(c.enabled + c.off, 29);
   assert.ok(c.loaded >= 1);
 });
 
@@ -251,7 +251,7 @@ test('hudModel: counts + labels from flags/gate', () => {
   assert.equal(m.visible, true);
   assert.equal(m.pillText, '25 项增强');
   assert.equal(m.subText, '已加载 1');
-  assert.equal(m.rows.length, 27);
+  assert.equal(m.rows.length, 29);
   assert.equal(m.rows.find((r) => r.id === 'tagfilter.library').stateLabel, zh['ui.state.loaded']);
   flags.setPage('store.home', false);
   const m2 = hudModel({ registry, flags, gate, pageId: 'store.home', t });
@@ -268,7 +268,7 @@ test('engine: boot wires core, applies domain/theme/lang, define/ready, remote s
     url: 'https://store.steampowered.com/app/730/', navLang: 'zh-CN',
   });
   const SK = await engine.init();
-  assert.equal(SK.version, '3.0.0');
+  assert.equal(SK.version, '3.1.0');
   assert.equal(SK.page.id, 'store.app');
   assert.equal(SK.skin.domain, 'store');
   assert.equal(SK.skin.theme, 'dark');
@@ -311,7 +311,7 @@ test('relay: FLAGS_GET / LAZY_LOAD / HUD_COUNT / FLAGS_SYNC / unknown', async ()
   });
   const g = await relay.handle({ type: MSG.FLAGS_GET }, {});
   assert.equal(g.ok, true);
-  assert.equal(Object.keys(g.features).length, 106);
+  assert.equal(Object.keys(g.features).length, 110);
   const l = await relay.handle({ type: MSG.LAZY_LOAD, module: 'libview', feature: 'sglv.ptw' }, { tab: { id: 7 } });
   assert.equal(l.ok, true);
   assert.deepEqual(executed[0][0], 7);

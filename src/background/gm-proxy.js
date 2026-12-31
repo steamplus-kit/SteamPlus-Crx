@@ -7,11 +7,18 @@
 
 const controllers = new Map();
 
-const STEAM_HOSTS = ['steampowered.com', 'steamcommunity.com'];
+// 需要带登录态（Cookie）访问的域：Steam 自身 + 外部脚本实际使用的登录域。
+// 杉果脚本自带 Bearer 令牌头、KeyScanDumper 只对 Steam 发激活请求，这里额外覆盖的是
+// Steam 整理助手的 Givee / GamesForFarm 任务接口与杉果站点本身（避免登录态请求被静默去凭据）。
+const CREDENTIAL_HOSTS = [
+  'steampowered.com', 'steamcommunity.com',
+  'sonkwo.cn', 'sonkwo.hk',
+  'givee.club', 'gamesforfarm.com',
+];
 function shouldIncludeCredentials(urlStr) {
   try {
     const h = new URL(urlStr).hostname.toLowerCase();
-    return STEAM_HOSTS.some((s) => h === s || h.endsWith('.' + s));
+    return CREDENTIAL_HOSTS.some((s) => h === s || h.endsWith('.' + s));
   } catch (_) { return false; }
 }
 

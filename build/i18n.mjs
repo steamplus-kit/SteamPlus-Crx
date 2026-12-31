@@ -21,8 +21,9 @@ export const PAGE_NAMES_ZH = {
   'store.calendar': '个人日历', 'store.replay': '年度回顾', 'store.cloud': '云存档',
   market: '社区市场', 'market.listings': '挂单详情', inventory: '库存', tradeoffer: '交易报价',
   badges: '徽章', friends: '好友', activity: '好友动态', workshop: '创意工坊', profile: '个人主页',
-  'community.guide': '指南编辑', 'community.any': '社区其他页面',
+  'community.guide': '指南编辑', 'community.group': '群组页', 'community.any': '社区其他页面',
   steamdb: 'SteamDB', nexusmods: 'Nexus Mods', epic: 'Epic', ea: 'EA', keylol: 'Keylol',
+  sonkwo: '杉果', keyshop: 'Key 商店', givee: 'Givee / GamesForFarm',
 };
 
 const MODULE_NAMES_EN = {
@@ -36,6 +37,7 @@ const MODULE_NAMES_EN = {
   steamdb: 'SteamDB Enhanced', nexusmods: 'Nexus Mods Enhanced', epic: 'Epic Enhanced', ea: 'EA Enhanced',
   cloud: 'Cloud Save Downloader', guide: 'Guide Editor', showcase: 'Showcase Uploader',
   collection: 'Collection Manager', notes: 'Notes Manager', inventory: 'Inventory Enhance (3rd-party)',
+  sonkwo: 'Sonkwo Enhanced', psplus: 'PS Plus Overlay', tidy: 'Steam Tidy', keyscan: 'KeyScanDumper',
 };
 
 export const UI_ZH = {
@@ -55,6 +57,7 @@ export const UI_ZH = {
   'ui.rt.later': '稍后', 'ui.rt.reloadNow': '立即刷新页面', 'ui.rt.mini': '待刷新 {n} 项',
   'ui.reload.banner': '当前页面有 {n} 项更改需刷新后生效', 'ui.reload.refreshBtn': '立即刷新当前页',
   'ui.tab.current': '当前页面', 'ui.tab.byPage': '按页面', 'ui.tab.about': '关于',
+  'ui.help.open': '帮助',
   'ui.popup.pageAllOn': '本页全开', 'ui.popup.pageAllOff': '本页全关', 'ui.popup.currentPage': '当前页面',
   'ui.popup.count': '{n} 项 · 已加载 {m}', 'ui.popup.refreshNote': '开关即时保存，刷新对应页面后生效。',
   'ui.popup.unmatched': '未匹配到已知页面 · 显示全部 {n} 项功能点', 'ui.popup.allFeatures': '全部功能点',
@@ -65,7 +68,7 @@ export const UI_ZH = {
   'ui.err.unknownFeature': '未知功能点：{id}', 'ui.err.missingKey': '缺失文案：{key}',
   // —— 设置中心 v2.20 视觉与布局扩展 ——
   'ui.tab.modules': '功能模块', 'ui.langSwitch': 'English',
-  'ui.settings.heroSub': 'Steam 功能点增强工具箱 · 31 个模块 / 106 项功能点自由组合',
+  'ui.settings.heroSub': 'Steam 功能点增强工具箱 · 35 个模块 / 110 项功能点自由组合',
   'ui.settings.currentTab': '当前标签页', 'ui.settings.noPage': '非匹配页面',
   'ui.ov.modules': '功能模块', 'ui.ov.groupsUnit': '个功能领域', 'ui.ov.enabled': '已开启功能点',
   'ui.ov.rate': '开启率 {n}%', 'ui.ov.loaded': '当前页已加载', 'ui.ov.authors': '上游开源作者', 'ui.ov.mit': '全量 MIT 开源许可',
@@ -79,8 +82,8 @@ export const UI_ZH = {
   'ui.about.licenseNote': 'family 模块原为 GPL-3.0，作者 SmallRob 于 2026-12-23 改为 MIT 统一授权；逐项来源见仓库 NOTICE。',
   'ui.about.colCount': '功能点数', 'ui.about.colModules': '所属模块',
   'ui.feat.list': '一行列表', 'ui.feat.cards': '卡片视图',
-  'ui.brand.slogan': '为 Steam 商店与社区打造的模块化增强工具箱：106 项功能点按领域聚合，独立三态开关、即关即隐、逐项署名上游作者。',
-  'ui.brand.tag1': 'Chrome / Edge 通用', 'ui.brand.tag2': '31 模块 · 106 功能点', 'ui.brand.tag3': '全量 MIT 开源',
+  'ui.brand.slogan': '为 Steam 商店与社区打造的模块化增强工具箱：110 项功能点按领域聚合，独立三态开关、即关即隐、逐项署名上游作者。',
+  'ui.brand.tag1': 'Chrome / Edge 通用', 'ui.brand.tag2': '35 模块 · 110 功能点', 'ui.brand.tag3': '全量 MIT 开源',
   'ui.brand.credit': '品牌徽标承自 SteamKit v5 立体玻璃工具箱设计 · SteamPlus 持续开源共建',
   'ui.copyrightNote': '感谢所有上游开源作者的无私贡献 · 每个功能点均可独立追溯作者与许可',
   'ui.mdesc.libview': 'SGLV 基线：顶栏游戏库浮窗、库内标记、全局搜索、橱窗/展柜、统计仪表、收藏与跨区比价。',
@@ -114,6 +117,10 @@ export const UI_ZH = {
   'ui.mdesc.collection': '读取与写入 Steam 官方收藏夹（需自建 Hub 服务，默认关闭）。',
   'ui.mdesc.notes': '游戏笔记的读取、检索与编辑（需自建 Hub 服务，默认关闭）。',
   'ui.mdesc.inventory': '第三方归档脚本 Better_SEE_Inventory：库存页布局、筛选与市场信息重做（默认关闭）。',
+  'ui.mdesc.sonkwo': '杉果特惠雷达逐款比对 Steam 国区史低、订单记录导出 CSV/JSON、消费与折扣分析、搜索页史低徽标。',
+  'ui.mdesc.psplus': '独立仓库脚本（oXnMe）：Steam 商店页展示 PS Plus 各档位会免/入库状态、当期动态速览与临期倒计时（默认关闭）。',
+  'ui.mdesc.tidy': '独立仓库脚本（oXnMe）：批量忽略、愿望单与关注清理、Givee / GamesForFarm 任务补做、ASF 挂时长与移出库、存档保护（默认关闭，含账号写操作）。',
+  'ui.mdesc.keyscan': '独立仓库脚本（oXnMe）：Fanatical / Humble Bundle / DailyIndieGame 扫描、批量刮 Key、订单汇总与 Steam 批量激活（默认关闭，含账号写操作）。',
 };
 
 const PAGE_NAMES_EN = {
@@ -123,8 +130,9 @@ const PAGE_NAMES_EN = {
   'store.calendar': 'Personal Calendar', 'store.replay': 'Year in Review', 'store.cloud': 'Cloud Saves',
   market: 'Community Market', 'market.listings': 'Market Listings', inventory: 'Inventory', tradeoffer: 'Trade Offers',
   badges: 'Badges', friends: 'Friends', activity: 'Friend Activity', workshop: 'Workshop', profile: 'Profile',
-  'community.guide': 'Guide Editor', 'community.any': 'Other Community Pages',
+  'community.guide': 'Guide Editor', 'community.group': 'Groups', 'community.any': 'Other Community Pages',
   steamdb: 'SteamDB', nexusmods: 'Nexus Mods', epic: 'Epic Games', ea: 'EA App', keylol: 'Keylol',
+  sonkwo: 'Sonkwo', keyshop: 'Key Shops', givee: 'Givee / GamesForFarm',
 };
 
 export const UI_EN = {
@@ -144,6 +152,7 @@ export const UI_EN = {
   'ui.rt.later': 'Later', 'ui.rt.reloadNow': 'Reload page now', 'ui.rt.mini': '{n} pending reload',
   'ui.reload.banner': '{n} change(s) on the current page need a reload', 'ui.reload.refreshBtn': 'Reload current tab',
   'ui.tab.current': 'This page', 'ui.tab.byPage': 'By page', 'ui.tab.about': 'About',
+  'ui.help.open': 'Help',
   'ui.popup.pageAllOn': 'All on (page)', 'ui.popup.pageAllOff': 'All off (page)', 'ui.popup.currentPage': 'Current page',
   'ui.popup.count': '{n} features · {m} loaded', 'ui.popup.refreshNote': 'Changes are saved instantly. Reload the page to apply.',
   'ui.popup.unmatched': 'No matched page · showing all {n} features', 'ui.popup.allFeatures': 'All features',
@@ -153,7 +162,7 @@ export const UI_EN = {
   'ui.about.version': 'Version', 'ui.about.license': 'License', 'ui.about.authors': 'Authors & Sources', 'ui.about.changelog': 'Changelog', 'ui.about.diagnostics': 'Diagnostics',
   'ui.err.unknownFeature': 'Unknown feature: {id}', 'ui.err.missingKey': 'Missing text: {key}',
   'ui.tab.modules': 'Modules', 'ui.langSwitch': '中文',
-  'ui.settings.heroSub': 'Feature-level Steam enhancement toolkit · 31 modules, 106 toggleable features',
+  'ui.settings.heroSub': 'Feature-level Steam enhancement toolkit · 35 modules, 110 toggleable features',
   'ui.settings.currentTab': 'Current tab', 'ui.settings.noPage': 'Unmatched page',
   'ui.ov.modules': 'Modules', 'ui.ov.groupsUnit': 'groups', 'ui.ov.enabled': 'Features enabled',
   'ui.ov.rate': '{n}% enabled', 'ui.ov.loaded': 'Loaded on page', 'ui.ov.authors': 'Upstream authors', 'ui.ov.mit': 'All MIT licensed',
@@ -167,8 +176,8 @@ export const UI_EN = {
   'ui.about.licenseNote': 'The family module was originally GPL-3.0 and was relicensed to MIT by its author SmallRob on 2026-12-23. See NOTICE for per-item sources.',
   'ui.about.colCount': 'Features', 'ui.about.colModules': 'Modules',
   'ui.feat.list': 'Row list', 'ui.feat.cards': 'Cards',
-  'ui.brand.slogan': 'A modular enhancement toolkit for Steam Store & Community: 106 features grouped by domain, independent tri-state switches, instant toggle and full upstream attribution.',
-  'ui.brand.tag1': 'For Chrome & Edge', 'ui.brand.tag2': '31 modules · 106 features', 'ui.brand.tag3': '100% MIT Licensed',
+  'ui.brand.slogan': 'A modular enhancement toolkit for Steam Store & Community: 110 features grouped by domain, independent tri-state switches, instant toggle and full upstream attribution.',
+  'ui.brand.tag1': 'For Chrome & Edge', 'ui.brand.tag2': '35 modules · 110 features', 'ui.brand.tag3': '100% MIT Licensed',
   'ui.brand.credit': 'Emblem inherited from the SteamKit v5 3D glass toolbox design · SteamPlus is built with the open-source community',
   'ui.copyrightNote': 'Thanks to all upstream open-source authors · Every feature credits its author and license',
   'ui.mdesc.libview': 'SGLV baseline: library overlay, ownership marks, global search, showcases, stats, collections & price compare.',
@@ -202,6 +211,10 @@ export const UI_EN = {
   'ui.mdesc.collection': 'Read and write official Steam collections (self-hosted Hub service required, off by default).',
   'ui.mdesc.notes': 'Read, search and edit game notes (self-hosted Hub service required, off by default).',
   'ui.mdesc.inventory': 'Archived third-party script Better_SEE_Inventory: inventory layout, filters and market info (off by default).',
+  'ui.mdesc.sonkwo': 'Sonkwo deal radar comparing every discounted game against its Steam CN historical low, order CSV/JSON export, spending analytics and Steam-low badges on search cards.',
+  'ui.mdesc.psplus': 'External repo script (oXnMe): shows PS Plus tier status, current lineup and expiry countdowns on Steam store pages (off by default).',
+  'ui.mdesc.tidy': 'External repo script (oXnMe): bulk ignore by publisher/developer, wishlist & follow cleanup, Givee / GamesForFarm task catch-up, ASF idling and library removal, save protection (off by default, writes to your account).',
+  'ui.mdesc.keyscan': 'External repo script (oXnMe): scan Fanatical / Humble Bundle / DailyIndieGame, bulk key reveal, per-order summaries and bulk Steam activation (off by default, writes to your account).',
 };
 
 const GEN_PREFIX = /^(module|feature|page)\./;

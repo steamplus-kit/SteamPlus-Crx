@@ -1,4 +1,4 @@
-// 第三方 CDN 依赖本地缓存（构建可离线复现）：
+// 第三方 CDN 依赖与外部仓库脚本的本地缓存（构建可离线复现）：
 //  node build/vendor-deps.mjs            缺失时下载并写入 upstream/vendor/vendor-lock.json
 //  node build/vendor-deps.mjs --offline  只校验，不联网（缺文件直接报错）
 import fs from 'node:fs';
@@ -23,6 +23,40 @@ export const VENDOR_DEPS = [
     version: '0.0.4',
     license: 'MIT',
     usedBy: ['showcase'],
+  },
+  // ---- 独立仓库维护的外部用户脚本（oXnMe，MIT）：按仓库原文件拉取，指纹锁在 vendor-lock.json ----
+  {
+    file: 'ext-steam-psplus.user.js',
+    url: 'https://raw.githubusercontent.com/steamplus-kit/steam-psplus-overlay/main/steam-psplus.user.js',
+    name: 'Steam × PS Plus 会免游戏显示',
+    version: '1.3.4',
+    license: 'MIT',
+    usedBy: ['psplus'],
+    kind: 'external-script',
+    repo: 'https://github.com/steamplus-kit/steam-psplus-overlay',
+    author: 'oXnMe',
+  },
+  {
+    file: 'ext-steam-tidy.user.js',
+    url: 'https://raw.githubusercontent.com/steamplus-kit/steam-tidy/main/steam-tidy.user.js',
+    name: 'Steam 整理助手',
+    version: '1.1.0',
+    license: 'MIT',
+    usedBy: ['tidy'],
+    kind: 'external-script',
+    repo: 'https://github.com/steamplus-kit/steam-tidy',
+    author: 'oXnMe',
+  },
+  {
+    file: 'ext-keyscan-dumper.user.js',
+    url: 'https://raw.githubusercontent.com/steamplus-kit/steam-keyscan-dumper/main/KeyScanDumper.user.js',
+    name: 'KeyScanDumper',
+    version: '1.3.9',
+    license: 'MIT',
+    usedBy: ['keyscan'],
+    kind: 'external-script',
+    repo: 'https://github.com/steamplus-kit/steam-keyscan-dumper',
+    author: 'oXnMe',
   },
 ];
 
@@ -56,7 +90,7 @@ export async function ensureVendorDeps({ offline = false, log = console.log } = 
     }
     out.push({ ...dep, bytes: buf.length, sha256: digest });
   }
-  const next = { schema: 1, note: '第三方 CDN 依赖本地缓存；由 build/vendor-deps.mjs 生成，勿手改。', deps: out };
+  const next = { schema: 1, note: '第三方 CDN 依赖与独立仓库外部脚本的本地缓存；由 build/vendor-deps.mjs 生成，勿手改。kind=external-script 为独立仓库维护的用户脚本（原作者与仓库见各条目 repo/author）。', deps: out };
   const prevText = fs.existsSync(VENDOR_LOCK) ? fs.readFileSync(VENDOR_LOCK, 'utf8') : '';
   const nextText = JSON.stringify(next, null, 2) + '\n';
   if (prevText !== nextText) fs.writeFileSync(VENDOR_LOCK, nextText, 'utf8');

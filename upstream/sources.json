@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "3.0.0",
-  "note": "上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。",
+  "version": "3.1.0",
+  "note": "上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。",
   "sources": [
     {
       "id": "libview",
@@ -571,6 +571,77 @@
       "upstreamPath": "../steam-scriptcat-scripts/third-party/Better_SEE_Inventory/Better_SEE_Inventory.user.js",
       "upstreamExists": true,
       "via": "upstream"
+    },
+    {
+      "id": "sonkwo",
+      "module": "sonkwo",
+      "name": "杉果平台增强",
+      "authors": [
+        "SmallRob"
+      ],
+      "upstreamAuthor": "SmallRob",
+      "license": "MIT",
+      "version": "0.1.0",
+      "bundledFile": "modules/vendor/sonkwo-platform-enhancer.js",
+      "bundledBytes": 94860,
+      "sha256": "ceb8af6f09c125614ad7927720fa03f52d4812514fdf4e50603d070df3c31594",
+      "upstreamPath": "../steam-scriptcat-scripts/game-plant-export-script/sonkwo-platform-enhancer/sonkwo-platform-enhancer.user.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "psplus",
+      "module": "psplus",
+      "name": "PS Plus 会免叠加层",
+      "authors": [
+        "oXnMe"
+      ],
+      "upstreamAuthor": "oXnMe",
+      "license": "MIT",
+      "version": "1.3.4",
+      "bundledFile": "modules/vendor/ext-steam-psplus.js",
+      "bundledBytes": 87626,
+      "sha256": "a3934ededf3ac97ba9c7a75a0e4510ef982de25f03c1c58ee19354e2de70e479",
+      "upstreamPath": "upstream/vendor/ext-steam-psplus.user.js",
+      "upstreamExists": true,
+      "via": "external-repo",
+      "repo": "https://github.com/steamplus-kit/steam-psplus-overlay"
+    },
+    {
+      "id": "tidy",
+      "module": "tidy",
+      "name": "Steam 整理助手",
+      "authors": [
+        "oXnMe"
+      ],
+      "upstreamAuthor": "oXnMe",
+      "license": "MIT",
+      "version": "1.1.0",
+      "bundledFile": "modules/vendor/ext-steam-tidy.js",
+      "bundledBytes": 350539,
+      "sha256": "d2ad5fcb818cff4af57edac4f064e1461d14a7fb333563fab753255b82d93cb9",
+      "upstreamPath": "upstream/vendor/ext-steam-tidy.user.js",
+      "upstreamExists": true,
+      "via": "external-repo",
+      "repo": "https://github.com/steamplus-kit/steam-tidy"
+    },
+    {
+      "id": "keyscan",
+      "module": "keyscan",
+      "name": "KeyScanDumper",
+      "authors": [
+        "oXnMe"
+      ],
+      "upstreamAuthor": "oXnMe",
+      "license": "MIT",
+      "version": "1.3.9",
+      "bundledFile": "modules/vendor/ext-keyscan-dumper.js",
+      "bundledBytes": 303592,
+      "sha256": "9d0f333c1801fb25927cc12facef3a8458f44362436d119ee5d34baad2c75f49",
+      "upstreamPath": "upstream/vendor/ext-keyscan-dumper.user.js",
+      "upstreamExists": true,
+      "via": "external-repo",
+      "repo": "https://github.com/steamplus-kit/steam-keyscan-dumper"
     }
   ],
   "warnings": [

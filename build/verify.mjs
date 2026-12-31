@@ -198,10 +198,10 @@ function main() {
       const lines = readText(path.join(uiDir, f)).split('\n').length;
       if (lines > 400) bad('limits', `src/ui/${f} has ${lines} lines > 400`);
     }
-    const need = ['popup.html', 'popup.js', 'settings.html', 'settings.js', 'about.html', 'about.js', 'ui.css'];
+    const need = ['popup.html', 'popup.js', 'settings.html', 'settings.js', 'about.html', 'about.js', 'help.html', 'help.js', 'ui.css'];
     const miss = need.filter((f) => !fs.existsSync(path.join(uiDir, f)));
     if (miss.length) bad('ui', `missing: ${miss.join(', ')}`);
-    else ok('ui', 'popup / settings / about present · no direct chrome.* in ui/');
+    else ok('ui', 'popup / settings / about / help present · no direct chrome.* in ui/');
   } else bad('ui', 'src/ui missing');
 
   // 8) 分层约束：src/core 非生成文件不得出现 chrome.*；build 脚本只允许 node: 内置模块

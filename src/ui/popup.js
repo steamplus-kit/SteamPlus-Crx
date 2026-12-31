@@ -31,6 +31,7 @@ function render() {
   $('pageOn').textContent = pageMode ? t('ui.popup.pageAllOn') : t('ui.common.allOn');
   $('pageOff').textContent = pageMode ? t('ui.popup.pageAllOff') : t('ui.common.allOff');
   $('openSettings').textContent = t('ui.settings.title');
+  $('openHelp').textContent = t('ui.help.open');
   $('note').textContent = t('ui.popup.refreshNote');
 
   const cur = $('curPage');
@@ -133,6 +134,7 @@ $('pageOff').addEventListener('click', () => toggleAll(false));
 app.tabs.onActivated(() => scheduleStatsRefresh(80));
 app.tabs.onUpdated((_tabId, change) => { if (change && (change.url || change.status === 'complete')) scheduleStatsRefresh(250); });
 $('openSettings').addEventListener('click', () => app.openSettings());
+$('openHelp').addEventListener('click', () => app.openHelp());
 
 app.subscribe(render);
 render();

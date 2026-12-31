@@ -218,6 +218,13 @@ export async function bootUi({ needUrl = true } = {}) {
     },
     isCollapsed: (moduleId) => (flags.getUi('collapsed') || []).includes(moduleId),
     openSettings() { if (!runtime.openOptionsPage()) globalThis.location.href = 'settings.html'; },
+    /** 打开扩展内帮助页（独立标签页，弹窗内调用时新开标签） */
+    openHelp() {
+      const url = runtime.getURL('help.html');
+      const w = globalThis.open(url, '_blank', 'noopener');
+      if (!w) globalThis.location.href = 'help.html';
+      return !!w;
+    },
     mirrorKey: MIRROR_KEY,
   };
 }

@@ -40,8 +40,9 @@ function writeSources() {
   const file = path.join(ROOT, 'upstream', 'sources.json');
   fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n', 'utf8');
   const up = next.sources.filter((s) => s.via === 'upstream').length;
-  steps.push({ step: 'sources', ok: true, exitCode: 0, ms: 0, detail: `${next.sources.length} 条（上游 ${up}）` });
-  log(`▶ sources · ${next.sources.length} 条（上游 ${up} / 旧脚本 ${next.sources.length - up}）`);
+  const ext = next.sources.filter((s) => s.via === 'external-repo').length;
+  steps.push({ step: 'sources', ok: true, exitCode: 0, ms: 0, detail: `${next.sources.length} 条（上游 ${up} / 外部仓库 ${ext}）` });
+  log(`▶ sources · ${next.sources.length} 条（上游 ${up} / 外部仓库 ${ext} / 旧脚本 ${next.sources.length - up - ext}）`);
   for (const w of next.warnings) log(`  ! ${w}`);
   return true;
 }

@@ -1,5 +1,5 @@
 // 版本与存储键单一源（build/verify 断言 VERSION 与 package.json 一致）
-export const VERSION = '3.0.0';
+export const VERSION = '3.1.0';
 export const SCHEMA = 2;
 
 /** chrome.storage.local 主键：{ schema, features, options, lastOn, ui, migratedFrom } */

@@ -20,7 +20,7 @@ export function buildSources(dirs = requireDirs(DIRS)) {
   return {
     schema: 1,
     version: registry.version,
-    note: '上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。',
+    note: '上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。',
     sources,
     warnings,
   };
@@ -38,7 +38,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
     fs.writeFileSync(FILE, text, 'utf8');
     const up = next.sources.filter((s) => s.via === 'upstream').length;
-    console.log(`[sources] wrote upstream/sources.json · ${next.sources.length} 条（上游 ${up} / 旧脚本 ${next.sources.length - up}）`);
+    const ext = next.sources.filter((s) => s.via === 'external-repo').length;
+    console.log(`[sources] wrote upstream/sources.json · ${next.sources.length} 条（上游 ${up} / 外部仓库 ${ext} / 旧脚本 ${next.sources.length - up - ext}）`);
     for (const w of next.warnings) console.log(`  ! ${w}`);
   }
 }

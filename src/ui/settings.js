@@ -101,6 +101,7 @@ function renderHeroAndStats() {
   curChip.onclick = () => setTab('current');
 
   $('langBtn').textContent = app.i18n.lang === 'en-US' ? '中文' : 'English';
+  $('helpBtn').textContent = t('ui.help.open');
 
   const reg = app.registry;
   const totalAll = reg.features.length;
@@ -294,6 +295,7 @@ $('langBtn').addEventListener('click', () => {
   app.flags.setUi({ lang: next });
   render();
 });
+$('helpBtn').addEventListener('click', () => app.openHelp());
 $('searchMod').addEventListener('input', (e) => { ui.qMod = e.target.value; renderModulesTab(); });
 $('searchCur').addEventListener('input', (e) => { ui.qCur = e.target.value; renderCurTab(); });
 $('search2').addEventListener('input', (e) => { ui.qPage = e.target.value; renderByPage(); });
