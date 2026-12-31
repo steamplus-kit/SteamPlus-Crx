@@ -2,7 +2,7 @@
 // 输入：
 //  - 组织上游 steam-scriptcat-scripts（主脚本源，按目录领域组织）
 //  - 旧扩展产物树 SteamKit-Crx/ext（只读：已 vendored 的依赖库 / 资源包 / gm-shim / scripts-meta / loopback）
-//  - 旧用户脚本仓 steam-userscripts（只读：新上游未收录的 tagfilter / wishlistpage）
+//  - 旧用户脚本仓 steam-userscripts（只读：新上游未收录的 wishlistpage）
 //  - 组织命名空间仓 steam-namespace（只读：steamplus-kit 自家 libs）
 //  - upstream/vendor（第三方 CDN 依赖本地缓存）
 // 输出：

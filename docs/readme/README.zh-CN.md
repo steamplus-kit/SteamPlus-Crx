@@ -60,7 +60,7 @@ bun test ./tests/registry.spec.mjs ./tests/core.spec.mjs ./tests/migrate.spec.mj
 | [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | 主要用户脚本 | `SP_UPSTREAM_DIR` |
 | [`steam-namespace`](https://github.com/steamplus-kit/steam-namespace) | 共享库 | `SP_NAMESPACE_DIR` |
 | `SteamKit-Crx/ext` | 内置依赖库、数据和 GM 垫片 | `SP_LEGACY_EXT_DIR` |
-| `steam-userscripts` | 标签筛选和愿望单页内增强脚本 | `SP_LEGACY_US_DIR` |
+| `steam-userscripts` | 愿望单页内增强脚本 | `SP_LEGACY_US_DIR` |
 
 后两个目录没有公开，因此只有持有它们的维护者才能构建完整的扩展包。
 

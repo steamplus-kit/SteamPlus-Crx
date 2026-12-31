@@ -626,12 +626,12 @@
       "name": "免费入库助手",
       "group": "入库与消费",
       "runAt": "document_idle",
-      "source": "steam-free-library-helper",
+      "source": "steam-free-library",
       "authors": [
         "SmallRob"
       ],
       "license": "MIT",
-      "sourceFile": "steam-free-library-helper",
+      "sourceFile": "steam-free-library",
       "sourceUrl": "",
       "namespace": ""
     },

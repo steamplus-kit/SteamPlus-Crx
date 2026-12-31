@@ -60,7 +60,7 @@ Packaging and the full test suite also read these directories, placed next to th
 | [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | Main userscripts | `SP_UPSTREAM_DIR` |
 | [`steam-namespace`](https://github.com/steamplus-kit/steam-namespace) | Shared libraries | `SP_NAMESPACE_DIR` |
 | `SteamKit-Crx/ext` | Bundled libraries, data and the GM shim | `SP_LEGACY_EXT_DIR` |
-| `steam-userscripts` | Tag filter and wishlist page scripts | `SP_LEGACY_US_DIR` |
+| `steam-userscripts` | Wishlist page script | `SP_LEGACY_US_DIR` |
 
 The last two are not public, so only maintainers who have them can build the full package.
 

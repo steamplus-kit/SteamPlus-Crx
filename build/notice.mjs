@@ -32,7 +32,7 @@ export function renderNotice(root = ROOT) {
   L.push('under GPL-3.0 by its author (SmallRob) and is re-licensed under MIT');
   L.push('for this project as of 2026-12-23.');
   L.push('Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;');
-  L.push('the tagfilter and wishlistpage modules still come from the legacy userscripts repository.');
+  L.push('the wishlistpage module still comes from the legacy userscripts repository.');
   L.push('The psplus, tidy and keyscan modules are bundled from their own repositories,');
   L.push('independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.json.');
   L.push('');
