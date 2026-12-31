@@ -6,36 +6,101 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXT_DIR = path.join(ROOT, 'dist/steamplus-crx-3.0.0-debug');
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const EXT_DIR = process.env.SP_EXT_DIR || path.join(ROOT, 'dist', `steamplus-crx-${pkg.version}-debug`);
 if (!fs.existsSync(path.join(EXT_DIR, 'manifest.json'))) {
   execFileSync(process.execPath, [path.join(ROOT, 'build/debug-pack.mjs')], { stdio: 'inherit', cwd: ROOT });
 }
-const SHOTS = process.env.SK_SHOTS_DIR || path.join(process.env.TEMP || ROOT, 'sk-shots-v6');
+const BROWSER = (process.env.SP_BROWSER || 'chrome').toLowerCase();
+const REPORT_DIR = process.env.SP_REPORT_DIR || path.join(ROOT, 'dist', 'debug-report', BROWSER);
+const SHOTS = process.env.SP_SHOTS_DIR || path.join(REPORT_DIR, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  ...(BROWSER === 'edge'
+    ? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe']
+    : ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe']),
 ].filter(Boolean);
 const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
-if (!chromeBin) { console.error('未找到 Chrome/Edge，请通过环境变量 CHROME_PATH 指定可执行文件路径'); process.exit(2); }
-const PORT = 19500 + Math.floor(Math.random() * 400);
-const profile = path.join(process.env.TEMP || ROOT, 'sk-cdp6-prof-' + Date.now());
-const chrome = spawn(chromeBin, [
-  '--headless=new', '--disable-gpu', '--no-sandbox', '--enable-unsafe-extension-debugging',
-  '--window-size=1440,900',
-  '--remote-debugging-port=' + PORT, '--user-data-dir=' + profile, 'about:blank',
-], { stdio: 'ignore' });
+if (!chromeBin) { console.error(`未找到 ${BROWSER}，请通过环境变量 CHROME_PATH 指定可执行文件路径`); process.exit(2); }
+let PORT = 19500 + Math.floor(Math.random() * 400);
+let profile = path.join(process.env.TEMP || ROOT, `sp-cdp-${BROWSER}-` + Date.now());
+let chrome = null;
+
+/** 启动独立临时浏览器实例；mode=cdp 用 Extensions.loadUnpacked，mode=flag 用 --load-extension 兜底 */
+function launch(mode) {
+  const args = [
+    '--headless=new', '--disable-gpu', '--no-sandbox', '--enable-unsafe-extension-debugging',
+    '--window-size=1440,900',
+    '--remote-debugging-port=' + PORT, '--user-data-dir=' + profile, 'about:blank',
+  ];
+  if (mode === 'flag') args.unshift('--load-extension=' + EXT_DIR);
+  chrome = spawn(chromeBin, args, { stdio: 'ignore' });
+}
+
+async function connect() {
+  let ver;
+  for (let i = 0; i < 60; i++) {
+    try { const r = await fetch('http://127.0.0.1:' + PORT + '/json/version'); ver = await r.json(); break; } catch (_) { await sleep(250); }
+  }
+  if (!ver) throw new Error('浏览器调试端口未就绪：' + PORT);
+  ws = new WebSocket(ver.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+  return ver;
+}
+
+launch('cdp');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws, seq = 0;
 const pending = new Map();
 const consoleLogs = [];
 const results = [];
 function check(name, cond, detail = '') {
-  results.push({ name, ok: !!cond });
+  results.push({ name, ok: !!cond, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
   console.log((cond ? 'PASS' : 'FAIL') + ' | ' + name + (detail ? ' | ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+}
+
+/** 写 dist/debug-report/<browser>/report.{json,md}（供 build/debug.mjs 汇总） */
+function writeReport({ ok, loadMode, fatal }) {
+  try {
+    fs.mkdirSync(REPORT_DIR, { recursive: true });
+    const failed = results.filter((r) => !r.ok);
+    const report = {
+      schema: 1,
+      browser: BROWSER,
+      binary: chromeBin,
+      extensionDir: EXT_DIR,
+      loadMode,
+      total: results.length,
+      pass: results.length - failed.length,
+      fail: failed.length,
+      ok,
+      fatal,
+      shotsDir: SHOTS,
+      finishedAt: new Date().toISOString(),
+      results,
+    };
+    fs.writeFileSync(path.join(REPORT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    const esc = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 160);
+    const md = [
+      `# ${BROWSER} 冒烟报告`,
+      '',
+      `- 浏览器：\`${chromeBin}\``,
+      `- 扩展目录：\`${EXT_DIR}\``,
+      `- 加载方式：${loadMode}`,
+      `- 结果：${results.length - failed.length}/${results.length} 通过${failed.length ? `，${failed.length} 失败` : ''}`,
+      fatal ? `- 致命错误：\`${String(fatal).split('\n')[0]}\`` : null,
+      `- 截图目录：\`${SHOTS}\``,
+      '',
+      '| 结果 | 断言 | 细节 |',
+      '| --- | --- | --- |',
+      ...results.map((r) => `| ${r.ok ? 'PASS' : 'FAIL'} | ${esc(r.name)} | ${esc(r.detail)} |`),
+      '',
+    ].filter((l) => l !== null).join('\n');
+    fs.writeFileSync(path.join(REPORT_DIR, 'report.md'), md, 'utf8');
+  } catch (e) {
+    console.error('写报告失败：' + (e && e.message));
+  }
 }
 
 async function send(method, params = {}, sessionId) {
@@ -140,11 +205,18 @@ function badgesHtml() {
   </body></html>`;
 }
 
+function cloudHtml() {
+  return `<!doctype html><html><head><meta charset="utf-8"><title>云存档 - Steam</title><style>${baseCss}</style></head><body>
+    <header id="global_header"><div class="gh-inner"><div class="gh-logo">STEAM<span>PLUS</span></div><span>商店</span><span>社区</span><span>账户</span></div></header>
+    <div id="responsive_page_template_content">
+      <div class="profile_header"><div class="ph-avatar">H</div><div><div style="font-size:20px;font-weight:700;color:#fff">云存档</div><div style="font-size:12px;color:#8f98a0;margin-top:4px">模拟 Steam 账户云存档页（离线确定性验证）</div></div></div>
+      <div id="mainContents"><table class="cloud_files"><tr><td>save.dat</td><td>1.2 MB</td></tr></table></div>
+    </div>
+  </body></html>`;
+}
+
 try {
-  let ver;
-  for (let i = 0; i < 50; i++) { try { const r = await fetch('http://127.0.0.1:' + PORT + '/json/version'); ver = await r.json(); break; } catch (_) { await sleep(250); } }
-  ws = new WebSocket(ver.webSocketDebuggerUrl);
-  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+  await connect();
 
   ws.addEventListener('message', (ev) => {
     const m = JSON.parse(ev.data);
@@ -157,10 +229,11 @@ try {
       const p = m.params;
       const url = p.request.url;
       const rt = p.resourceType || '';
-      if (url.startsWith('https://steamcommunity.com/')) {
+      const isStore = url.startsWith('https://store.steampowered.com/');
+      if (url.startsWith('https://steamcommunity.com/') || isStore) {
         if (rt === 'Document') {
           const isBadges = new URL(url).pathname.includes('/badges');
-          const html = isBadges ? badgesHtml() : activityHtml();
+          const html = isStore ? cloudHtml() : (isBadges ? badgesHtml() : activityHtml());
           send('Fetch.fulfillRequest', {
             requestId: p.requestId, responseCode: 200,
             responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
@@ -184,8 +257,31 @@ try {
     }
   });
 
-  const { id: extId } = await send('Extensions.loadUnpacked', { path: EXT_DIR });
-  console.log('Loaded extension id:', extId);
+  let extId = null;
+  let loadMode = 'cdp';
+  try {
+    const r = await send('Extensions.loadUnpacked', { path: EXT_DIR });
+    extId = r.id;
+  } catch (e) {
+    // 兜底：部分 Chromium 内核（含旧版 Edge）不支持 Extensions.loadUnpacked，改用 --load-extension 启动并从 service worker 目标反查扩展 ID
+    console.log('[load] Extensions.loadUnpacked 不可用（' + (e && e.message ? e.message.slice(0, 120) : e) + '），回退 --load-extension');
+    loadMode = 'flag';
+    try { ws.close(); } catch (_) {}
+    try { chrome.kill('SIGKILL'); } catch (_) {}
+    await sleep(800);
+    PORT = 19500 + Math.floor(Math.random() * 400);
+    profile = path.join(process.env.TEMP || ROOT, `sp-cdp-${BROWSER}-flag-` + Date.now());
+    launch('flag');
+    await connect();
+    for (let i = 0; i < 40 && !extId; i++) {
+      await sleep(500);
+      const { targetInfos } = await send('Target.getTargets');
+      const sw = (targetInfos || []).find((t) => (t.url || '').startsWith('chrome-extension://') && t.type === 'service_worker');
+      if (sw) extId = new URL(sw.url).host;
+    }
+    if (!extId) throw new Error('扩展未能加载（loadUnpacked 与 --load-extension 均失败）');
+  }
+  console.log('Loaded extension id:', extId, '(' + loadMode + ')');
   await sleep(1800);
 
   // 业务标签页（好友动态）
@@ -293,6 +389,7 @@ try {
   check('S1.上游 FAB 元素已生成', ['sf-social-btn','sf-waterfall-btn','sf-library-btn','sf-layout-btn','sf-bulk-like-btn'].every(k => s1.fabs[k].exists));
   check('S1.HUD 已挂载且无任何开关(.sw/input/role=switch 均为 0)', s1.hudExists && s1.hudSwCount === 0 && s1.hudInputCount === 0 && s1.hudSwitchRole === 0, { sw: s1.hudSwCount, input: s1.hudInputCount, role: s1.hudSwitchRole });
   check('S1.初始页无刷新提示', !s1.toastVisible);
+  check('S1.默认关闭的新模块（showcase/collection/notes/inventory）未注入', !/(^|,)(m-showcase|m-collection|m-notes|m-inventory)(,|$)/.test(s1.chains || ''), s1.chains);
   await shot(bizSid, 'v6-01-activity-initial.png');
 
   // ================= 场景 2：设置页点击关闭 activity.filter（reload 型） =================
@@ -569,16 +666,54 @@ try {
   await shot(popSid, 'v6-08-popup-smoke.png');
   await send('Target.closeTarget', { targetId: pop.targetId });
 
+  // ================= 场景 7：新增 Steam 域模块（cloud）按功能点注入与关闭 =================
+  const hasCloudChain = `/(^|,)m-cloud(,|$)/.test(document.documentElement.getAttribute('data-sk-chains') || '')`;
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.navigate', { url: 'https://store.steampowered.com/account/remotestorageapp?appid=730' }, bizSid);
+  let cloudOn = false;
+  for (let i = 0; i < 60 && !cloudOn; i++) {
+    await sleep(250);
+    try { cloudOn = await evalJs(bizSid, hasCloudChain); } catch (_) {}
+  }
+  await sleep(1500);
+  const c1 = await evalJs(bizSid, `(() => ({
+    url: location.href,
+    chains: document.documentElement.getAttribute('data-sk-chains') || '',
+    hud: !!document.getElementById('sk-hud'),
+    bootError: document.documentElement.getAttribute('data-sk-boot-error') || '',
+    errs: (window.__SK_TEST_ERRS__ || []).slice(0, 8),
+  }))()`);
+  console.log('\n--- S7 云存档页快照 ---\n' + JSON.stringify(c1, null, 2));
+  check('S7.新增模块 cloud 链在云存档页按功能点注入（默认开启）', cloudOn && /(^|,)m-cloud(,|$)/.test(c1.chains), c1);
+  check('S7.云存档页内核正常启动（无 boot 错误）', c1.hud && !c1.bootError, { hud: c1.hud, bootError: c1.bootError });
+  await shot(bizSid, 'v6-09-cloud-injected.png');
+
+  await toggleViaSettings('cloud.save', false);
+  await sleep(1500); // 等后台增量注销 sk-dyn-cloud
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.reload', {}, bizSid);
+  await sleep(5000);
+  const c2 = await evalJs(bizSid, `(() => ({
+    chains: document.documentElement.getAttribute('data-sk-chains') || '',
+    hud: !!document.getElementById('sk-hud'),
+  }))()`);
+  console.log('  [S7 cloud off]', JSON.stringify(c2));
+  check('S7.关闭 cloud.save 后刷新即 0 注入（链不再注册）', !/(^|,)m-cloud(,|$)/.test(c2.chains) && c2.hud, c2);
+  await shot(bizSid, 'v6-10-cloud-off.png');
+  await toggleViaSettings('cloud.save', true);
+
   // 汇总
   const failed = results.filter(r => !r.ok);
   console.log('\n================ SUMMARY ================');
   console.log('TOTAL: ' + results.length + ' | PASS: ' + (results.length - failed.length) + ' | FAIL: ' + failed.length);
   if (failed.length) { console.log('FAILED: ' + failed.map(f => f.name).join('; ')); process.exitCode = 1; }
   console.log('SHOTS DIR: ' + SHOTS);
+  writeReport({ ok: !failed.length, loadMode, fatal: null });
 } catch (e) {
   console.error('FATAL', e);
   process.exitCode = 1;
+  writeReport({ ok: false, loadMode: 'unknown', fatal: String(e && e.stack ? e.stack : e).slice(0, 2000) });
 } finally {
   try { ws.close(); } catch (_) {}
-  chrome.kill('SIGKILL');
+  try { chrome.kill('SIGKILL'); } catch (_) {}
 }
