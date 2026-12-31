@@ -7,23 +7,24 @@
   "license": "MIT",
   "author": "Healer007 / SmallRob",
   "homepage": "https://steamplus.cn",
+  "packageManager": "bun@1.4.5",
   "engines": {
-    "node": ">=20"
+    "bun": ">=1.4"
   },
   "scripts": {
-    "vendor": "node build/vendor-deps.mjs",
-    "sources": "node build/sources.mjs",
-    "registry": "node build/registry.mjs",
-    "i18n": "node build/i18n.mjs",
-    "notice": "node build/notice.mjs",
-    "prepare:gen": "node build/sources.mjs && node build/registry.mjs && node build/i18n.mjs && node build/notice.mjs",
-    "verify": "node build/verify.mjs",
-    "test": "node --test tests/*.spec.mjs",
-    "build": "npm run prepare:gen && npm run verify",
-    "pack:debug": "node build/debug-pack.mjs",
-    "smoke": "node scripts/verify-browser-cdp.mjs",
-    "debug": "node build/debug.mjs",
-    "debug:offline": "node build/debug.mjs --offline",
-    "debug:no-browser": "node build/debug.mjs --no-browser"
+    "vendor": "bun build/vendor-deps.mjs",
+    "sources": "bun build/sources.mjs",
+    "registry": "bun build/registry.mjs",
+    "i18n": "bun build/i18n.mjs",
+    "notice": "bun build/notice.mjs",
+    "prepare:gen": "bun build/sources.mjs && bun build/registry.mjs && bun build/i18n.mjs && bun build/notice.mjs",
+    "verify": "bun build/verify.mjs",
+    "test": "bun test --timeout 60000 ./tests/*.spec.mjs",
+    "build": "bun run prepare:gen && bun run verify",
+    "pack:debug": "bun build/debug-pack.mjs",
+    "smoke": "bun scripts/verify-browser-cdp.mjs",
+    "debug": "bun build/debug.mjs",
+    "debug:offline": "bun build/debug.mjs --offline",
+    "debug:no-browser": "bun build/debug.mjs --no-browser"
   }
 }

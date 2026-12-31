@@ -1,5 +1,5 @@
 // NOTICE 生成：由注册表 + sources.json 唯一生成，禁止手改。
-// 用法: node build/notice.mjs [--root <dir>] [--check]
+// 用法: bun build/notice.mjs [--root <dir>] [--check]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,7 +61,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (check) {
     const cur = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     if (cur.replace(/\r\n/g, '\n') !== out) {
-      console.error('[notice] NOTICE 与注册表不一致，请运行 node build/notice.mjs 重新生成');
+      console.error('[notice] NOTICE 与注册表不一致，请运行 bun build/notice.mjs 重新生成');
       process.exitCode = 1;
     } else {
       console.log('[notice] ok');

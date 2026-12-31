@@ -157,6 +157,5 @@ export function paths(root) {
     notice: path.join(root, 'NOTICE'),
     i18nDir: path.join(root, 'src', 'i18n'),
     themeDir: path.join(root, 'src', 'theme'),
-    docs: path.join(root, 'docs'),
   };
 }

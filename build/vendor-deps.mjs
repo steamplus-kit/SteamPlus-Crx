@@ -1,6 +1,6 @@
 // 第三方 CDN 依赖与外部仓库脚本的本地缓存（构建可离线复现）：
-//  node build/vendor-deps.mjs            缺失时下载并写入 upstream/vendor/vendor-lock.json
-//  node build/vendor-deps.mjs --offline  只校验，不联网（缺文件直接报错）
+//  bun build/vendor-deps.mjs            缺失时下载并写入 upstream/vendor/vendor-lock.json
+//  bun build/vendor-deps.mjs --offline  只校验，不联网（缺文件直接报错）
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -73,7 +73,7 @@ export async function ensureVendorDeps({ offline = false, log = console.log } = 
   for (const dep of VENDOR_DEPS) {
     const abs = path.join(VENDOR_DIR, dep.file);
     if (!fs.existsSync(abs)) {
-      if (offline) throw new Error(`离线模式缺少第三方依赖缓存：${abs}（先联网运行 node build/vendor-deps.mjs）`);
+      if (offline) throw new Error(`离线模式缺少第三方依赖缓存：${abs}（先联网运行 bun build/vendor-deps.mjs）`);
       log(`[vendor] 下载 ${dep.name} ${dep.version} ← ${dep.url}`);
       const res = await fetch(dep.url, { redirect: 'follow' });
       if (!res.ok) throw new Error(`下载失败 ${dep.url}: HTTP ${res.status}`);

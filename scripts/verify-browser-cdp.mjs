@@ -1,5 +1,5 @@
 // 真实 Chrome CDP 端到端验证：HUD 无开关 / FAB Dock 动态显隐与紧凑重排 / reload 四重提示与刷新后源头拦截 / 上游 v4.44.0 与 v1.35.3。
-// 用法：node scripts/verify-browser-cdp.mjs   （可选环境变量 CHROME_PATH 指定 Chrome / Edge 可执行文件路径）
+// 用法：bun scripts/verify-browser-cdp.mjs   （可选环境变量 CHROME_PATH 指定 Chrome / Edge 可执行文件路径）
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
