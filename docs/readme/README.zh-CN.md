@@ -79,7 +79,9 @@ bun run debug
 
 `bun run debug` 会重新生成文件、运行校验和测试、在 `dist/` 中生成文件夹与 ZIP，再用 Chrome 和 Edge 测试。用 `bun run debug:no-browser` 可跳过浏览器，用 `bun run debug:offline` 可禁止联网。
 
-浏览器测试会在 Windows、macOS 和 Linux 的常见安装位置查找 Chrome 和 Edge。如需指定路径，请设置 `CHROME_PATH`。
+`bun run dev` 会启动 WXT 并自动打开已加载开发版扩展的 Chrome 或 Edge。如需指定浏览器路径，可设置 `CHROME_PATH`（或 `EDGE_PATH`）；设置 `SP_DEV_NO_BROWSER=1` 可跳过自动启动。
+
+浏览器测试同样会在 Windows、macOS 和 Linux 的常见安装位置查找 Chrome 和 Edge，并支持通过 `CHROME_PATH` 覆盖。
 
 修改代码前请阅读 [ARCHITECTURE.md](../../ARCHITECTURE.md)，协作规则见 [AGENTS.md](../../AGENTS.md)。问题和建议请提交到 [GitHub Issues](https://github.com/steamplus-kit/SteamPlus-Crx/issues)。
 
