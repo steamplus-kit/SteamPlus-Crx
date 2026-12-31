@@ -1,0 +1,3230 @@
+{
+  "$schema": "./features.schema.json",
+  "version": "2.20.0",
+  "note": "功能点注册表（单一数据源）。id 发布后不可改名。split: A=文件级裁剪 / B=包内门控 / L=懒加载优先；load: eager|idle|lazy；license 指上游来源许可证。",
+  "pageRules": [
+    {
+      "id": "store.app",
+      "match": [
+        "^https://store\\.steampowered\\.com/app/"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/app/*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.wishlist",
+      "match": [
+        "^https://store\\.steampowered\\.com/wishlist(new)?/(id|profiles)/"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/wishlist/id/*",
+        "https://store.steampowered.com/wishlist/profiles/*",
+        "https://store.steampowered.com/wishlistnew/id/*",
+        "https://store.steampowered.com/wishlistnew/profiles/*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.licenses",
+      "match": [
+        "^https://store\\.steampowered\\.com/account/licenses"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/account/licenses*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.history",
+      "match": [
+        "^https://store\\.steampowered\\.com/account/history"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/account/history*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.registerkey",
+      "match": [
+        "^https://store\\.steampowered\\.com/account/registerkey"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/account/registerkey*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.cart",
+      "match": [
+        "^https://store\\.steampowered\\.com/cart"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/cart*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.checkout",
+      "match": [
+        "^https://checkout\\.steampowered\\.com/"
+      ],
+      "patterns": [
+        "https://checkout.steampowered.com/*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.points",
+      "match": [
+        "^https://store\\.steampowered\\.com/(points/shop|pointssummary)"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/points/shop*",
+        "https://store.steampowered.com/pointssummary*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.calendar",
+      "match": [
+        "^https://store\\.steampowered\\.com/personalcalendar"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/personalcalendar*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.replay",
+      "match": [
+        "^https://store\\.steampowered\\.com/replay/"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/replay/*"
+      ],
+      "domain": "store"
+    },
+    {
+      "id": "store.home",
+      "match": [
+        "^https://store\\.steampowered\\.com/"
+      ],
+      "patterns": [
+        "https://store.steampowered.com/*"
+      ],
+      "fallback": true,
+      "domain": "store"
+    },
+    {
+      "id": "market.listings",
+      "match": [
+        "^https://steamcommunity\\.com/market/(listings|activelistings)"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/market/listings/*",
+        "https://steamcommunity.com/market/activelistings*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "market",
+      "match": [
+        "^https://steamcommunity\\.com/market"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/market*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "inventory",
+      "match": [
+        "^https://steamcommunity\\.com/(id|profiles)/[^/]+/inventory"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/id/*/inventory*",
+        "https://steamcommunity.com/profiles/*/inventory*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "tradeoffer",
+      "match": [
+        "^https://steamcommunity\\.com/tradeoffer/"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/tradeoffer/*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "badges",
+      "match": [
+        "^https://steamcommunity\\.com/(id|profiles)/[^/]+/badges"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/id/*/badges*",
+        "https://steamcommunity.com/profiles/*/badges*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "friends",
+      "match": [
+        "^https://steamcommunity\\.com/(id|profiles)/[^/]+/friends"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/id/*/friends*",
+        "https://steamcommunity.com/profiles/*/friends*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "activity",
+      "match": [
+        "^https://steamcommunity\\.com/(id|profiles)/[^/]+/(home|myactivity)"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/id/*/home*",
+        "https://steamcommunity.com/profiles/*/home*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "workshop",
+      "match": [
+        "^https://steamcommunity\\.com/(workshop|sharedfiles|my/myworkshopfiles|app/[^/]+/(images|screenshots|workshop))"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/workshop/*",
+        "https://steamcommunity.com/sharedfiles/*",
+        "https://steamcommunity.com/my/myworkshopfiles*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "profile",
+      "match": [
+        "^https://steamcommunity\\.com/(id|profiles)/[^/]+/?(\\?.*)?$"
+      ],
+      "patterns": [
+        "https://steamcommunity.com/id/*",
+        "https://steamcommunity.com/profiles/*"
+      ],
+      "domain": "community"
+    },
+    {
+      "id": "steamdb",
+      "match": [
+        "^https://steamdb\\.info/"
+      ],
+      "patterns": [
+        "https://steamdb.info/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "nexusmods",
+      "match": [
+        "^https://(www\\.)?nexusmods\\.com/"
+      ],
+      "patterns": [
+        "https://www.nexusmods.com/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "epic",
+      "match": [
+        "^https://(store\\.)?epicgames\\.com/"
+      ],
+      "patterns": [
+        "https://store.epicgames.com/*",
+        "https://www.epicgames.com/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "ea",
+      "match": [
+        "^https://(www\\.)?ea\\.com/"
+      ],
+      "patterns": [
+        "https://www.ea.com/*"
+      ],
+      "domain": "tools"
+    },
+    {
+      "id": "keylol",
+      "match": [
+        "^https://(steamdb\\.)?keylol\\.com/"
+      ],
+      "patterns": [
+        "https://keylol.com/*",
+        "https://steamdb.keylol.com/*"
+      ],
+      "domain": "tools"
+    }
+  ],
+  "modules": [
+    {
+      "id": "libview",
+      "name": "游戏库分析",
+      "group": "游戏库",
+      "runAt": "document_idle",
+      "source": "steam-game-library-viewer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-game-library-viewer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "family",
+      "name": "家庭库分析",
+      "group": "游戏库",
+      "runAt": "document_idle",
+      "source": "steam-family-analysis",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-family-analysis",
+      "sourceUrl": "",
+      "namespace": "",
+      "licenseNote": "原脚本 GPL-3.0，作者 SmallRob 于 2026-12-23 改为 MIT 统一授权"
+    },
+    {
+      "id": "wishlist",
+      "name": "愿望单侧栏",
+      "group": "市场与商店",
+      "runAt": "document_idle",
+      "source": "steam-wishlist-exporter/Steam-Wishlist-Sidebar",
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "sourceFile": "Steam-Wishlist-Sidebar",
+      "sourceUrl": "",
+      "namespace": "https://github.com/steam-card-view"
+    },
+    {
+      "id": "wishlistpage",
+      "name": "愿望单页内增强",
+      "group": "市场与商店",
+      "runAt": "document_start",
+      "source": "steam-wishlist-exporter/Steam-Wishlist-Enhancer",
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "sourceFile": "Steam-Wishlist-Enhancer",
+      "sourceUrl": "https://github.com/beerleexc/Steam-Wishlist-Enhancer",
+      "namespace": "https://github.com/beerleexc/Steam-Wishlist-Enhancer"
+    },
+    {
+      "id": "tagfilter",
+      "name": "标签筛选",
+      "group": "市场与商店",
+      "runAt": "document_idle",
+      "source": "steam-tag-filter",
+      "authors": [
+        "Jerre Jiang"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-tag-filter",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "account",
+      "name": "入库与消费",
+      "group": "入库与消费",
+      "runAt": "document_idle",
+      "source": "steam-account-history/*",
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "Steam-License-Classifier + Steam-Spending-History-Classifier + steam-refund-radar",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "registerkey",
+      "name": "激活增强",
+      "group": "入库与消费",
+      "runAt": "document_end",
+      "source": "Steam-Registerkey-Enhancer",
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "sourceFile": "Steam-Registerkey-Enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "cart",
+      "name": "购物车增强",
+      "group": "市场与商店",
+      "runAt": "document_idle",
+      "source": "steam-cart-enhanced",
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-cart-enhanced",
+      "sourceUrl": "",
+      "namespace": "https://github.com/steam-card-view"
+    },
+    {
+      "id": "market",
+      "name": "社区市场增强",
+      "group": "市场与商店",
+      "runAt": "document_start",
+      "source": "steam-market-enhancer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-market-enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "listings",
+      "name": "挂单聚合",
+      "group": "市场与商店",
+      "runAt": "document_idle",
+      "source": "steam-market-listings-group",
+      "authors": [
+        "RayRoad"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-market-listings-group",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "badges",
+      "name": "徽章卡片视图",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "steam-badges-card-view",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-badges-card-view",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "profile",
+      "name": "个人主页增强",
+      "group": "社区与社交",
+      "runAt": "document_end",
+      "source": "steam-profile-beautifier",
+      "world": "MAIN",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-profile-beautifier",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "friend",
+      "name": "好友管理器",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "steam-friend-manager",
+      "authors": [
+        "SmallFork",
+        "SmallRob",
+        "Antigravity"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-friend-manager",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "activity",
+      "name": "社区动态美化",
+      "group": "社区与社交",
+      "runAt": "document_start",
+      "source": "steam-activity",
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-activity-modern + steam-activity-style",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "workshop",
+      "name": "创意工坊增强",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "steam-workshop-enhancer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-workshop-enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "points",
+      "name": "点数商店增强",
+      "group": "市场与商店",
+      "runAt": "document_idle",
+      "source": "steam-points-shop-enhancer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-points-shop-enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "calendar",
+      "name": "个人日历",
+      "group": "游戏库",
+      "runAt": "document_idle",
+      "source": "steam-personal-calendar",
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "sourceFile": "Steam-Personal-Calendar",
+      "sourceUrl": "",
+      "namespace": "https://github.com/steam-card-view"
+    },
+    {
+      "id": "replay",
+      "name": "年度回顾",
+      "group": "游戏库",
+      "runAt": "document_idle",
+      "source": "steam-replay-dashboard",
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-replay-dashboard",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "review",
+      "name": "评测编辑器",
+      "group": "社区与社交",
+      "runAt": "document_idle",
+      "source": "steam-recommend-editor",
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-recommend-editor",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "freelib",
+      "name": "免费入库助手",
+      "group": "入库与消费",
+      "runAt": "document_idle",
+      "source": "steam-free-library-helper",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-free-library-helper",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "ai",
+      "name": "Steam AI 助手",
+      "group": "AI 助手",
+      "runAt": "document_idle",
+      "source": "steam-ai-agent",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "steam-ai-agent",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "steamdb",
+      "name": "SteamDB 增强",
+      "group": "市场与商店",
+      "runAt": "document_start",
+      "source": "steamdb-freepackages-enhancer",
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "sourceFile": "steamdb-freepackages-sorter",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "nexusmods",
+      "name": "Nexus Mods 增强",
+      "group": "第三方站点",
+      "runAt": "document_start",
+      "source": "nexusmods-enhancer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "nexusmods-enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "epic",
+      "name": "Epic 平台增强",
+      "group": "第三方站点",
+      "runAt": "document_idle",
+      "source": "epic-platform-enhancer",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "epic-platform-enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    },
+    {
+      "id": "ea",
+      "name": "EA 平台增强",
+      "group": "第三方站点",
+      "runAt": "document_idle",
+      "source": "ea-platform-enhancer",
+      "world": "MAIN",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "sourceFile": "ea-platform-enhancer",
+      "sourceUrl": "",
+      "namespace": ""
+    }
+  ],
+  "features": [
+    {
+      "id": "sglv.panel",
+      "name": "游戏库浮窗",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "顶栏「游戏库」入口 + 中央面板",
+      "pages": [
+        "store.home",
+        "store.app",
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "L",
+      "load": "lazy",
+      "effects": [
+        "read:page",
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.marks",
+      "name": "库内标记",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "商店卡片/详情页标记已拥有、时长、成就进度",
+      "pages": [
+        "store.home",
+        "store.app",
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "idle",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.search",
+      "name": "游戏库全局搜索",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "中/英/拼音搜索库内游戏",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "idle",
+      "effects": [
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.showcase",
+      "name": "游戏橱窗",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "橱窗卡片/封面/列表视图 + 核心标签筛选 + 分页",
+      "pages": [
+        "store.home",
+        "store.app",
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.shelf",
+      "name": "个人展柜",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "书架式展柜视图",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.stats",
+      "name": "统计仪表与入库趋势",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "时长/最近入库/年度曲线",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.play",
+      "name": "游玩数据与云存档",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "游玩时长分布 + 云存档状态",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.wishlist",
+      "name": "库内愿望单整理",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "愿望单整理与家庭共享识别",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.ptw",
+      "name": "游戏数据分析",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "成就 / 库价行情 / 年度 / 游玩分析浮窗",
+      "pages": [
+        "store.home",
+        "store.app",
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.collection",
+      "name": "游戏收藏",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "绝版 / 锁区 / Epic·PS 限免 / DLC 与捆绑包 / 年度佳作",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.series",
+      "name": "系列收藏",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "按系列聚合收藏",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.region",
+      "name": "跨区比价",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "美/日/俄/土等多区售价对比",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "sglv.sidebar",
+      "name": "个人信息侧边栏",
+      "module": "libview",
+      "group": "游戏库",
+      "desc": "个人主页右侧游戏库侧滑栏",
+      "pages": [
+        "profile",
+        "activity"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "family.marks",
+      "name": "家庭库标记",
+      "module": "family",
+      "group": "游戏库",
+      "desc": "商店/Keylol 标注家庭库已有、可共享、进包状态",
+      "pages": [
+        "store.home",
+        "store.app",
+        "keylol"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "B",
+      "load": "idle",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "tools"
+      ]
+    },
+    {
+      "id": "family.panel",
+      "name": "家庭库分析面板",
+      "module": "family",
+      "group": "游戏库",
+      "desc": "家庭组扫描与总览入口",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "L",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "family.insight",
+      "name": "价值与成员洞察",
+      "module": "family",
+      "group": "游戏库",
+      "desc": "共享库价值、贡献分布、成员画像与打分、入库热力图",
+      "pages": [
+        "store.home"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "family.trend",
+      "name": "增长与购买动态",
+      "module": "family",
+      "group": "游戏库",
+      "desc": "入库趋势、购买流水、游玩动态排行",
+      "pages": [
+        "store.home"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "family.wishlist",
+      "name": "家庭愿望单",
+      "module": "family",
+      "group": "游戏库",
+      "desc": "去重总数、命中、多人想要、折扣筛选",
+      "pages": [
+        "store.home"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "family.share",
+      "name": "共享预测",
+      "module": "family",
+      "group": "游戏库",
+      "desc": "我的可共享 + 好友库预测 + 24h 冷却",
+      "pages": [
+        "store.home"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.dashboard",
+      "name": "愿望单仪表盘",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "概览/分析/趋势/动态/排行榜页签",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "L",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:storage"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.tagview",
+      "name": "愿望单标签视图",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "社区标签多选筛选 + 标签搜索 + 实时分析",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.histlow",
+      "name": "史低汇总条",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "史低汇总 + 折扣截止倒计时 + 只看史低",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.decision",
+      "name": "决策卡",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "史低四档分级 + 复制战报",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:clipboard"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.links",
+      "name": "快捷外链",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "Steam / SteamDB / HLTB 链接 chip",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.cart",
+      "name": "加购与暂存",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "加入购物车 / 暂存箱，与购物车增强互通",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "action:market",
+        "share:cross-script"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.manage",
+      "name": "愿望单批量管理",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "批量移除 / 取关游戏 / 取关鉴赏家",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "action:market",
+        "write:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.rank",
+      "name": "好友愿望单排行",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "好友愿望单重合排行",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:thirdparty"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wishlist.region",
+      "name": "愿望单区域比价",
+      "module": "wishlist",
+      "group": "市场与商店",
+      "desc": "多区价格与最低区标注",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:thirdparty"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wle.prices",
+      "name": "页面内多区价格",
+      "module": "wishlistpage",
+      "group": "市场与商店",
+      "desc": "愿望单卡片直接显示多区价格与历史最低",
+      "pages": [
+        "store.wishlist",
+        "store.cart"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:thirdparty",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wle.total",
+      "name": "金额合计",
+      "module": "wishlistpage",
+      "group": "市场与商店",
+      "desc": "当前合计 / 打折合计 / 史低合计",
+      "pages": [
+        "store.wishlist",
+        "store.cart"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "wle.countdown",
+      "name": "页面级促销倒计时",
+      "module": "wishlistpage",
+      "group": "市场与商店",
+      "desc": "促销截止倒计时（页面内）",
+      "pages": [
+        "store.wishlist",
+        "store.cart"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "tagfilter.library",
+      "name": "游戏库标签筛选",
+      "module": "tagfilter",
+      "group": "市场与商店",
+      "desc": "个人游戏列表按社区标签筛选（多选/任一/同时）",
+      "pages": [
+        "store.home",
+        "profile"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "Jerre Jiang"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "tagfilter.wishlist",
+      "name": "愿望单标签筛选",
+      "module": "tagfilter",
+      "group": "市场与商店",
+      "desc": "愿望单页标签筛选",
+      "pages": [
+        "store.wishlist"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "Jerre Jiang"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "license.classify",
+      "name": "许可分类",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "按来源/类型给账户许可分类",
+      "pages": [
+        "store.licenses"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "license.delisted",
+      "name": "绝版检查",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "标记已下架/绝版许可",
+      "pages": [
+        "store.licenses"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "license.bulk",
+      "name": "CDKey 批量激活",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "批量提交入口与进度",
+      "pages": [
+        "store.licenses",
+        "store.registerkey"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "action:account"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "spending.classify",
+      "name": "消费分类统计",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "按类型/游戏归类消费记录",
+      "pages": [
+        "store.history"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "spending.tools",
+      "name": "多币种与年度分析",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "多币种折算、年度汇总",
+      "pages": [
+        "store.history"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "refund.badge",
+      "name": "可退倒计时",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "14 天/2 小时可退倒计时徽章 + 临界提示",
+      "pages": [
+        "store.history"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "refund.summary",
+      "name": "可退汇总",
+      "module": "account",
+      "group": "入库与消费",
+      "desc": "顶部可退数量与金额汇总",
+      "pages": [
+        "store.history"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "registerkey.batch",
+      "name": "批量提交",
+      "module": "registerkey",
+      "group": "入库与消费",
+      "desc": "一次提交多个 Key，串行限速",
+      "pages": [
+        "store.registerkey"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "action:account"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "registerkey.subid",
+      "name": "SubID 查询",
+      "module": "registerkey",
+      "group": "入库与消费",
+      "desc": "查询 CDKey 对应 Sub ID",
+      "pages": [
+        "store.registerkey"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "registerkey.reason",
+      "name": "失败原因",
+      "module": "registerkey",
+      "group": "入库与消费",
+      "desc": "激活失败原因归类展示",
+      "pages": [
+        "store.registerkey"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "registerkey.export",
+      "name": "导出激活数据",
+      "module": "registerkey",
+      "group": "入库与消费",
+      "desc": "导出 CSV/JSON",
+      "pages": [
+        "store.registerkey"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:clipboard"
+      ],
+      "authors": [
+        "beerlee"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "cart.cny",
+      "name": "人民币换算",
+      "module": "cart",
+      "group": "市场与商店",
+      "desc": "购物车外币折算人民币",
+      "pages": [
+        "store.cart",
+        "store.checkout"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:thirdparty",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "cart.countdown",
+      "name": "购物车折扣倒计时",
+      "module": "cart",
+      "group": "市场与商店",
+      "desc": "折扣剩余时间",
+      "pages": [
+        "store.cart",
+        "store.checkout"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "cart.region",
+      "name": "购物车跨区比价",
+      "module": "cart",
+      "group": "市场与商店",
+      "desc": "同款多区价格对比",
+      "pages": [
+        "store.cart"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "cart.shelf",
+      "name": "商品暂存箱",
+      "module": "cart",
+      "group": "市场与商店",
+      "desc": "移出购物车暂存、结算后一键恢复",
+      "pages": [
+        "store.cart",
+        "store.checkout"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:storage",
+        "share:cross-script"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "market.summary",
+      "name": "上架汇总",
+      "module": "market",
+      "group": "市场与商店",
+      "desc": "在售挂单总览与汇总",
+      "pages": [
+        "market",
+        "inventory",
+        "tradeoffer"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "market.relist",
+      "name": "一键重上架",
+      "module": "market",
+      "group": "市场与商店",
+      "desc": "批量下架/重上架",
+      "pages": [
+        "market",
+        "inventory"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "action:market"
+      ],
+      "risk": "market-write",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "market.depth",
+      "name": "订单深度",
+      "module": "market",
+      "group": "市场与商店",
+      "desc": "买卖单深度图与价位分布",
+      "pages": [
+        "market"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "market.batch",
+      "name": "批量操作",
+      "module": "market",
+      "group": "市场与商店",
+      "desc": "多选购买/上架/下架",
+      "pages": [
+        "market",
+        "inventory"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "action:market"
+      ],
+      "risk": "market-write",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "market.convert",
+      "name": "价格换算",
+      "module": "market",
+      "group": "市场与商店",
+      "desc": "钱包币种与人民币换算",
+      "pages": [
+        "market",
+        "inventory"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "listings.group",
+      "name": "挂单聚合",
+      "module": "listings",
+      "group": "市场与商店",
+      "desc": "挂单按日期/价格分组筛选，批量下架重上架",
+      "pages": [
+        "market.listings"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page",
+        "action:market"
+      ],
+      "authors": [
+        "RayRoad"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "badges.grid",
+      "name": "徽章卡片网格",
+      "module": "badges",
+      "group": "社区与社交",
+      "desc": "徽章页改为卡片网格",
+      "pages": [
+        "badges"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "L",
+      "load": "lazy",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "badges.price",
+      "name": "徽章市场价格",
+      "module": "badges",
+      "group": "社区与社交",
+      "desc": "集换卡/徽章市场价",
+      "pages": [
+        "badges"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:thirdparty"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "badges.value",
+      "name": "徽章价值分析",
+      "module": "badges",
+      "group": "社区与社交",
+      "desc": "整套价值与合卡收益",
+      "pages": [
+        "badges"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "badges.foil",
+      "name": "可合卡标记",
+      "module": "badges",
+      "group": "社区与社交",
+      "desc": "标记可合成闪亮徽章",
+      "pages": [
+        "badges"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.header",
+      "name": "头部仪表盘",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "Hero 头部 + 等级 + 在线状态 + 计数磁贴",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.recent",
+      "name": "最近游玩",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "封面/时长/成就进度",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.friends",
+      "name": "好友 Top20",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "在线优先 + 等级排序",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.showcase.game",
+      "name": "游戏展柜",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "封面墙/书架/图标台 + 游戏盒",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.showcase.badge",
+      "name": "徽章展柜",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "木架/格柜陈列",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.showcase.ach",
+      "name": "成就展柜",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "成就卡册 + 稀有宝石墙",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "profile.compare",
+      "name": "好友对比",
+      "module": "profile",
+      "group": "社区与社交",
+      "desc": "重合率、时长差、各自独有",
+      "pages": [
+        "profile"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "friend.days",
+      "name": "好友天数",
+      "module": "friend",
+      "group": "社区与社交",
+      "desc": "成为好友天数标注",
+      "pages": [
+        "friends"
+      ],
+      "default": true,
+      "phase": 1,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob",
+        "Antigravity"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "friend.vac",
+      "name": "VAC / 封禁标记",
+      "module": "friend",
+      "group": "社区与社交",
+      "desc": "封禁状态可视化",
+      "pages": [
+        "friends"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob",
+        "Antigravity"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "friend.monitor",
+      "name": "动态监控",
+      "module": "friend",
+      "group": "社区与社交",
+      "desc": "好友动态变更追踪",
+      "pages": [
+        "friends"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob",
+        "Antigravity"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "friend.dashboard",
+      "name": "社交仪表盘",
+      "module": "friend",
+      "group": "社区与社交",
+      "desc": "好友分布/在线/游戏统计",
+      "pages": [
+        "friends"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob",
+        "Antigravity"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.filter",
+      "name": "动态筛选",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "按类型筛选动态流",
+      "pages": [
+        "activity",
+        "workshop"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.lightbox",
+      "name": "截图查看",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "动态截图灯箱",
+      "pages": [
+        "activity"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.hover",
+      "name": "好友悬浮面板",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "悬停看好友信息",
+      "pages": [
+        "activity",
+        "workshop"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "workshop.batch",
+      "name": "批量订阅",
+      "module": "workshop",
+      "group": "社区与社交",
+      "desc": "多选订阅/取消订阅",
+      "pages": [
+        "workshop"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "action:market",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "workshop.viewer",
+      "name": "图片浏览增强",
+      "module": "workshop",
+      "group": "社区与社交",
+      "desc": "大图/翻页/下载",
+      "pages": [
+        "workshop"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "workshop.manage",
+      "name": "内容管理",
+      "module": "workshop",
+      "group": "社区与社交",
+      "desc": "我的工坊文件批量管理",
+      "pages": [
+        "workshop"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "action:market",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "points.browse",
+      "name": "点数商店浏览增强",
+      "module": "points",
+      "group": "市场与商店",
+      "desc": "浏览/筛选/商品信息强化",
+      "pages": [
+        "store.points"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "points.pinyin",
+      "name": "点数商店拼音检索",
+      "module": "points",
+      "group": "市场与商店",
+      "desc": "中文/拼音搜索商品",
+      "pages": [
+        "store.points"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "calendar.panel",
+      "name": "个人游戏日历",
+      "module": "calendar",
+      "group": "游戏库",
+      "desc": "日历与时间线视图",
+      "pages": [
+        "store.calendar"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "calendar.detail",
+      "name": "日历游戏详情",
+      "module": "calendar",
+      "group": "游戏库",
+      "desc": "点击日期看游戏详情增强",
+      "pages": [
+        "store.calendar"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "steam-card-view"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "replay.stats",
+      "name": "年度回顾仪表板",
+      "module": "replay",
+      "group": "游戏库",
+      "desc": "总时长/月度曲线/排行/连玩",
+      "pages": [
+        "store.replay"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "replay.export",
+      "name": "年度数据导出",
+      "module": "replay",
+      "group": "游戏库",
+      "desc": "JSON 导出（SGLV 年度 Tab 可导入）",
+      "pages": [
+        "store.replay"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:clipboard",
+        "share:cross-script"
+      ],
+      "authors": [
+        "SmallFork",
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "review.editor",
+      "name": "评测编辑器",
+      "module": "review",
+      "group": "社区与社交",
+      "desc": "BBCode 工具栏 + 实时预览",
+      "pages": [
+        "store.app",
+        "profile"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "review.draft",
+      "name": "草稿自动保存",
+      "module": "review",
+      "group": "社区与社交",
+      "desc": "Markdown 互转 + 草稿",
+      "pages": [
+        "store.app",
+        "profile"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "freelib.sync",
+      "name": "免费包清单同步",
+      "module": "freelib",
+      "group": "入库与消费",
+      "desc": "免费包/限免清单增量同步",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "L",
+      "load": "lazy",
+      "effects": [
+        "read:thirdparty",
+        "read:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "freelib.bulk",
+      "name": "SubID 批量入库",
+      "module": "freelib",
+      "group": "入库与消费",
+      "desc": "批量领取/入库",
+      "pages": [
+        "store.home"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "action:account"
+      ],
+      "risk": "account-write",
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "freelib.account",
+      "name": "多账号进度核验",
+      "module": "freelib",
+      "group": "入库与消费",
+      "desc": "多账号入库进度对照",
+      "pages": [
+        "store.home"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "ai.news",
+      "name": "游戏头条热点",
+      "module": "ai",
+      "group": "AI 助手",
+      "desc": "头条/热点聚合",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "L",
+      "load": "lazy",
+      "effects": [
+        "read:thirdparty",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "ai.chat",
+      "name": "AI 问答",
+      "module": "ai",
+      "group": "AI 助手",
+      "desc": "问答与技能（需自配 API Key）",
+      "pages": [
+        "store.home",
+        "store.app",
+        "profile"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "ai:thirdparty",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store",
+        "community"
+      ]
+    },
+    {
+      "id": "ai.bridge",
+      "name": "跨脚本数据协同",
+      "module": "ai",
+      "group": "AI 助手",
+      "desc": "读取库/愿望单数据做上下文",
+      "pages": [
+        "store.home",
+        "store.app"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "lazy",
+      "effects": [
+        "share:cross-script",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "store"
+      ]
+    },
+    {
+      "id": "steamdb.sort",
+      "name": "免费包排序",
+      "module": "steamdb",
+      "group": "市场与商店",
+      "desc": "freepackages 排序筛选",
+      "pages": [
+        "steamdb"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "steamdb.queue",
+      "name": "队列预览",
+      "module": "steamdb",
+      "group": "市场与商店",
+      "desc": "入库队列预览",
+      "pages": [
+        "steamdb"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "steamdb.cnprice",
+      "name": "价格表中文化",
+      "module": "steamdb",
+      "group": "市场与商店",
+      "desc": "价格表中文名/货币",
+      "pages": [
+        "steamdb"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "nexus.cn",
+      "name": "N 网中文化",
+      "module": "nexusmods",
+      "group": "第三方站点",
+      "desc": "界面/描述中文化",
+      "pages": [
+        "nexusmods"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "nexus.scroll",
+      "name": "无限滚动",
+      "module": "nexusmods",
+      "group": "第三方站点",
+      "desc": "列表无限滚动 + 排序筛选",
+      "pages": [
+        "nexusmods"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "nexus.collection",
+      "name": "合集批量下载",
+      "module": "nexusmods",
+      "group": "第三方站点",
+      "desc": "合集/依赖批量下载",
+      "pages": [
+        "nexusmods"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "action:market"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "epic.free",
+      "name": "会免雷达",
+      "module": "epic",
+      "group": "第三方站点",
+      "desc": "本周/下周免费游戏提醒",
+      "pages": [
+        "epic"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "epic.inventory",
+      "name": "库存与领取账本",
+      "module": "epic",
+      "group": "第三方站点",
+      "desc": "库存分析 + 领取时间线",
+      "pages": [
+        "epic"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "ea.library",
+      "name": "EA 库分析",
+      "module": "ea",
+      "group": "第三方站点",
+      "desc": "EA 库总览",
+      "pages": [
+        "ea"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:network",
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "ea.ranking",
+      "name": "时长排行",
+      "module": "ea",
+      "group": "第三方站点",
+      "desc": "按游玩时长排行",
+      "pages": [
+        "ea"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    },
+    {
+      "id": "ea.timeline",
+      "name": "入库时间线",
+      "module": "ea",
+      "group": "第三方站点",
+      "desc": "入库时间线 + 订阅状态",
+      "pages": [
+        "ea"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "A",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "tools"
+      ]
+    }
+  ],
+  "schema": 2,
+  "license": "MIT"
+}

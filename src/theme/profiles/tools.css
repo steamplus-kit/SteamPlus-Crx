@@ -1,0 +1,9 @@
+/* domain: tools — 第三方站点：降饱和强调色、中性表面，不抢宿主主色；行高放松到 36px */
+html[data-sk-domain="tools"] {
+  --sk-accent: #8fb8d4;
+  --sk-accent-soft: rgba(143, 184, 212, .14);
+  --sk-accent-strong: rgba(143, 184, 212, .24);
+  --sk-border: rgba(255, 255, 255, .1);
+  --sk-border-strong: rgba(255, 255, 255, .18);
+  --sk-row-h: 36px;
+}

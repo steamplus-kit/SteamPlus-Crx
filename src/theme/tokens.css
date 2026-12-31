@@ -1,0 +1,137 @@
+/* SteamKit design tokens (v2.20) — 基线取自 SGLV Theme v2.41 工业风材质
+ * 选择器用 html[data-sk-domain]（特异性 0,1,1）压过 SGLV 的 :root（0,1,0），
+ * 避免后加载的 SGLVTheme 把域覆盖盖回去。域 profile 只覆盖 accent / surface / border / row-h。
+ */
+html[data-sk-domain] {
+  /* —— 表面 —— */
+  --sk-bg: rgba(26, 29, 33, .975);
+  --sk-bg-card: rgba(32, 35, 40, .97);
+  --sk-surface-1: rgba(255, 255, 255, .022);
+  --sk-surface-2: rgba(255, 255, 255, .035);
+  --sk-surface-3: rgba(255, 255, 255, .08);
+  --sk-surface-deep: #1b2838;
+  --sk-surface-elevated: #23262b;
+
+  /* —— 描边 —— */
+  --sk-border: rgba(255, 255, 255, .085);
+  --sk-border-subtle: rgba(255, 255, 255, .05);
+  --sk-border-strong: rgba(255, 255, 255, .17);
+
+  /* —— 文字 —— */
+  --sk-text: #d5d8dc;
+  --sk-text-2: #9aa0a6;
+  --sk-text-3: #6f7479;
+
+  /* —— 强调与语义 —— */
+  --sk-accent: #66c0f4;
+  --sk-accent-soft: rgba(102, 192, 244, .16);
+  --sk-accent-strong: rgba(102, 192, 244, .26);
+  --sk-success: #22c55e;
+  --sk-danger: #ef4444;
+  --sk-amber: #e8a33d;
+  --sk-amber-light: #fbbf24;
+  --sk-purple: #a78bfa;
+  --sk-track: rgba(255, 255, 255, .08);
+
+  /* —— 刻度（全局唯一，域不可覆盖）—— */
+  --sk-r-xs: 2px;
+  --sk-r-sm: 3px;
+  --sk-r-md: 4px;
+  --sk-r-lg: 6px;
+  --sk-r-xl: 8px;
+  --sk-sp-1: 4px;
+  --sk-sp-2: 8px;
+  --sk-sp-3: 12px;
+  --sk-sp-4: 16px;
+  --sk-fs-xs: 10px;
+  --sk-fs-sm: 11px;
+  --sk-fs-md: 12.5px;
+  --sk-fs-lg: 15px;
+  --sk-btn-h: 24px;
+
+  /* —— 域可覆盖项默认值（profile 覆写）—— */
+  --sk-row-h: 32px;
+
+  /* —— 动效与阴影 —— */
+  --sk-ease: cubic-bezier(.4, 0, .2, 1);
+  --sk-dur: 150ms;
+  --sk-dur-fast: 100ms;
+  --sk-shadow-sm: 0 1px 2px rgba(0, 0, 0, .42);
+  --sk-shadow: 0 6px 20px rgba(0, 0, 0, .46);
+  --sk-shadow-lg: 0 22px 60px rgba(0, 0, 0, .62);
+  --sk-scrollbar-thumb: rgba(255, 255, 255, .13);
+  --sk-scrollbar-thumb-hover: rgba(255, 255, 255, .24);
+
+  /* —— SGLV 兼容别名（SGLV / PTW / 侧滑栏零改动继续吃旧变量）—— */
+  --sglv-bg: var(--sk-bg);
+  --sglv-bg-card: var(--sk-bg-card);
+  --sglv-text: var(--sk-text);
+  --sglv-text-secondary: var(--sk-text-2);
+  --sglv-text-muted: var(--sk-text-3);
+  --sglv-accent: var(--sk-accent);
+  --sglv-accent-soft: var(--sk-accent-soft);
+  --sglv-accent-strong: var(--sk-accent-strong);
+  --sglv-border: var(--sk-border);
+  --sglv-border-subtle: var(--sk-border-subtle);
+  --sglv-border-strong: var(--sk-border-strong);
+  --sglv-surface-1: var(--sk-surface-1);
+  --sglv-surface-2: var(--sk-surface-2);
+  --sglv-surface-3: var(--sk-surface-3);
+  --sglv-surface-deep: var(--sk-surface-deep);
+  --sglv-surface-elevated: var(--sk-surface-elevated);
+  --sglv-success: var(--sk-success);
+  --sglv-danger: var(--sk-danger);
+  --sglv-amber: var(--sk-amber);
+  --sglv-amber-light: var(--sk-amber-light);
+  --sglv-purple: var(--sk-purple);
+  --sglv-track: var(--sk-track);
+  --sglv-shadow-sm: var(--sk-shadow-sm);
+  --sglv-shadow: var(--sk-shadow);
+  --sglv-shadow-lg: var(--sk-shadow-lg);
+  --sglv-scrollbar-thumb: var(--sk-scrollbar-thumb);
+  --sglv-scrollbar-thumb-hover: var(--sk-scrollbar-thumb-hover);
+  --sglv-r-xs: var(--sk-r-xs);
+  --sglv-r-sm: var(--sk-r-sm);
+  --sglv-r-md: var(--sk-r-md);
+  --sglv-r-lg: var(--sk-r-lg);
+  --sglv-r-xl: var(--sk-r-xl);
+  --sglv-sp-1: var(--sk-sp-1);
+  --sglv-sp-2: var(--sk-sp-2);
+  --sglv-sp-3: var(--sk-sp-3);
+  --sglv-sp-4: var(--sk-sp-4);
+  --sglv-fs-xs: var(--sk-fs-xs);
+  --sglv-fs-sm: var(--sk-fs-sm);
+  --sglv-fs-md: var(--sk-fs-md);
+  --sglv-fs-lg: var(--sk-fs-lg);
+  --sglv-ease: var(--sk-ease);
+  --sglv-dur: var(--sk-dur);
+}
+
+/* 亮色主题（沿用 SGLV light 的取值，由 [data-sk-theme=light] 触发） */
+html[data-sk-domain][data-sk-theme="light"] {
+  --sk-bg: rgba(248, 250, 252, .98);
+  --sk-bg-card: rgba(255, 255, 255, .97);
+  --sk-surface-1: rgba(15, 23, 42, .03);
+  --sk-surface-2: rgba(15, 23, 42, .06);
+  --sk-surface-3: rgba(15, 23, 42, .1);
+  --sk-surface-deep: #e8edf3;
+  --sk-surface-elevated: #ffffff;
+  --sk-border: rgba(2, 132, 199, .22);
+  --sk-border-subtle: rgba(2, 132, 199, .13);
+  --sk-border-strong: rgba(2, 132, 199, .36);
+  --sk-text: #1e293b;
+  --sk-text-2: #52647a;
+  --sk-text-3: #7c8ba1;
+  --sk-accent: #0284c7;
+  --sk-success: #16a34a;
+  --sk-danger: #dc2626;
+  --sk-amber: #d97706;
+  --sk-amber-light: #d97706;
+  --sk-purple: #7c3aed;
+  --sk-track: rgba(15, 23, 42, .1);
+  --sk-shadow-sm: 0 1px 3px rgba(15, 23, 42, .08);
+  --sk-shadow: 0 8px 32px rgba(15, 23, 42, .16);
+  --sk-shadow-lg: 0 18px 60px rgba(15, 23, 42, .2);
+  --sk-scrollbar-thumb: rgba(15, 23, 42, .18);
+  --sk-scrollbar-thumb-hover: rgba(15, 23, 42, .32);
+}

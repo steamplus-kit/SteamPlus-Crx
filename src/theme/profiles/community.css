@@ -1,0 +1,10 @@
+/* domain: community — 对齐全站 #1b2838，描边略强；卡片网格多，行高 34px */
+html[data-sk-domain="community"] {
+  --sk-accent: #66c0f4;
+  --sk-accent-soft: rgba(102, 192, 244, .16);
+  --sk-accent-strong: rgba(102, 192, 244, .26);
+  --sk-surface-deep: #1b2838;
+  --sk-border: rgba(255, 255, 255, .105);
+  --sk-border-strong: rgba(255, 255, 255, .2);
+  --sk-row-h: 34px;
+}

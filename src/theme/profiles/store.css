@@ -1,0 +1,10 @@
+/* domain: store — SGLV 基线原样（商店 / 详情 / 愿望单 / 购物车 / 账户 / 激活 / 点数 / 日历 / 回顾）
+ * 只允许覆盖 accent / surface / border / row-h；圆角刻度全局唯一。 */
+html[data-sk-domain="store"] {
+  --sk-accent: #66c0f4;
+  --sk-accent-soft: rgba(102, 192, 244, .16);
+  --sk-accent-strong: rgba(102, 192, 244, .26);
+  --sk-border: rgba(255, 255, 255, .085);
+  --sk-border-strong: rgba(255, 255, 255, .17);
+  --sk-row-h: 32px;
+}

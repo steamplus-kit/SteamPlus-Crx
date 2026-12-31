@@ -1,0 +1,584 @@
+// 真实 Chrome CDP 端到端验证：HUD 无开关 / FAB Dock 动态显隐与紧凑重排 / reload 四重提示与刷新后源头拦截 / 上游 v4.44.0 与 v1.35.3。
+// 用法：node scripts/verify-browser-cdp.mjs   （可选环境变量 CHROME_PATH 指定 Chrome / Edge 可执行文件路径）
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const EXT_DIR = path.join(ROOT, 'dist/steamkit-crx-2.20.0-debug');
+if (!fs.existsSync(path.join(EXT_DIR, 'manifest.json'))) {
+  execFileSync(process.execPath, [path.join(ROOT, 'build/debug-pack.mjs')], { stdio: 'inherit', cwd: ROOT });
+}
+const SHOTS = process.env.SK_SHOTS_DIR || path.join(process.env.TEMP || ROOT, 'sk-shots-v6');
+fs.mkdirSync(SHOTS, { recursive: true });
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+].filter(Boolean);
+const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
+if (!chromeBin) { console.error('未找到 Chrome/Edge，请通过环境变量 CHROME_PATH 指定可执行文件路径'); process.exit(2); }
+const PORT = 19500 + Math.floor(Math.random() * 400);
+const profile = path.join(process.env.TEMP || ROOT, 'sk-cdp6-prof-' + Date.now());
+const chrome = spawn(chromeBin, [
+  '--headless=new', '--disable-gpu', '--no-sandbox', '--enable-unsafe-extension-debugging',
+  '--window-size=1440,900',
+  '--remote-debugging-port=' + PORT, '--user-data-dir=' + profile, 'about:blank',
+], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws, seq = 0;
+const pending = new Map();
+const consoleLogs = [];
+const results = [];
+function check(name, cond, detail = '') {
+  results.push({ name, ok: !!cond });
+  console.log((cond ? 'PASS' : 'FAIL') + ' | ' + name + (detail ? ' | ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+}
+
+async function send(method, params = {}, sessionId) {
+  const id = ++seq;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
+  });
+}
+async function evalJs(sid, expression, awaitPromise = false) {
+  const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }, sid);
+  if (r.exceptionDetails) throw new Error('Eval exception: ' + JSON.stringify(r.exceptionDetails).slice(0, 500));
+  return r.result ? r.result.value : undefined;
+}
+async function shot(sid, name) {
+  const r = await send('Page.captureScreenshot', { format: 'png' }, sid);
+  const p = path.join(SHOTS, name);
+  fs.writeFileSync(p, Buffer.from(r.data, 'base64'));
+  console.log('  [shot] ' + p);
+}
+
+// 透明/渐变 SVG 占位图，让模拟页面的封面与头像不裂图、视觉接近真实 Steam
+const IMG_SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="184" height="86" viewBox="0 0 184 86"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a475e"/><stop offset="1" stop-color="#66c0f4" stop-opacity="0.55"/></linearGradient></defs><rect width="184" height="86" rx="6" fill="url(#g)"/><circle cx="38" cy="43" r="20" fill="#1b2838" opacity=".55"/><rect x="68" y="28" width="90" height="10" rx="5" fill="#dbeafe" opacity=".7"/><rect x="68" y="46" width="60" height="8" rx="4" fill="#8ab4c8" opacity=".6"/></svg>').toString('base64');
+
+const baseCss = `
+  body { background: #1b2838; color: #c7d5e0; font-family: "Motiva Sans", Arial, sans-serif; margin: 0; }
+  #global_header { height: 88px; background: linear-gradient(#171a21, #1b2838); border-bottom: 1px solid #2a475e; padding: 0 40px; box-sizing: border-box; }
+  .gh-inner { display: flex; align-items: center; height: 88px; gap: 28px; font-size: 14px; color: #b8b6b4; font-weight: 600; }
+  .gh-logo { font-size: 20px; color: #fff; letter-spacing: 1px; }
+  .gh-logo span { color: #66c0f4; }
+  #responsive_page_template_content { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+  .profile_header { background: rgba(0,0,0,.22); border-radius: 6px; padding: 18px 24px; margin-bottom: 20px; display: flex; gap: 18px; align-items: center; }
+  .ph-avatar { width: 76px; height: 76px; border-radius: 6px; background: linear-gradient(135deg,#2a475e,#66c0f4); display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff; font-weight:800; }
+  .activity_layout { display: flex; gap: 22px; align-items: flex-start; }
+  #blotter_page { flex: 1; min-width: 0; }
+  .blotter { background: rgba(0,0,0,.18); border-radius: 6px; margin-bottom: 14px; padding: 16px 18px; }
+  .blotter_header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; color: #66c0f4; font-weight: 600; font-size: 13px; }
+  .blotter_badge { width: 30px; height: 30px; border-radius: 50%; background: #2a475e; display:inline-block; }
+  #friendactivity_right_column { width: 290px; flex: none; background: rgba(0,0,0,.2); border-radius: 6px; padding: 14px; }
+  .rc-title { font-size: 13px; font-weight: 700; color: #dbeafe; margin-bottom: 10px; }
+  .friend_row { display: flex; align-items: center; gap: 9px; padding: 7px 0; font-size: 12px; color: #9fb4c7; }
+  .fr-dot { width: 8px; height: 8px; border-radius: 50%; background: #a4d007; }
+  .profile_badges_header { background: rgba(0,0,0,.25); padding: 20px 24px; border-radius: 6px; margin-bottom: 18px; }
+  .badge_row { position: relative; background: rgba(0,0,0,.22); border-radius: 6px; margin-bottom: 14px; padding: 16px; min-height: 110px; border: 1px solid rgba(102,192,244,.12); }
+  .badge_row_overlay { position: absolute; inset: 0; display: none; }
+  .badge_row_info { margin-bottom: 10px; }
+  .badge_row_info_title { font-size: 15px; font-weight: 700; color: #fff; }
+  .badge_row_info_links a { color: #66c0f4; font-size: 12px; margin-right: 12px; text-decoration: none; }
+  .badge_row_cards_list { display: flex; gap: 12px; margin-top: 10px; }
+  .badge_row_card { width: 110px; height: 62px; border-radius: 5px; background: linear-gradient(135deg,#2a475e,#1b2838); border: 1px solid rgba(102,192,244,.25); display:flex; align-items:center; justify-content:center; font-size:11px; color:#bfe3f7; }
+  .badge_row_card_unowned { opacity: .38; }
+`;
+
+function activityHtml() {
+  const cards = Array.from({ length: 6 }, (_, i) => `
+    <div class="blotter" id="blotter_${i}">
+      <div class="blotter_header"><span class="blotter_badge"></span><span>好友${i + 1} 正在玩 <strong style="color:#fff">Cyber Odyssey ${2077 + i}</strong> · ${2 + i} 小时</span></div>
+      <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${1091500 + i}/header.jpg" style="width:100%;max-width:368px;border-radius:4px;display:block" />
+      <div style="margin-top:10px;font-size:12px;color:#8b9eb0">精彩瞬间与游戏评测动态展示区域 ${i + 1}</div>
+    </div>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>好友动态 - Steam 社区</title><style>${baseCss}</style></head><body>
+    <header id="global_header"><div class="gh-inner"><div class="gh-logo">STEAM<span>KIT</span></div><span>商店</span><span>社区</span><span style="color:#fff">您与好友</span><span>聊天</span><span>支持</span></div></header>
+    <div id="responsive_page_template_content">
+      <div class="profile_header"><div class="ph-avatar">H</div><div><div style="font-size:20px;font-weight:700;color:#fff">Healer007</div><div style="font-size:12px;color:#8f98a0;margin-top:4px">等级 42 · 好友动态（模拟 Steam 社区环境用于离线确定性验证）</div></div></div>
+      <div class="activity_layout">
+        <div id="blotter_page"><div id="blotter_content">${cards}</div></div>
+        <div id="friendactivity_right_column"><div class="rc-title">好友列表</div>
+          ${Array.from({ length: 9 }, (_, i) => `<div class="friend_row"><span class="fr-dot"></span>好友 ${i + 1} - 游戏中</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </body></html>`;
+}
+
+function badgesHtml() {
+  const meta = [
+    { app: 730, name: 'Counter-Strike 2 集换式卡牌徽章' },
+    { app: 440, name: 'Team Fortress 2 集换式卡牌徽章' },
+    { app: 570, name: 'Dota 2 集换式卡牌徽章' },
+  ];
+  const rows = meta.map((m, i) => `
+    <div class="badge_row" id="badge_row_${m.app}">
+      <a class="badge_row_overlay" href="https://steamcommunity.com/id/healer007/gamecards/${m.app}/"></a>
+      <div class="badge_info_image" style="float:left;width:58px;height:58px;margin-right:14px"><img src="https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/${m.app}/badge.png" style="width:58px;height:58px;border-radius:50%" /></div>
+      <div class="badge_row_info">
+        <div class="badge_title">${m.name}  查看详情</div>
+        <div class="badge_row_info_links"><a href="https://steamcommunity.com/id/healer007/gamecards/${m.app}/">集换式卡牌</a><span style="color:#8f98a0;font-size:12px">等级 ${3 + i} · 已收集 4/5 张卡牌</span></div>
+      </div>
+      <div class="badge_row_cards_list" style="clear:both;padding-top:10px">
+        ${Array.from({ length: 5 }, (_, j) => `<div class="badge_row_card ${j > 2 ? 'badge_row_card_unowned' : ''}">卡牌 ${j + 1}</div>`).join('')}
+      </div>
+    </div>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>徽章 - Steam 社区</title><style>${baseCss}</style></head><body>
+    <header id="global_header"><div class="gh-inner"><div class="gh-logo">STEAM<span>KIT</span></div><span>商店</span><span>社区</span><span style="color:#fff">徽章</span></div></header>
+    <div id="responsive_page_template_content">
+      <div class="profile_badges_header">
+        <div style="font-size:22px;font-weight:700;color:#fff">Healer007 的徽章</div>
+        <div class="profile_xp_block" style="margin-top:8px;color:#8f98a0;font-size:12px">等级 42 · XP 12,480 · 已收集徽章 86 枚</div>
+      </div>
+      <div id="badges_card_grid">${rows}</div>
+    </div>
+  </body></html>`;
+}
+
+try {
+  let ver;
+  for (let i = 0; i < 50; i++) { try { const r = await fetch('http://127.0.0.1:' + PORT + '/json/version'); ver = await r.json(); break; } catch (_) { await sleep(250); } }
+  ws = new WebSocket(ver.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+
+  ws.addEventListener('message', (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id);
+      m.error ? p.reject(new Error(JSON.stringify(m.error))) : p.resolve(m.result);
+      return;
+    }
+    if (m.method === 'Fetch.requestPaused' && m.sessionId) {
+      const p = m.params;
+      const url = p.request.url;
+      const rt = p.resourceType || '';
+      if (url.startsWith('https://steamcommunity.com/')) {
+        if (rt === 'Document') {
+          const isBadges = new URL(url).pathname.includes('/badges');
+          const html = isBadges ? badgesHtml() : activityHtml();
+          send('Fetch.fulfillRequest', {
+            requestId: p.requestId, responseCode: 200,
+            responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
+            body: Buffer.from(html, 'utf8').toString('base64'),
+          }, m.sessionId).catch(() => {});
+        } else if (rt === 'Image') {
+          send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'image/svg+xml' }], body: IMG_SVG }, m.sessionId).catch(() => {});
+        } else {
+          send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from('{}').toString('base64') }, m.sessionId).catch(() => {});
+        }
+      } else if (url.startsWith('chrome-extension://') || url.startsWith('data:') || url.startsWith('about:')) {
+        send('Fetch.continueRequest', { requestId: p.requestId }, m.sessionId).catch(() => {});
+      } else {
+        send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Aborted' }, m.sessionId).catch(() => {});
+      }
+      return;
+    }
+    if (m.method === 'Runtime.consoleAPICalled') {
+      const args = (m.params.args || []).map((a) => a.value !== undefined ? String(a.value) : (a.description || '')).join(' ');
+      consoleLogs.push(args.slice(0, 300));
+    }
+  });
+
+  const { id: extId } = await send('Extensions.loadUnpacked', { path: EXT_DIR });
+  console.log('Loaded extension id:', extId);
+  await sleep(1800);
+
+  // 业务标签页（好友动态）
+  const biz = await send('Target.createTarget', { url: 'about:blank' });
+  const bizId = biz.targetId;
+  const bizSid = (await send('Target.attachToTarget', { targetId: bizId, flatten: true })).sessionId;
+  await send('Page.enable', {}, bizSid);
+  await send('Runtime.enable', {}, bizSid);
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, bizSid);
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: 'window.__SK_TEST_ERRS__=[];window.addEventListener("error",function(e){if(e&&e.message)window.__SK_TEST_ERRS__.push(String(e.message).slice(0,240));});window.addEventListener("unhandledrejection",function(e){window.__SK_TEST_ERRS__.push("rej:"+String(e.reason).slice(0,200));});',
+  }, bizSid);
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, bizSid);
+
+  // 设置页标签页（用于真实点击开关，不启用 Fetch 拦截）
+  const st = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/settings.html' });
+  const stId = st.targetId;
+  const stSid = (await send('Target.attachToTarget', { targetId: stId, flatten: true })).sessionId;
+  await send('Page.enable', {}, stSid);
+  await send('Runtime.enable', {}, stSid);
+  await send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 920, deviceScaleFactor: 1, mobile: false }, stSid);
+  await sleep(2200);
+
+  async function toggleViaSettings(fid, expectValue) {
+    const r = await evalJs(stSid, `(async () => {
+      const tabBtns = [...document.querySelectorAll('#tabs .tab')];
+      if (tabBtns[0]) tabBtns[0].click();
+      await new Promise(r => setTimeout(r, 150));
+      const inp = document.getElementById('searchMod');
+      if (inp) { inp.value = ${JSON.stringify(fid)}; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+      await new Promise(r => setTimeout(r, 300));
+      let row = document.querySelector('[data-id="' + ${JSON.stringify(fid)} + '"]');
+      if (!row) {
+        // 兜底：展开所有折叠手风琴头再查一次
+        document.querySelectorAll('.mod-head, .acc-head, [class*="head"]').forEach(h => {
+          if (h.querySelector('input') && !h.classList.contains('mod-head-rich')) return;
+        });
+        const heads = [...document.querySelectorAll('.mod-head')];
+        heads.forEach(h => { const b = h.parentElement && h.parentElement.querySelector('.mod-body'); if (b && (b.hidden || getComputedStyle(b).display === 'none')) h.click(); });
+        await new Promise(r => setTimeout(r, 250));
+        row = document.querySelector('[data-id="' + ${JSON.stringify(fid)} + '"]');
+      }
+      if (!row) return { err: 'ROW_NOT_FOUND' };
+      const cb = row.querySelector('input[type="checkbox"]');
+      if (!cb) return { err: 'CB_NOT_FOUND' };
+      const before = cb.checked;
+      if (${expectValue === undefined ? 'true' : 'false'} ? (before !== ${expectValue === undefined ? 'true' : 'false'}) : true) cb.click();
+      await new Promise(r => setTimeout(r, 350));
+      const rowAfter = document.querySelector('[data-id="' + ${JSON.stringify(fid)} + '"]') || row;
+      const cbAfter = rowAfter.querySelector('input[type="checkbox"]') || cb;
+      return { before, after: cbAfter.checked, rowCls: rowAfter.className, stText: (rowAfter.querySelector('.status') || {}).textContent || '' };
+    })()`, true);
+    console.log('  [settings toggle] ' + fid + ' => ' + JSON.stringify(r));
+    return r;
+  }
+
+  // ================= 场景 1：好友动态初始加载与 HUD 无开关 =================
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.navigate', { url: 'https://steamcommunity.com/id/healer007/home' }, bizSid);
+  // 轮询等待上游 FAB 出现（最多 12 秒）
+  let fabReady = false;
+  for (let i = 0; i < 48; i++) {
+    await sleep(250);
+    try {
+      fabReady = await evalJs(bizSid, "!!document.getElementById('sf-waterfall-btn') && !!document.getElementById('sk-hud')");
+      if (fabReady) break;
+    } catch (_) {}
+  }
+  await sleep(3200); // 等 2 秒兜底定时器 + Dock 稳定
+
+  const snapExpr = `(() => {
+    const ids = ['sf-social-btn','sf-waterfall-btn','sf-library-btn','sf-layout-btn','sf-bulk-like-btn','sf-top-btn','sf-ssc-edge'];
+    const fabs = {};
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (!el) { fabs[id] = { exists: false }; continue; }
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      fabs[id] = { exists: true, display: cs.display, vis: cs.visibility, pos: cs.position, left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) };
+    }
+    const hud = document.getElementById('sk-hud');
+    const sr = hud && hud.shadowRoot;
+    const pill = sr && sr.querySelector('.pill, #sk-hud-pill');
+    const pr = pill ? pill.getBoundingClientRect() : null;
+    return {
+      url: location.href,
+      chains: document.documentElement.getAttribute('data-sk-chains'),
+      flagsLs: (() => { try { return JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || null; } catch(e) { return null; } })(),
+      filterBar: !!document.getElementById('sf-filter-bar'),
+      hudExists: !!hud,
+      hudSwCount: sr ? sr.querySelectorAll('.sw').length : -1,
+      hudInputCount: sr ? sr.querySelectorAll('input').length : -1,
+      hudSwitchRole: sr ? sr.querySelectorAll('[role="switch"]').length : -1,
+      hudPillText: pill ? pill.textContent.trim() : null,
+      hudPillRect: pr ? { top: Math.round(pr.top), bottom: Math.round(pr.bottom), left: Math.round(pr.left) } : null,
+      toastVisible: (() => { const t = document.getElementById('sk-reload-toast'); if (!t || !t.shadowRoot) return !!t; const w = t.shadowRoot.querySelector('.wrap'); return w ? !w.hidden : t.textContent.length > 0; })(),
+      errs: (window.__SK_TEST_ERRS__ || []).slice(0, 8),
+      fabs,
+    };
+  })()`;
+
+  const s1 = await evalJs(bizSid, snapExpr);
+  console.log('\n--- S1 初始快照 ---\n' + JSON.stringify(s1, null, 2));
+  check('S1.好友动态上游链已注入', s1.chains && s1.chains.includes('activity'), s1.chains);
+  check('S1.上游 FAB 元素已生成', ['sf-social-btn','sf-waterfall-btn','sf-library-btn','sf-layout-btn','sf-bulk-like-btn'].every(k => s1.fabs[k].exists));
+  check('S1.HUD 已挂载且无任何开关(.sw/input/role=switch 均为 0)', s1.hudExists && s1.hudSwCount === 0 && s1.hudInputCount === 0 && s1.hudSwitchRole === 0, { sw: s1.hudSwCount, input: s1.hudInputCount, role: s1.hudSwitchRole });
+  check('S1.初始页无刷新提示', !s1.toastVisible);
+  await shot(bizSid, 'v6-01-activity-initial.png');
+
+  // ================= 场景 2：设置页点击关闭 activity.filter（reload 型） =================
+  await toggleViaSettings('activity.filter', false);
+  await send('Target.activateTarget', { targetId: bizId });
+  await sleep(1200);
+  // 展开 HUD 面板查看待刷新行
+  await evalJs(bizSid, `(() => { const sr = document.getElementById('sk-hud').shadowRoot; const pill = sr.querySelector('.pill, #sk-hud-pill'); if (pill) pill.click(); })()`);
+  await sleep(500);
+
+  const s2 = await evalJs(bizSid, `(() => {
+    const sr = document.getElementById('sk-hud').shadowRoot;
+    const row = sr.querySelector('[data-id="activity.filter"]');
+    const pr = sr.querySelector('.pill, #sk-hud-pill').getBoundingClientRect();
+    const sub = sr.querySelector('.sub, [class*="sub"]');
+    const visFabs = [...document.querySelectorAll('#sf-social-btn,#sf-waterfall-btn,#sf-library-btn,#sf-layout-btn,#sf-bulk-like-btn,#sf-top-btn')]
+      .filter(el => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05; })
+      .map(el => { const r = el.getBoundingClientRect(); return { id: el.id, top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), right: Math.round(r.right) }; })
+      .sort((a, b) => a.top - b.top);
+    const t = document.getElementById('sk-reload-toast');
+    const toastTxt = t ? (t.shadowRoot ? t.shadowRoot.textContent : t.textContent).replace(/\\s+/g, ' ').trim() : '';
+    return {
+      flagLs: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.filter'],
+      dispWf: getComputedStyle(document.getElementById('sf-waterfall-btn')).display,
+      dispLayout: getComputedStyle(document.getElementById('sf-layout-btn')).display,
+      dispBulk: getComputedStyle(document.getElementById('sf-bulk-like-btn')).display,
+      rowState: row ? row.dataset.state : null,
+      rowText: row ? row.textContent.replace(/\\s+/g, ' ').trim() : null,
+      rowHasSw: row ? row.querySelectorAll('.sw').length : -1,
+      subText: sub ? sub.textContent.trim() : null,
+      hudSwCount: sr.querySelectorAll('.sw').length,
+      toastTxt,
+      visFabs,
+      pillBottom: Math.round(pr.bottom), pillTop: Math.round(pr.top),
+    };
+  })()`);
+  console.log('\n--- S2 关闭 activity.filter 快照 ---\n' + JSON.stringify(s2, null, 2));
+
+  // 查后台角标
+  let badgeInfo = null;
+  try {
+    badgeInfo = await evalJs(stSid, 'new Promise(function(resolve){chrome.tabs.query({},function(tabs){var t=tabs.find(function(x){return x.url && x.url.indexOf("/id/healer007/home")!==-1;});if(!t){resolve({err:"no-biz-tab"});return;}chrome.action.getBadgeText({tabId:t.id},function(txt){chrome.action.getBadgeBackgroundColor({tabId:t.id},function(bg){resolve({txt:String(txt),bg:bg,numericTabId:t.id});});});});})', true);
+  } catch (e) { badgeInfo = { err: e.message }; }
+  console.log('  [action badge]', JSON.stringify(badgeInfo));
+
+  check('S2.设置页开关真实写入存储 (__sk_flags=false)', s2.flagLs === false);
+  check('S2.实时隐藏关联 FAB（瀑布流/布局/批量点赞 display=none）', s2.dispWf === 'none' && s2.dispLayout === 'none' && s2.dispBulk === 'none', { wf: s2.dispWf, layout: s2.dispLayout, bulk: s2.dispBulk });
+  check('S2.剩余可见 FAB 紧凑重排（无重叠、贴 HUD 上方）', (() => {
+    if (s2.visFabs.length < 2) return false;
+    for (let i = 1; i < s2.visFabs.length; i++) {
+      const gap = s2.visFabs[i].top - s2.visFabs[i - 1].bottom;
+      if (Math.abs(gap - 10) > 2) return false; // 间距应为 10px
+    }
+    // 最上方 FAB 与 HUD 胶囊之间紧凑衔接（HUD 胶囊在最底部，或 HUD 在最底部 FAB 下方）
+    const minTop = Math.min(...s2.visFabs.map(f => f.top));
+    const maxBottom = Math.max(...s2.visFabs.map(f => f.bottom));
+    const overlapHud = s2.visFabs.some(f => f.top < s2.pillBottom - 2 && f.bottom > s2.pillTop + 2);
+    return !overlapHud && minTop > 0 && maxBottom <= 900;
+  })(), { visFabs: s2.visFabs, pillTop: s2.pillTop, pillBottom: s2.pillBottom });
+  check('S2.HUD 行标记 pending 且仍无开关', s2.rowState === 'pending' && s2.rowHasSw === 0 && s2.hudSwCount === 0, { state: s2.rowState, text: s2.rowText, sub: s2.subText });
+  check('S2.页内弹出刷新提示 Toast 且含「立即刷新」按钮', s2.toastTxt.includes('刷新') && /立即刷新/.test(s2.toastTxt), s2.toastTxt.slice(0, 180));
+  check('S2.工具栏角标变琥珀色 #d97706', badgeInfo && (Array.isArray(badgeInfo.bg) ? (badgeInfo.bg[0] === 217 && badgeInfo.bg[1] === 119 && badgeInfo.bg[2] === 6) : /d97706/i.test(JSON.stringify(badgeInfo))), JSON.stringify(badgeInfo));
+  await shot(bizSid, 'v6-02-activity-pending-toast-hud.png');
+
+  // ================= 场景 3：点击页内 Toast「立即刷新页面」验证刷新后彻底生效 =================
+  await evalJs(bizSid, `(() => {
+    const t = document.getElementById('sk-reload-toast');
+    const root = (t && t.shadowRoot) ? t.shadowRoot : t;
+    if (!root) return false; const btns = [...root.querySelectorAll('button')];
+    const target = btns.find(b => b.textContent.includes('立即刷新')) || btns[btns.length - 1];
+    if (target) target.click();
+    return !!target;
+  })()`);
+  // 等待页面真实刷新并重新初始化
+  await sleep(2500);
+  let s3 = null;
+  for (let i = 0; i < 40; i++) {
+    await sleep(300);
+    try {
+      const ok = await evalJs(bizSid, "document.readyState !== 'loading' && !!document.getElementById('sk-hud') && !!document.getElementById('sf-social-btn')");
+      if (ok) { s3 = true; break; }
+    } catch (_) {}
+  }
+  await sleep(3500); // 等 2 秒兜底定时器跑完，验证它们被 boot 守卫拦截
+
+  const s3Res = await evalJs(bizSid, `(() => {
+    const sr = document.getElementById('sk-hud') && document.getElementById('sk-hud').shadowRoot;
+    const t = document.getElementById('sk-reload-toast');
+    const tw = t ? (t.shadowRoot ? t.shadowRoot.querySelector('.wrap') : null) : null;
+    const toastHidden = !t || (tw ? tw.hidden : false);
+    const visFabs = [...document.querySelectorAll('#sf-social-btn,#sf-waterfall-btn,#sf-library-btn,#sf-layout-btn,#sf-bulk-like-btn')]
+      .filter(el => getComputedStyle(el).display !== 'none').map(el => { const r = el.getBoundingClientRect(); return { id: el.id, top: Math.round(r.top), bottom: Math.round(r.bottom) }; }).sort((a, b) => a.top - b.top);
+    return {
+      flagLs: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.filter'],
+      inDom: {
+        filterBar: !!document.getElementById('sf-filter-bar'),
+        wf: !!document.getElementById('sf-waterfall-btn'),
+        layout: !!document.getElementById('sf-layout-btn'),
+        bulk: !!document.getElementById('sf-bulk-like-btn'),
+        social: !!document.getElementById('sf-social-btn'),
+        library: !!document.getElementById('sf-library-btn'),
+      },
+      toastHidden,
+      subText: sr ? (sr.querySelector('.sub') || {}).textContent || '' : '',
+      errs: (window.__SK_TEST_ERRS__ || []).slice(0, 8),
+      visFabs,
+      hudSwCount: sr ? sr.querySelectorAll('.sw').length : -1,
+    };
+  })()`);
+  console.log('\n--- S3 刷新后快照 ---\n' + JSON.stringify(s3Res, null, 2));
+  check('S3.刷新后 pending 清零、页内提示消失', s3Res.toastHidden && !s3Res.subText.includes('待刷新'), s3Res.subText);
+  check('S3.刷新后从 DOM 源头不再创建 filter 相关 FAB 与筛选条（真按需加载）',
+    !s3Res.inDom.filterBar && !s3Res.inDom.wf && !s3Res.inDom.layout && !s3Res.inDom.bulk, s3Res.inDom);
+  check('S3.未关闭的 social / library 按钮保留且紧凑重排',
+    s3Res.inDom.social && s3Res.inDom.library && s3Res.visFabs.length >= 2 && Math.abs((s3Res.visFabs[1].top - s3Res.visFabs[0].bottom) - 10) <= 2, s3Res.visFabs);
+  check('S3.刷新后无致命脚本异常', (s3Res.errs || []).length === 0, s3Res.errs);
+  await shot(bizSid, 'v6-03-activity-after-reload-clean.png');
+
+  // ================= 场景 4：live 功能点 activity.hover 免刷新即时显隐对照 =================
+  await toggleViaSettings('activity.hover', false);
+  await send('Target.activateTarget', { targetId: bizId });
+  await sleep(1000);
+  const s4Off = await evalJs(bizSid, `(() => {
+    const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch (_) { return []; } }).join('\\n');
+    const t = document.getElementById('sk-reload-toast');
+    const tw = t && t.shadowRoot ? t.shadowRoot.querySelector('.wrap') : null;
+    const toastShown = t && (tw ? !tw.hidden : false);
+    return { flag: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.hover'], cssHidden: rules.includes('.sf-userinfo-popup') && rules.includes('none'), toastShown };
+  })()`);
+  console.log('  [S4 live off]', JSON.stringify(s4Off));
+  check('S4.live 功能点关闭即时生效且不弹刷新提示', s4Off.flag === false && s4Off.cssHidden && !s4Off.toastShown, s4Off);
+  await toggleViaSettings('activity.hover', true); // 恢复开启
+
+  // ================= 场景 5：徽章页上游 v1.35.3 同步 + badges.price(live) / badges.grid(reload) =================
+  await send('Target.activateTarget', { targetId: bizId });
+  consoleLogs.length = 0;
+  await send('Page.navigate', { url: 'https://steamcommunity.com/id/healer007/badges/' }, bizSid);
+  let bReady = false;
+  for (let i = 0; i < 50; i++) {
+    await sleep(250);
+    try { bReady = await evalJs(bizSid, "!!document.getElementById('sbc-root')"); if (bReady) break; } catch (_) {}
+  }
+  await sleep(1800);
+  const b1 = await evalJs(bizSid, `(() => {
+    const root = document.getElementById('sbc-root');
+    const priceEls = [...document.querySelectorAll('.sbc-card-tile-price, .sbc-detail-card-price, .sbc-ap-price-value, .sbc-detail-card-list-prices')];
+    return {
+      hasSbcRoot: !!root,
+      sbcChildren: root ? root.querySelectorAll('*').length : 0,
+      priceNodes: priceEls.length,
+      nativeRows: document.querySelectorAll('.badge_row').length,
+      errs: (window.__SK_TEST_ERRS__ || []).slice(0, 8),
+    };
+  })()`);
+  const sbcLogs = consoleLogs.filter(l => l.includes('SBC') || l.includes('1.35.3')).slice(0, 5);
+  console.log('\n--- B1 徽章初始快照 ---\n' + JSON.stringify(b1, null, 2) + '\nSBC logs: ' + JSON.stringify(sbcLogs));
+  check('B1.徽章卡片视图 v1.35.3 真实加载渲染 (#sbc-root)', b1.hasSbcRoot, { children: b1.sbcChildren, logs: sbcLogs });
+  check('B1.控制台出现 v1.35.3 启动日志', sbcLogs.some(l => l.includes('1.35.3')), sbcLogs);
+  await shot(bizSid, 'v6-04-badges-v1353-cardview.png');
+  const bToastAvoid = await evalJs(bizSid, `(() => {
+    const hud = document.getElementById('sk-hud');
+    const pill = hud && hud.shadowRoot ? hud.shadowRoot.querySelector('.pill') : null;
+    const toast = document.querySelector('.sbc-toast');
+    if (!hud || !pill) return { ok: false, reason: 'no hud' };
+    const hr = pill.getBoundingClientRect();
+    if (!toast) return { ok: true, note: 'sbc-toast not present (auto-dismissed)' };
+    const tr = toast.getBoundingClientRect();
+    return { ok: tr.right <= hr.left + 2 || tr.bottom <= hr.top, trRight: Math.round(tr.right), trBottom: Math.round(tr.bottom), hudLeft: Math.round(hr.left), hudTop: Math.round(hr.top) };
+  })()`);
+  check('B1.徽章 Toast 提示不遮挡右下角 HUD 胶囊', bToastAvoid.ok, bToastAvoid);
+
+  // 关闭 badges.price (live)
+  await toggleViaSettings('badges.price', false);
+  await send('Target.activateTarget', { targetId: bizId });
+  await sleep(1000);
+  const b2 = await evalJs(bizSid, `(() => {
+    const els = [...document.querySelectorAll('.sbc-card-tile-price, .sbc-detail-card-price, .sbc-ap-price-value, .sbc-detail-card-list-prices')];
+    const allHidden = els.length > 0 && els.every(e => getComputedStyle(e).display === 'none');
+    const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch (_) { return []; } }).join('\\n');
+    const cssHas = rules.includes('.sbc-card-tile-price');
+    const t = document.getElementById('sk-reload-toast');
+    const tw = t && t.shadowRoot ? t.shadowRoot.querySelector('.wrap') : null;
+    return { n: els.length, allHidden, cssHas, toastShown: !!(t && (tw ? !tw.hidden : false)) };
+  })()`);
+  console.log('  [B2 badges.price off]', JSON.stringify(b2));
+  check('B2.badges.price (live) 关闭即时隐藏价格样式且无刷新提示', b2.cssHas && !b2.toastShown && (b2.n === 0 || b2.allHidden), b2);
+  await toggleViaSettings('badges.price', true); // 恢复价格开关，单独验证 badges.grid
+
+  // 关闭 badges.grid (reload)
+  await toggleViaSettings('badges.grid', false);
+  await send('Target.activateTarget', { targetId: bizId });
+  await sleep(1100);
+  const b3 = await evalJs(bizSid, `(() => {
+    const t = document.getElementById('sk-reload-toast');
+    const tw = t && t.shadowRoot ? t.shadowRoot.querySelector('.wrap') : null;
+    return { toastShown: !!(t && (tw ? !tw.hidden : false)), stillCard: !!document.getElementById('sbc-root') };
+  })()`);
+  console.log('  [B3 badges.grid pending]', JSON.stringify(b3));
+  check('B3.badges.grid 关闭触发待刷新提示且刷新前保持现状', b3.toastShown && b3.stillCard, b3);
+  await shot(bizSid, 'v6-05-badges-grid-pending.png');
+
+  await send('Page.reload', {}, bizSid);
+  await sleep(5000);
+  const b4 = await evalJs(bizSid, `(() => {
+    const t = document.getElementById('sk-reload-toast');
+    const tw = t && t.shadowRoot ? t.shadowRoot.querySelector('.wrap') : null;
+    return {
+      hasSbcRoot: !!document.getElementById('sbc-root'),
+      nativeRows: document.querySelectorAll('.badge_row').length,
+      firstRowDisplay: document.querySelector('.badge_row') ? getComputedStyle(document.querySelector('.badge_row')).display : null,
+      toastShown: !!(t && (tw ? !tw.hidden : false)),
+      errs: (window.__SK_TEST_ERRS__ || []).slice(0, 8),
+    };
+  })()`);
+  console.log('  [B4 badges reloaded]', JSON.stringify(b4));
+  check('B4.刷新后跳过卡片视图主脚本、恢复 Steam 原生徽章列表', !b4.hasSbcRoot && b4.nativeRows === 3 && b4.firstRowDisplay !== 'none' && !b4.toastShown, b4);
+  await shot(bizSid, 'v6-06-badges-native-after-reload.png');
+
+  // ================= 场景 6：设置页 pending 横幅与「需刷新」标签展示 =================
+  // 切回好友动态业务页（把 badges.grid 恢复 true 制造或消除 pending），并让好友动态页有 activity.filter 从基线 false 改为 true 的 pending
+  await send('Target.activateTarget', { targetId: bizId });
+  await send('Page.navigate', { url: 'https://steamcommunity.com/id/healer007/home' }, bizSid);
+  await sleep(6000);
+  // 当前基线：activity.filter=false, badges.grid=false；开启两者 → 两者都进入 pending！
+  await toggleViaSettings('activity.filter', true);
+  await toggleViaSettings('badges.grid', true);
+  // 设置页清空搜索框，切到「当前页面」或保留搜索 activity.filter 以拍到横幅+行
+  await evalJs(stSid, `(() => {
+    const inp = document.getElementById('searchMod');
+    if (inp) { inp.value = 'activity.filter'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    window.scrollTo(0, 0);
+  })()`);
+  await send('Target.activateTarget', { targetId: stId });
+  await sleep(1200);
+  const s6 = await evalJs(stSid, `(() => {
+    const b = document.getElementById('reloadBanner');
+    const row = document.querySelector('[data-id="activity.filter"]');
+    return {
+      bannerExists: !!b,
+      bannerText: b ? b.textContent.replace(/\\s+/g, ' ').trim() : '',
+      hasEffTag: row ? !!row.querySelector('.eff-tag') : false,
+      effTagText: row && row.querySelector('.eff-tag') ? row.querySelector('.eff-tag').textContent : null,
+      pendingStatus: row && row.querySelector('.status.pending') ? row.querySelector('.status.pending').textContent : null,
+    };
+  })()`);
+  console.log('  [S6 settings UI]', JSON.stringify(s6));
+  check('S6.设置页展示琥珀刷新横幅（含「立即刷新当前页」按钮）', s6.bannerExists && s6.bannerText.includes('刷新'), s6.bannerText);
+  check('S6.功能点行显示「需刷新」标签与「待刷新」状态', s6.hasEffTag && s6.pendingStatus, s6);
+  await shot(stSid, 'v6-07-settings-pending-banner.png');
+  const nameSingleLine = await evalJs(stSid, `(() => {
+    const name = document.querySelector('.row.line[data-id="activity.filter"] .name');
+    if (!name) return { ok: false };
+    const b = name.getBoundingClientRect();
+    return { ok: b.height > 0 && b.height < 24 && getComputedStyle(name).whiteSpace === 'nowrap', w: Math.round(b.width), h: Math.round(b.height), ws: getComputedStyle(name).whiteSpace };
+  })()`);
+  check('S6.功能点名称「动态筛选」单行不折行', nameSingleLine.ok, nameSingleLine);
+
+  // 附加：Popup 冒烟检查（在模块内联显示 activity.filter 的「需刷新」与横幅）
+  const pop = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/ui/popup.html' });
+  const popSid = (await send('Target.attachToTarget', { targetId: pop.targetId, flatten: true })).sessionId;
+  await send('Page.enable', {}, popSid);
+  await send('Runtime.enable', {}, popSid);
+  await send('Emulation.setDeviceMetricsOverride', { width: 420, height: 640, deviceScaleFactor: 1, mobile: false }, popSid);
+  await sleep(2000);
+  // 模拟把业务页标记为最近业务 tab：在 popup 里触发一次刷新（popup 有 refreshTabStats 定时调度）
+  const popInfo = await evalJs(popSid, `JSON.stringify({
+    listChildren: document.getElementById('list') ? document.getElementById('list').children.length : -1,
+    curText: (document.getElementById('curPage') || {}).textContent || '',
+    banner: !!document.getElementById('reloadBanner'),
+  })`);
+  console.log('  [popup smoke]', popInfo);
+  const pi = JSON.parse(popInfo);
+  check('POP.弹窗页面正常渲染且无报错', pi.listChildren >= 0);
+  await shot(popSid, 'v6-08-popup-smoke.png');
+  await send('Target.closeTarget', { targetId: pop.targetId });
+
+  // 汇总
+  const failed = results.filter(r => !r.ok);
+  console.log('\n================ SUMMARY ================');
+  console.log('TOTAL: ' + results.length + ' | PASS: ' + (results.length - failed.length) + ' | FAIL: ' + failed.length);
+  if (failed.length) { console.log('FAILED: ' + failed.map(f => f.name).join('; ')); process.exitCode = 1; }
+  console.log('SHOTS DIR: ' + SHOTS);
+} catch (e) {
+  console.error('FATAL', e);
+  process.exitCode = 1;
+} finally {
+  try { ws.close(); } catch (_) {}
+  chrome.kill('SIGKILL');
+}

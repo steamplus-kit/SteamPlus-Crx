@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SteamKit">
+  <title>SteamKit</title>
+  <!-- 产品标识母版（single source of truth）：
+       · 产品页 hero / 顶栏 / favicon 直接内联本文件内容
+       · 扩展 icons/icon{16,48,128}.png 由本文件渲染生成
+       改这里 = 改全部出现位置。 -->
+  <defs>
+    <!-- 主渐变：亮青蓝 → 深空蓝，对角光感。
+         用 objectBoundingBox 让渐变端点精确落在方块对角（左上青、右下深空），
+         浏览器与 sharp/librsvg 渲染一致；改 userSpaceOnUse 会因向量越界导致角部不饱和。 -->
+    <linearGradient id="skBg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset=".3" stop-color="#0ea5e9"/>
+      <stop offset=".75" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <!-- 符号渐变：纯白 → 淡蓝，让管道有体积（沿符号自身包围盒对角） -->
+    <linearGradient id="skSym" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#bae6fd"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <!-- 顶部弧形光泽（竖直，覆盖顶部约 62%） -->
+    <linearGradient id="skShine" x1="0.5" y1="0" x2="0.5" y2="0.625" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 主体圆角方块 -->
+  <rect width="64" height="64" rx="14" fill="url(#skBg)"/>
+
+  <!-- 顶部光泽 -->
+  <rect width="64" height="64" rx="14" fill="url(#skShine)"/>
+
+  <!-- 边框亮线 -->
+  <rect width="63" height="63" x="0.5" y="0.5" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="1"/>
+
+  <!-- 核心符号：正向 S（上碗开口朝右、下碗开口朝左，中段经中线自然过渡）
+       上碗：右上端点 → 越过顶部 → 左端；中段：左端斜向下到右端；下碗：绕底部回左下端点
+       三段在接点处切线均为竖直，因此转折平滑无棱角。 -->
+  <!-- 暗色描边打底：在左上亮青色区域把笔画“托”出来，形成压印般的立体边缘 -->
+  <path d="M41 24.5 C41 13.8, 23 13.8, 23 24.5 C23 31, 41 33, 41 39.5 C41 50.2, 23 50.2, 23 39.5"
+        fill="none" stroke="#062a45" stroke-opacity=".32" stroke-width="8.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41 24.5 C41 13.8, 23 13.8, 23 24.5 C23 31, 41 33, 41 39.5 C41 50.2, 23 50.2, 23 39.5"
+        fill="none" stroke="url(#skSym)" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

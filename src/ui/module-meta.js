@@ -1,0 +1,62 @@
+// 25 个功能模块的视觉元数据：主题色、英文代号、渐变图标座样式。
+// 纯数据与字符串工具，不依赖 DOM / 浏览器 API。
+
+export const MODULE_THEME = {
+  libview:      { c1: '#38bdf8', c2: '#0ea5e9', en: 'Library Analytics' },
+  family:       { c1: '#f472b6', c2: '#ec4899', en: 'Family Library' },
+  wishlist:     { c1: '#a78bfa', c2: '#8b5cf6', en: 'Wishlist Sidebar' },
+  wishlistpage: { c1: '#818cf8', c2: '#6366f1', en: 'Wishlist Enhancer' },
+  tagfilter:    { c1: '#2dd4bf', c2: '#14b8a6', en: 'Tag Filter' },
+  account:      { c1: '#34d399', c2: '#10b981', en: 'Licenses & Spending' },
+  registerkey:  { c1: '#fbbf24', c2: '#f59e0b', en: 'Key Activation' },
+  cart:         { c1: '#fb923c', c2: '#f97316', en: 'Cart Enhanced' },
+  market:       { c1: '#4ade80', c2: '#22c55e', en: 'Market Enhanced' },
+  listings:     { c1: '#22d3ee', c2: '#06b6d4', en: 'Listings Group' },
+  badges:       { c1: '#fcd34d', c2: '#f59e0b', en: 'Badge Card View' },
+  profile:      { c1: '#60a5fa', c2: '#3b82f6', en: 'Profile Beautifier' },
+  friend:       { c1: '#4ade80', c2: '#16a34a', en: 'Friend Manager' },
+  activity:     { c1: '#fb7185', c2: '#e11d48', en: 'Activity Feed' },
+  workshop:     { c1: '#fb923c', c2: '#ea580c', en: 'Workshop Enhanced' },
+  points:       { c1: '#c084fc', c2: '#a855f7', en: 'Points Shop' },
+  calendar:     { c1: '#7dd3fc', c2: '#0284c7', en: 'Personal Calendar' },
+  replay:       { c1: '#fda4af', c2: '#f43f5e', en: 'Replay Dashboard' },
+  review:       { c1: '#eab308', c2: '#ca8a04', en: 'Review Editor' },
+  freelib:      { c1: '#86efac', c2: '#22c55e', en: 'Free Library' },
+  ai:           { c1: '#d8b4fe', c2: '#38bdf8', en: 'Steam AI Agent' },
+  steamdb:      { c1: '#60a5fa', c2: '#2563eb', en: 'SteamDB Enhanced' },
+  nexusmods:    { c1: '#fb923c', c2: '#ea580c', en: 'Nexus Mods' },
+  epic:         { c1: '#a5f3fc', c2: '#0891b2', en: 'Epic Enhanced' },
+  ea:           { c1: '#f87171', c2: '#dc2626', en: 'EA Enhanced' },
+};
+
+export function hexToRgb(hex) {
+  const h = String(hex || '#38bdf8').replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((x) => x + x).join('') : h, 16);
+  if (Number.isNaN(n)) return '56,189,248';
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+}
+
+/** 圆角彩色图标座 CSS（线性渐变底 + 同色微光描边 + 内发光），通过 style 属性设置兼容假 DOM */
+export function iconBoxStyle(moduleId, px = 34) {
+  const t = MODULE_THEME[moduleId] || { c1: '#38bdf8', c2: '#0ea5e9' };
+  const rgb = hexToRgb(t.c1);
+  const radius = Math.max(7, Math.round(px * 0.3));
+  return `width:${px}px;height:${px}px;border-radius:${radius}px;background:linear-gradient(135deg,rgba(${rgb},.24) 0%,rgba(${rgb},.07) 100%);border:1px solid rgba(${rgb},.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px -4px rgba(${rgb},.45);`;
+}
+
+/** 模块 Hero 头部氛围光背景 */
+export function heroGlowStyle(moduleId) {
+  const t = MODULE_THEME[moduleId] || { c1: '#38bdf8', c2: '#0ea5e9' };
+  const r1 = hexToRgb(t.c1), r2 = hexToRgb(t.c2);
+  return `background:radial-gradient(480px 190px at 96% -20%, rgba(${r2},.18) 0%, rgba(${r1},.05) 45%, rgba(20,23,30,0) 75%), linear-gradient(180deg, rgba(24,28,36,.96), rgba(17,20,27,.96));border-color:rgba(${r1},.24);`;
+}
+
+export const GROUP_LABEL_KEY = {
+  游戏库: 'ui.group.library', 市场与商店: 'ui.group.market', 入库与消费: 'ui.group.account',
+  社区与社交: 'ui.group.social', 'AI 助手': 'ui.group.ai', 第三方站点: 'ui.group.thirdparty', 其他: 'ui.group.other',
+};
+
+/** 领域分组名称多语言显示（过滤状态仍用原始中文 group 字段比对，切换语言不影响筛选） */
+export function groupLabel(t, name) {
+  return GROUP_LABEL_KEY[name] ? t(GROUP_LABEL_KEY[name]) : name;
+}

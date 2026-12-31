@@ -1,0 +1,167 @@
+SteamKit CRX
+Copyright (c) 2026 Healer007 / SmallRob
+
+This project is licensed under the MIT License. See LICENSE for the full text.
+
+= Third-party notices ==============================
+
+SteamKit bundles and adapts the following upstream userscripts.
+All bundled modules are distributed under the MIT License;
+the family module (steam-family-analysis) was originally released
+under GPL-3.0 by its author (SmallRob) and is re-licensed under MIT
+for this project as of 2026-12-23.
+
+## libview — 游戏库分析
+   authors : SmallRob
+   license : MIT
+   source  : steam-game-library-viewer
+   upstream: libview v2.58.0 [ext] ../steam-userscripts/steam-game-library-viewer/steam-game-library-viewer.user.js
+
+## family — 家庭库分析
+   authors : SmallRob
+   license : MIT
+   source  : steam-family-analysis
+   upstream: family v2.41.0 [ext] ../steam-userscripts/steam-family-analysis/steam-family-game-analysis.user.js
+
+## wishlist — 愿望单侧栏
+   authors : steam-card-view
+   license : MIT
+   source  : steam-wishlist-exporter/Steam-Wishlist-Sidebar
+   upstream: wishlist v1.18.0 [ext] ../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Sidebar.user.js
+
+## wishlistpage — 愿望单页内增强
+   authors : beerlee
+   license : MIT
+   source  : steam-wishlist-exporter/Steam-Wishlist-Enhancer
+   upstream: wishlistpage v2.10 [userscripts] ../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Enhancer.js
+
+## tagfilter — 标签筛选
+   authors : Jerre Jiang
+   license : MIT
+   source  : steam-tag-filter
+   upstream: tagfilter v1.3.0 [userscripts] ../steam-userscripts/steam-tag-filter/steam-tag-filter.js
+
+## account — 入库与消费
+   authors : SmallFork, SmallRob
+   license : MIT
+   source  : steam-account-history/*
+   upstream: license v2.6.3 [ext] ../steam-userscripts/steam-account-history/Steam-License-Classifier/Steam-License-Classifier.user.js
+   upstream: spending v2.5.3 [ext] ../steam-userscripts/steam-account-history/Steam-Spending-History-Classifier/Steam-Spending-History-Classifier.user.js
+   upstream: refund v0.2.1 [ext] ../steam-userscripts/steam-refund-radar/steam-refund-radar.user.js
+
+## registerkey — 激活增强
+   authors : beerlee
+   license : MIT
+   source  : Steam-Registerkey-Enhancer
+   upstream: registerkey v1.1.3 [userscripts] ../steam-userscripts/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js
+
+## cart — 购物车增强
+   authors : steam-card-view
+   license : MIT
+   source  : steam-cart-enhanced
+   upstream: cart v1.7.0 [ext] ../steam-userscripts/steam-cart-enhanced/steam-cart-enhanced.user.js
+
+## market — 社区市场增强
+   authors : SmallRob
+   license : MIT
+   source  : steam-market-enhancer
+   upstream: market v3.7.3 [ext] ../steam-userscripts/steam-market-enhancer/steam-market-enhancer.user.js
+
+## listings — 挂单聚合
+   authors : RayRoad
+   license : MIT
+   source  : steam-market-listings-group
+   upstream: listings v3.2.7 [ext] ../steam-userscripts/steam-market-listings-group/steam-market-listings-group.user.js
+
+## badges — 徽章卡片视图
+   authors : SmallRob
+   license : MIT
+   source  : steam-badges-card-view
+   upstream: badges v1.35.3 [upstream] ../steam-userscripts/steam-badges-card-view/steam-badges-card-view.user.js
+
+## profile — 个人主页增强
+   authors : SmallRob
+   license : MIT
+   source  : steam-profile-beautifier
+   upstream: profile v1.20.0 [ext] ../steam-userscripts/steam-profile-beautifier/steam-profile-beautifier.user.js
+
+## friend — 好友管理器
+   authors : SmallFork, SmallRob, Antigravity
+   license : MIT
+   source  : steam-friend-manager
+   upstream: friend v1.6.5 [ext] ../steam-userscripts/steam-friend-manager/steam-friend-manager.user.js
+
+## activity — 社区动态美化
+   authors : SmallFork, SmallRob
+   license : MIT
+   source  : steam-activity
+   upstream: activity v4.44.0 [upstream] ../steam-userscripts/steam-activity/steam-activity-modern.user.js
+   upstream: activity-style v1.3.6 [merged] ../steam-userscripts/steam-activity/steam-activity-style/steam-activity-style.user.js
+
+## workshop — 创意工坊增强
+   authors : SmallRob
+   license : MIT
+   source  : steam-workshop-enhancer
+   upstream: workshop v1.8.3 [ext] ../steam-userscripts/steam-workshop-enhancer/steam-workshop-enhancer.user.js
+
+## points — 点数商店增强
+   authors : SmallRob
+   license : MIT
+   source  : steam-points-shop-enhancer
+   upstream: points v2.8.0 [ext] ../steam-userscripts/steam-points-shop-enhancer/steam-points-shop-enhancer.user.js
+
+## calendar — 个人日历
+   authors : steam-card-view
+   license : MIT
+   source  : steam-personal-calendar
+   upstream: calendar v1.14.1 [ext] ../steam-userscripts/steam-personal-calendar/Steam-Personal-Calendar.user.js
+
+## replay — 年度回顾
+   authors : SmallFork, SmallRob
+   license : MIT
+   source  : steam-replay-dashboard
+   upstream: replay v1.5.1 [ext] ../steam-userscripts/steam-replay-dashboard/steam-replay-dashboard.user.js
+
+## review — 评测编辑器
+   authors : SmallFork
+   license : MIT
+   source  : steam-recommend-editor
+   upstream: review v1.0.2 [ext] ../steam-userscripts/steam-recommend-editor/steam-recommend-editor.js
+
+## freelib — 免费入库助手
+   authors : SmallRob
+   license : MIT
+   source  : steam-free-library-helper
+   upstream: freelib v3.0.0 [ext] ../steam-userscripts/steam-free-library-helper/steam-free-library-helper.js
+
+## ai — Steam AI 助手
+   authors : SmallRob
+   license : MIT
+   source  : steam-ai-agent
+   upstream: ai v2.1.0 [ext] ../steam-userscripts/steam-ai-agent/steam-ai-agent.user.js
+
+## steamdb — SteamDB 增强
+   authors : SmallFork
+   license : MIT
+   source  : steamdb-freepackages-enhancer
+   upstream: steamdb v1.1.2 [ext] ../steam-userscripts/steamdb-freepackages-enhancer/steamdb-freepackages-sorter.user.js
+
+## nexusmods — Nexus Mods 增强
+   authors : SmallRob
+   license : MIT
+   source  : nexusmods-enhancer
+   upstream: nexusmods v1.5.0 [ext] ../steam-userscripts/nexusmods-enhancer/nexusmods-enhancer.user.js
+
+## epic — Epic 平台增强
+   authors : SmallRob
+   license : MIT
+   source  : epic-platform-enhancer
+   upstream: epic v1.3.0 [ext] ../steam-userscripts/game-plant-export-script/epic-platform-enhancer/epic-platform-enhancer.user.js
+
+## ea — EA 平台增强
+   authors : SmallRob
+   license : MIT
+   source  : ea-platform-enhancer
+   upstream: ea v1.1.0 [ext] ../steam-userscripts/game-plant-export-script/ea-platform-enhancer/ea-platform-enhancer.user.js
+
+Generated by build/notice.mjs from features.index.json and upstream/sources.json.
