@@ -29,7 +29,7 @@ There is no packaged SteamPlus release on GitHub yet. [Build the extension](#dev
 
 1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Version 111 or later is required.
 2. Turn on developer mode and choose to load an unpacked extension.
-3. Select the `dist/steamplus-crx-<version>-debug` folder.
+3. Select `dist/steamplus-crx-<version>-debug` for the full package, or `apps/extension/.output/chrome-mv3` for the standalone shell.
 
 Do not run the same scripts in a userscript manager at the same time, or they will be injected twice.
 
@@ -44,13 +44,16 @@ Some features that act on your account or market listings are on by default, inc
 
 ## Development
 
-You need [Bun](https://bun.sh) 1.4 or later. The project has no package dependencies to install. Run all commands from the repository root.
+You need [Bun](https://bun.sh) 1.4 or later. Run all commands from the repository root.
 
 These work with this repository alone:
 
 ```sh
-bun run verify
-bun test ./tests/registry.spec.mjs ./tests/core.spec.mjs ./tests/migrate.spec.mjs
+bun install
+bun run dev
+bun run build
+bun run typecheck
+bun test
 ```
 
 Packaging and the full test suite also read these directories, placed next to this repository:
@@ -65,13 +68,13 @@ Packaging and the full test suite also read these directories, placed next to th
 The last two are not public, so only maintainers who have them can build the full package.
 
 ```sh
-bun run test
+bun run pack:debug
 bun run debug
 ```
 
 `bun run debug` regenerates files, runs the checks and tests, builds the folder and ZIP in `dist/`, then tests them in Chrome and Edge. Use `bun run debug:no-browser` to skip the browsers or `bun run debug:offline` to stay offline.
 
-The browser test finds Chrome and Edge on Windows only. Elsewhere, set `CHROME_PATH` to the browser executable.
+The browser test looks for Chrome and Edge in standard locations on Windows, macOS and Linux. Set `CHROME_PATH` to override the browser executable.
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing code and [AGENTS.md](AGENTS.md) for the working rules. Report bugs and ideas in [GitHub Issues](https://github.com/steamplus-kit/SteamPlus-Crx/issues).
 

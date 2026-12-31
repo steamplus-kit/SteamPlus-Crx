@@ -29,7 +29,7 @@ GitHub 上还没有打包好的 SteamPlus 版本。请先[构建扩展](#开发)
 
 1. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`。浏览器版本需为 111 或更高。
 2. 打开开发者模式，选择加载已解压的扩展程序。
-3. 选择 `dist/steamplus-crx-<version>-debug` 文件夹。
+3. 选择完整包目录 `dist/steamplus-crx-<version>-debug`，或独立外壳目录 `apps/extension/.output/chrome-mv3`。
 
 不要同时在用户脚本管理器里运行相同的脚本，否则会重复注入。
 
@@ -44,13 +44,16 @@ GitHub 上还没有打包好的 SteamPlus 版本。请先[构建扩展](#开发)
 
 ## 开发
 
-需要 [Bun](https://bun.sh) 1.4 或更高版本。项目没有需要安装的依赖包。所有命令都在存储库根目录运行。
+需要 [Bun](https://bun.sh) 1.4 或更高版本。所有命令都在存储库根目录运行。
 
 以下命令只需要本存储库：
 
 ```sh
-bun run verify
-bun test ./tests/registry.spec.mjs ./tests/core.spec.mjs ./tests/migrate.spec.mjs
+bun install
+bun run dev
+bun run build
+bun run typecheck
+bun test
 ```
 
 打包和完整测试还会读取以下目录，请把它们放在本存储库旁边：
@@ -65,13 +68,13 @@ bun test ./tests/registry.spec.mjs ./tests/core.spec.mjs ./tests/migrate.spec.mj
 后两个目录没有公开，因此只有持有它们的维护者才能构建完整的扩展包。
 
 ```sh
-bun run test
+bun run pack:debug
 bun run debug
 ```
 
 `bun run debug` 会重新生成文件、运行校验和测试、在 `dist/` 中生成文件夹与 ZIP，再用 Chrome 和 Edge 测试。用 `bun run debug:no-browser` 可跳过浏览器，用 `bun run debug:offline` 可禁止联网。
 
-浏览器测试只会在 Windows 上自动查找 Chrome 和 Edge。在其他系统上，请把 `CHROME_PATH` 设为浏览器可执行文件的路径。
+浏览器测试会在 Windows、macOS 和 Linux 的常见安装位置查找 Chrome 和 Edge。如需指定路径，请设置 `CHROME_PATH`。
 
 修改代码前请阅读 [ARCHITECTURE.md](../../ARCHITECTURE.md)，协作规则见 [AGENTS.md](../../AGENTS.md)。问题和建议请提交到 [GitHub Issues](https://github.com/steamplus-kit/SteamPlus-Crx/issues)。
 

@@ -149,13 +149,19 @@ export function paths(root) {
   return {
     root,
     pkg: path.join(root, 'package.json'),
+    corePkg: path.join(root, 'packages', 'core', 'package.json'),
+    extPkg: path.join(root, 'apps', 'extension', 'package.json'),
     registry: path.join(root, 'features.index.json'),
-    manifest: path.join(root, 'src', 'manifest.base.json'),
+    manifest: path.join(root, 'apps', 'extension', 'manifest.base.json'),
     sources: path.join(root, 'upstream', 'sources.json'),
-    generated: path.join(root, 'src', 'core', 'registry.generated.js'),
+    generated: path.join(root, 'packages', 'core', 'src', 'registry.generated.ts'),
+    versionFile: path.join(root, 'packages', 'core', 'src', 'version.ts'),
     changelog: path.join(root, 'CHANGELOG.md'),
     notice: path.join(root, 'NOTICE'),
-    i18nDir: path.join(root, 'src', 'i18n'),
-    themeDir: path.join(root, 'src', 'theme'),
+    i18nDir: path.join(root, 'packages', 'core', 'i18n'),
+    localesDir: path.join(root, 'apps', 'extension', 'public', '_locales'),
+    themeDir: path.join(root, 'apps', 'extension', 'public', 'theme'),
+    coreDir: path.join(root, 'packages', 'core', 'src'),
+    extDir: path.join(root, 'apps', 'extension'),
   };
 }

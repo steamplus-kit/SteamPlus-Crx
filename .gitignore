@@ -1,5 +1,9 @@
 node_modules/
 dist/
+.wxt/
+.output/
+apps/*/.wxt/
+apps/*/.output/
 src/modules/
 build/recolor.report.json
 *.log

@@ -1,27 +1,28 @@
 # SteamPlus architecture
 
-SteamPlus packages existing userscripts as a Manifest V3 extension and puts a switch in front of each feature. A Bun build turns upstream scripts into injectable chains, the service worker registers the enabled chains, and a small in-page kernel reports their state.
+SteamPlus packages existing userscripts as a Manifest V3 extension and puts a switch in front of each feature. WXT builds the extension shell in a Bun monorepo, a packaging step turns upstream scripts into injectable chains, the service worker registers enabled chains, and a small in-page kernel reports their state.
 
 ## Code map
 
 | Path | Responsibility |
 | --- | --- |
 | `features.index.json` | Source of truth for page rules, modules and features |
-| `src/core/` | State, feature gating, page matching and i18n, without browser APIs |
-| `src/platform/` | Adapters around `chrome.*` |
-| `src/background/` | Chain registration, injection into open tabs and cross-origin requests |
-| `src/content/` | In-page kernel, switch bridge, floating button dock and reload prompt |
-| `src/ui/` | Popup, settings, about and help pages |
-| `src/theme/` | Design tokens and one profile per page domain |
+| `packages/core/` | State, feature gating, page matching, chain metadata and i18n, without browser APIs |
+| `apps/extension/entrypoints/` | WXT entrypoints for the service worker, content scripts and extension pages |
+| `apps/extension/src/platform/` | Adapters around `chrome.*` |
+| `apps/extension/src/background/` | Chain registration, injection into open tabs and cross-origin requests |
+| `apps/extension/src/content/` | In-page kernel runner, switch bridge, floating button dock and reload prompt |
+| `apps/extension/src/ui/` | Reactive store and SolidJS 2 + UI SDK + Tailwind CSS interface components |
+| `apps/extension/public/` | Icons, locale catalogs, domain theme profiles and legacy page redirects |
 | `build/` | Generators, upstream packaging and repository checks |
 | `upstream/` | Source manifest and locked third-party files |
 | `scripts/` | End-to-end browser test |
 
 ## Boundaries
 
-- `src/core/` never imports other layers and never touches `chrome.*`, `document` or `window`. This keeps it testable without a browser.
-- `src/ui/` reaches browser APIs only through `src/platform/`.
-- Build scripts use only Bun and its built-in modules, so a checkout needs no package installation.
+- `packages/core/` never imports other layers and never touches `chrome.*`, `document` or `window`. This keeps it testable without a browser.
+- `apps/extension/src/ui/` and HTML entrypoints reach browser APIs only through `apps/extension/src/platform/`.
+- Build scripts under `build/` use only Bun and its built-in modules, while WXT and Vite bundle `apps/extension/`.
 - Feature IDs are permanent. Saved switches refer to them, and renaming one silently resets the user's choice.
 - The `SK.*`, `sk.v2`, `--sk-*` and `__SK_*` names predate the SteamPlus brand. Keep them so existing installations retain their state.
 - Upstream scripts are never edited in this repository. Gate them through [build patches](docs/architecture/upstream-build.md#patches).
@@ -56,7 +57,7 @@ Generated files are committed for the registry, translations, chain list, source
 ## Open questions
 
 - **Lazy loading.** Features declare a load strategy, but registration ignores it and injects each enabled chain at its script's own time. Decide whether to implement or remove the field.
-- **Updates.** `src/background/update.js` contains an update check that nothing imports, and it points to the old SteamKit feed. Choose a release channel before connecting or deleting it.
+- **Updates.** `apps/extension/src/background/update.ts` contains an update check that nothing imports, and it points to the old SteamKit feed. Choose a release channel before connecting or deleting it.
 - **Extension packs.** The kernel can register extra pages, data providers and themes, but no loader discovers packs. Decide on a loading model before documenting these as public APIs.
 
 ## Verification
