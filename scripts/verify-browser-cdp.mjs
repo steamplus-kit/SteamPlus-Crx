@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXT_DIR = path.join(ROOT, 'dist/steamkit-crx-2.20.0-debug');
+const EXT_DIR = path.join(ROOT, 'dist/steamplus-crx-3.0.0-debug');
 if (!fs.existsSync(path.join(EXT_DIR, 'manifest.json'))) {
   execFileSync(process.execPath, [path.join(ROOT, 'build/debug-pack.mjs')], { stdio: 'inherit', cwd: ROOT });
 }

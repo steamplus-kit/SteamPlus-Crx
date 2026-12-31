@@ -132,7 +132,7 @@ export function createHud({ doc, registry, flags, gate, t, bus, pageId, onOpenSe
     pill.addEventListener('click', () => { open = !open; panel.hidden = !open; if (open) renderPanel(); });
     panel = el('div', 'panel'); panel.id = 'sk-hud-panel'; panel.hidden = true;
     const head = el('div', 'head');
-    head.appendChild(el('b', '', 'SteamKit'));
+    head.appendChild(el('b', '', 'SteamPlus'));
     const setBtnEl = el('button', 'head-set'); setBtn = setBtnEl; setBtnEl.type = 'button';
     setBtnEl.textContent = t('ui.hud.openSettings');
     setBtnEl.addEventListener('click', () => { if (typeof onOpenSettings === 'function') onOpenSettings(); });

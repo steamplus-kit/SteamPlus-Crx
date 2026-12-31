@@ -1,4 +1,4 @@
-/* SteamKit design tokens (v2.20) — 基线取自 SGLV Theme v2.41 工业风材质
+/* SteamPlus design tokens (v2.20) — 基线取自 SGLV Theme v2.41 工业风材质
  * 选择器用 html[data-sk-domain]（特异性 0,1,1）压过 SGLV 的 :root（0,1,0），
  * 避免后加载的 SGLVTheme 把域覆盖盖回去。域 profile 只覆盖 accent / surface / border / row-h。
  */

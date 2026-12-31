@@ -159,7 +159,7 @@ import { createReloadToast } from './reload-toast.js';
       // 其他标签页 / 设置页改了 sk.v2 → 本页即时同步 flags 内存态并刷新 HUD / Toast / Dock
       subscribeStorageKey(STORAGE_KEY, (next) => {
         if (SK && next) {
-          try { SK.syncState(next); } catch (e) { try { console.warn('[SteamKit] syncState failed', e); } catch (_) {} }
+          try { SK.syncState(next); } catch (e) { try { console.warn('[SteamPlus] syncState failed', e); } catch (_) {} }
           refreshGate();
           syncPendingUi();
           report(true);
@@ -217,7 +217,7 @@ import { createReloadToast } from './reload-toast.js';
       // ---- 外围 UI 组件各自隔离挂载（单个失败不影响核心与开关同步） ----
       try {
         SK.hud.mount();
-      } catch (e) { console.warn('[SteamKit] HUD mount failed:', e && e.message); }
+      } catch (e) { console.warn('[SteamPlus] HUD mount failed:', e && e.message); }
 
       try {
         const moduleFeatures = {};
@@ -227,7 +227,7 @@ import { createReloadToast } from './reload-toast.js';
           getOn: (fid) => SK.flags.isOn(fid),
         });
         fabDock.start();
-      } catch (e) { console.warn('[SteamKit] FAB Dock init failed:', e && e.message); }
+      } catch (e) { console.warn('[SteamPlus] FAB Dock init failed:', e && e.message); }
 
       try {
         toastRef = createReloadToast({
@@ -235,13 +235,13 @@ import { createReloadToast } from './reload-toast.js';
           t: (k, p) => SK.t(k, p),
           onReload: () => { try { globalThis.location.reload(); } catch (_) {} },
         });
-      } catch (e) { console.warn('[SteamKit] Reload toast init failed:', e && e.message); }
+      } catch (e) { console.warn('[SteamPlus] Reload toast init failed:', e && e.message); }
 
       syncPendingUi();
       report(true);
       SK.diag.info(`booted ${SK.page ? SK.page.id : 'all-chain-scope'} v${SK.version}`);
     } catch (err) {
-      if (typeof console !== 'undefined') console.error('[SteamKit] boot failed:', err);
+      if (typeof console !== 'undefined') console.error('[SteamPlus] boot failed:', err);
       try { document.documentElement.setAttribute('data-sk-boot-error', String((err && err.message) || err)); } catch (_) {}
     }
   })();

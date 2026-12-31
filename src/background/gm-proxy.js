@@ -83,7 +83,7 @@ export function createGmProxy({ api = globalThis.chrome, settingsUrl = 'ui/setti
           api.notifications.create({
             type: 'basic',
             iconUrl: api.runtime.getURL('icons/icon128.png'),
-            title: String(msg.title || 'SteamKit').slice(0, 80),
+            title: String(msg.title || 'SteamPlus').slice(0, 80),
             message: String(msg.message || '').slice(0, 300),
           });
         }

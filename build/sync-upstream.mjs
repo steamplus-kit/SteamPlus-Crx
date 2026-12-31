@@ -20,7 +20,7 @@ import { FEATURE_EFFECT } from '../src/core/effect-policy.js';
 import { FAB_SPECS } from '../src/core/fab-specs.js';
 import {
   DIRS, requireDirs, LEGACY_PACK_SOURCES, CUSTOM_PACK_SOURCES, NEW_PACKS,
-  resolveRequire, buildResourceMap, readUpstreamFile, legacyKeyOf,
+  resolveRequire, buildResourceMap, readUpstreamFile, legacyKeyOf, parseUserscriptHeader,
 } from './upstream-config.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -167,6 +167,7 @@ export function buildPackSpecs(dirs, metaScripts, sharedMeta = []) {
       const abs = path.join(dirs.legacyUserscripts, cfg.legacyUserscripts);
       if (!fs.existsSync(abs)) throw new Error(`旧用户脚本不存在：${abs}`);
       spec.srcPath = abs;
+      spec.header = parseUserscriptHeader(fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n'));
     }
     specs.set(packId, spec);
   }
@@ -317,7 +318,7 @@ export function wrapPackBody(text, header, { pack, badgesGridBase = false }) {
     // tradeoffer 交易报价页的面板不受卡片网格开关影响
     cond += ` || (location.pathname.indexOf('/badges') !== -1 && typeof window.__SK_BOOT_ON__ === 'function' && !window.__SK_BOOT_ON__('badges.grid'))`;
   }
-  const guard = `/* SF-TOGGLE-GUARD */\nif (${cond}) { console.log('[SteamPlus] script disabled by panel:', ${JSON.stringify(pack)}); } else {\ntry { window.GM_info.script.name = ${JSON.stringify(name)}; window.GM_info.script.version = ${JSON.stringify(ver)}; window.GM_info.script.namespace = ${JSON.stringify('sp-crx/' + pack)}; } catch (e) {}\n`;
+  const guard = `/* SF-TOGGLE-GUARD */\nif (${cond}) { console.log('[SteamPlus] script disabled by panel:', ${JSON.stringify(pack)}); } else {\ntry { window.GM_info.script.name = ${JSON.stringify(name)}; window.GM_info.script.version = ${JSON.stringify(ver)}; window.GM_info.script.namespace = ${JSON.stringify('sf-crx/' + pack)}; } catch (e) {}\n`;
   return `${guard}${text.trim()}\n}\n`;
 }
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SteamKit">
-  <title>SteamKit</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SteamPlus">
+  <title>SteamPlus</title>
   <!-- 产品标识母版（single source of truth）：
        · 产品页 hero / 顶栏 / favicon 直接内联本文件内容
        · 扩展 icons/icon{16,48,128}.png 由本文件渲染生成

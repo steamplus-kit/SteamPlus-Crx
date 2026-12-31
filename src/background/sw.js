@@ -25,7 +25,7 @@ function runFullSync(reason = '') {
       await syncChainRegistrations({ adapter, scripting });
       await tabSyncer.syncAllOpenTabs();
     } catch (e) {
-      if (typeof console !== 'undefined') console.warn('[SteamKit] sync failed:', reason, e && e.message);
+      if (typeof console !== 'undefined') console.warn('[SteamPlus] sync failed:', reason, e && e.message);
     }
   }, () => {});
   return chainSeq;

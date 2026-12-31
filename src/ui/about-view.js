@@ -21,8 +21,8 @@ export function renderAbout(doc, container, app) {
 
   container.appendChild(h(doc, 'section', { class: 'brand-showcase' },
     h(doc, 'div', { class: 'bs-left' },
-      h(doc, 'div', { class: 'bs-eyebrow', text: `STEAMKIT CRX · v${app.VERSION}` }),
-      h(doc, 'div', { class: 'bs-title' }, h(doc, 'span', { class: 'tw-brand', text: 'SteamKit' }), h(doc, 'span', { class: 'bs-title-sub', text: 'CRX' })),
+      h(doc, 'div', { class: 'bs-eyebrow', text: `STEAMPLUS CRX · v${app.VERSION}` }),
+      h(doc, 'div', { class: 'bs-title' }, h(doc, 'span', { class: 'tw-brand', text: 'SteamPlus' }), h(doc, 'span', { class: 'bs-title-sub', text: 'CRX' })),
       h(doc, 'p', { class: 'bs-slogan', text: t('ui.brand.slogan') }),
       h(doc, 'div', { class: 'bs-tags' },
         h(doc, 'span', { class: 'bs-tag', text: t('ui.brand.tag1') }),
@@ -31,7 +31,7 @@ export function renderAbout(doc, container, app) {
       ),
       h(doc, 'div', { class: 'bs-credit', text: t('ui.brand.credit') }),
     ),
-    h(doc, 'div', { class: 'bs-poster' }, h(doc, 'img', { src: '../icons/brand-full-v5.jpg', alt: 'SteamKit' })),
+    h(doc, 'div', { class: 'bs-poster' }, h(doc, 'img', { src: '../icons/brand-full-v5.jpg', alt: 'SteamPlus' })),
   ));
 
   const kv = h(doc, 'div', { class: 'kv' },
@@ -40,7 +40,7 @@ export function renderAbout(doc, container, app) {
     h(doc, 'span', { text: 'Registry' }),
     h(doc, 'b', { text: `${reg.features.length} features / ${reg.modules.length} modules / ${reg.pages.length} pages` }),
   );
-  container.appendChild(h(doc, 'section', { class: 'about-card' }, h(doc, 'h3', { text: 'SteamKit CRX' }), kv));
+  container.appendChild(h(doc, 'section', { class: 'about-card' }, h(doc, 'h3', { text: 'SteamPlus CRX' }), kv));
 
   const authors = aggregateAuthors(reg);
   const modNames = (ids) => ids.map((id) => { const m = (reg.modules || []).find((x) => x.id === id); return m ? m.name : id; }).join('、');

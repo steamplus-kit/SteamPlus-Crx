@@ -1,4 +1,4 @@
-/* SteamKit UI 公共样式：沿用旧 ext/popup.html 的开关、行、按钮、分组样式，加「模块手风琴 + 三态总开关」 */
+/* SteamPlus UI 公共样式：沿用旧 ext/popup.html 的开关、行、按钮、分组样式，加「模块手风琴 + 三态总开关」 */
 :root {
   --bg: #0c0c0e; --bg-2: #15161a;
   --surface: #17171b; --surface-hi: #1f1f24;
@@ -386,7 +386,7 @@ body.settings .mod-body .desc { white-space: normal; overflow: visible; text-ove
 .authors th { white-space: nowrap; }
 .authors td:nth-child(2), .authors td:nth-child(4) { white-space: nowrap; }
 
-/* ================= v2.20 功能点双视图 + SteamKit v5 品牌 Logo 展示 ================= */
+/* ================= v2.20 功能点双视图 + SteamPlus v5 品牌 Logo 展示 ================= */
 /* 1. Hero 3D 玻璃工具箱 Logo 悬浮展示座 */
 .s-hero-l { gap: 20px; }
 .s-brand-stage { position: relative; width: 96px; height: 96px; flex: none; display: flex; align-items: center; justify-content: center; }

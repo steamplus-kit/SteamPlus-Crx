@@ -6,7 +6,7 @@ const NS = 'sk.gm.';
 export function createGm(win = globalThis) {
   const ls = win.localStorage;
   const info = {
-    scriptName: 'SteamKit CRX',
+    scriptName: 'SteamPlus CRX',
     scriptVersion: typeof win.__SK_VERSION__ === 'string' ? win.__SK_VERSION__ : '',
     namespace: 'steamkit',
   };

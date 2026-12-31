@@ -142,7 +142,7 @@ function createMiniDom() {
 
 test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、存储订阅/FAB Dock/Toast 全部挂载', async () => {
   buildDebugPack();
-  const outDir = path.join(ROOT, 'dist/steamkit-crx-2.20.0-debug');
+  const outDir = path.join(ROOT, 'dist/steamplus-crx-3.0.0-debug');
   const code = fs.readFileSync(path.join(outDir, 'content/boot.js'), 'utf8');
 
   const { doc, byId, all, docListeners } = createMiniDom();
@@ -155,7 +155,7 @@ test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、�
   const chromeStub = {
     runtime: {
       id: 'test-extension-id',
-      getManifest: () => ({ version: '2.20.0' }),
+      getManifest: () => ({ version: '3.0.0' }),
       getURL: (p) => 'chrome-extension://test-extension-id/' + p,
       sendMessage: (_m, cb) => { if (typeof cb === 'function') cb({ ok: true }); return Promise.resolve({ ok: true }); },
       onMessage: { addListener: (fn) => runtimeMsgListeners.push(fn) },
@@ -203,7 +203,7 @@ test('content/boot.js bundle 冒烟：IIFE 完整启动、无 ReferenceError、�
   await new Promise((r) => setTimeout(r, 350));
 
   assert.equal(doc.documentElement.getAttribute('data-sk-boot-error'), null, 'data-sk-boot-error 应为空');
-  assert.equal(consoleErrors.filter((e) => e.includes('boot failed')).length, 0, '不得出现 [SteamKit] boot failed');
+  assert.equal(consoleErrors.filter((e) => e.includes('boot failed')).length, 0, '不得出现 [SteamPlus] boot failed');
   assert.ok(byId.has('sk-hud'), 'HUD 宿主应挂载');
   assert.ok(byId.has('sk-fab-dock-off') && byId.has('sk-fab-dock-pos'), 'FAB Dock 样式节点应挂载');
   assert.ok(byId.has('sk-reload-toast'), '刷新提示 Toast 宿主应挂载');

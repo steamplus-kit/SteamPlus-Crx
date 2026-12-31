@@ -1,4 +1,4 @@
-/* SteamKit v2 开关桥（原生脚本，静态 document_start 注入到 ISOLATED；亦前置到 MAIN 世界业务链）
+/* SteamPlus v3 开关桥（原生脚本，静态 document_start 注入到 ISOLATED；亦前置到 MAIN 世界业务链）
  * 职责：
  *  1. 维护 window.__SF_STATE__（上游 24 包外层开关守卫读）与 localStorage.__sf_state_cache
  *  2. 维护 window.__SK_FLAGS__ / window.__SK_ON__(featureId)（代码级功能点补丁守卫读）

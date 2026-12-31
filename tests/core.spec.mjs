@@ -268,7 +268,7 @@ test('engine: boot wires core, applies domain/theme/lang, define/ready, remote s
     url: 'https://store.steampowered.com/app/730/', navLang: 'zh-CN',
   });
   const SK = await engine.init();
-  assert.equal(SK.version, '2.20.0');
+  assert.equal(SK.version, '3.0.0');
   assert.equal(SK.page.id, 'store.app');
   assert.equal(SK.skin.domain, 'store');
   assert.equal(SK.skin.theme, 'dark');
