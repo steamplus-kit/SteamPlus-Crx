@@ -75,9 +75,9 @@ test('list-view: 当前页（store.home）分组 / 计数 / 模块三态', () =>
   const v = buildPageView({ registry, flags, gate, pageId: 'store.home', t });
   assert.equal(v.page.id, 'store.home');
   assert.equal(v.pageName, zh['page.store.home.name']);
-  assert.equal(v.total, 25);
+  assert.equal(v.total, 27);
   assert.equal(v.enabled, 25);
-  assert.deepEqual(v.groups.map((g) => g.id), ['libview', 'family', 'tagfilter', 'freelib', 'ai']);
+  assert.deepEqual(v.groups.map((g) => g.id), ['libview', 'family', 'tagfilter', 'freelib', 'ai', 'collection', 'notes']);
   assert.equal(v.groups[0].total, 12);
   assert.equal(v.groups[0].state, 'on');
   assert.ok(v.groups[0].features.every((f) => f.authors.length > 0 && f.license === 'MIT'));
@@ -92,35 +92,37 @@ test('list-view: 当前页（store.home）分组 / 计数 / 模块三态', () =>
   assert.equal(featureRow(registry.features.find((f) => f.id === 'tagfilter.library'), flags, gate).on, false);
 });
 
-test('list-view: 未匹配页面回落到全部功能点视图（25 模块 / 100 项，默认全展开）', () => {
+test('list-view: 未匹配页面回落到全部功能点视图（31 模块 / 106 项，默认全展开）', () => {
   const { flags, gate } = mk();
   const v = buildPageView({ registry, flags, gate, pageId: null, t });
   assert.equal(v.unmatched, true);
   assert.equal(v.page, null);
   assert.equal(v.pageName, zh['ui.popup.allFeatures']);
-  assert.equal(v.total, 100);
-  assert.equal(v.enabled, 100);
+  assert.equal(v.total, 106);
+  assert.equal(v.enabled, 102);
   assert.equal(v.groups.length, registry.modules.length);
-  assert.equal(v.groups.reduce((a, g) => a + g.features.length, 0), 100);
-  assert.equal(v.groups.every((g) => g.state === 'on'), true);
+  assert.equal(v.groups.reduce((a, g) => a + g.features.length, 0), 106);
+  const DEFAULT_OFF = ['collection', 'notes', 'showcase', 'inventory'];
+  assert.equal(v.groups.filter((g) => !DEFAULT_OFF.includes(g.id)).every((g) => g.state === 'on'), true);
+  assert.equal(v.groups.filter((g) => DEFAULT_OFF.includes(g.id)).every((g) => g.state === 'off'), true, '需自建 Hub / 写入账户 / 第三方归档的模块默认关闭');
   assert.equal(isCollapsed(flags.getUi('collapsed'), 'libview'), false, '默认全部展开');
 
   const unknown = buildPageView({ registry, flags, gate, pageId: 'not.a.real.page', t });
   assert.equal(unknown.unmatched, true);
-  assert.equal(unknown.total, 100);
+  assert.equal(unknown.total, 106);
 
   flags.set('sglv.ptw', false);
   const v2 = buildPageView({ registry, flags, gate, pageId: null, t });
-  assert.equal(v2.enabled, 99);
+  assert.equal(v2.enabled, 101);
   const lib = v2.groups.find((g) => g.id === 'libview');
   assert.equal(lib.state, 'partial');
-  assert.ok(t('ui.popup.unmatched', { n: v2.total }).includes('100'));
+  assert.ok(t('ui.popup.unmatched', { n: v2.total }).includes('106'));
 });
 
 test('list-view: 按页面总览排序（store→community→tools）与计数', () => {
   const { flags } = mk();
   const pages = buildPagesOverview({ registry, flags, t });
-  assert.equal(pages.length, 25);
+  assert.equal(pages.length, 28);
   const domains = pages.map((p) => p.domain);
   const lastStore = domains.lastIndexOf('store');
   const firstCommunity = domains.indexOf('community');
@@ -128,7 +130,7 @@ test('list-view: 按页面总览排序（store→community→tools）与计数',
   const firstTools = domains.indexOf('tools');
   assert.ok(lastStore < firstCommunity && lastCommunity < firstTools, '域名分组有序');
   const home = pages.find((p) => p.id === 'store.home');
-  assert.equal(home.total, 25);
+  assert.equal(home.total, 27);
   assert.equal(home.enabled, 25);
   assert.ok(home.modules.includes('libview'));
   assert.equal(pages.find((p) => p.id === 'ea').total, 3);
@@ -170,7 +172,7 @@ test('ui-kit: 开关 / 手风琴 / 行渲染（假 DOM）', () => {
     onToggleFeature: (id, v) => { rowToggled = [id, v]; },
   });
   const mods = findAll(list, (n) => n.tag === 'section');
-  assert.equal(mods.length, 5);
+  assert.equal(mods.length, 7);
   assert.ok(mods[0].className.includes('open'));
   const ai = mods.find((m) => m.dataset.module === 'ai');
   assert.equal(ai.className.includes('open'), false, '折叠模块无 open');
@@ -210,7 +212,7 @@ test('ui-kit: 开关 / 手风琴 / 行渲染（假 DOM）', () => {
   assert.equal(empty.children[0].textContent, zh['ui.hud.empty']);
 });
 
-test('about: 作者聚合表（按功能点数降序，合计 100）', () => {
+test('about: 作者聚合表（按功能点数降序，合计 106）', () => {
   const rows = aggregateAuthors(registry);
   const total = rows.reduce((a, r) => a + r.features, 0);
   const expected = registry.features.reduce((a, f) => a + f.authors.length, 0);

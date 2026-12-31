@@ -84,7 +84,7 @@ test('pages: URL match, prefixed extension page, domain', () => {
 
 test('storage: defaults / normalize / legacy migration / store load once', async () => {
   const fresh = defaultState(registry, 1);
-  assert.equal(Object.keys(fresh.features).length, 100);
+  assert.equal(Object.keys(fresh.features).length, 106);
   assert.ok(fresh.features['sglv.ptw']);
   const norm = normalizeState({ features: { 'sglv.ptw': false, bogus: false }, ui: { collapsed: ['ai', 'ai', 3], lang: 'en-US' } }, registry);
   assert.equal(norm.features['sglv.ptw'], false);
@@ -205,15 +205,15 @@ test('gate: off → null+gated, on → run, ready/fail counts, timeout tick, ena
   assert.ok(!hit.includes(lazyFeature));
   assert.equal(gate.stateOf('family.marks'), 'timeout');
   const c = gate.counts('store.home');
-  assert.equal(c.total, 25);
-  assert.equal(c.enabled + c.off, 25);
+  assert.equal(c.total, 27);
+  assert.equal(c.enabled + c.off, 27);
   assert.ok(c.loaded >= 1);
 });
 
 test('lazy plan + register plan: store.home split, empty pages skipped, per-URL', () => {
   const f = mkFlags();
   const plan = planPage(registry, f, 'store.home');
-  assert.ok(plan.eager.length + plan.idle.length + plan.lazy.length === 25);
+  assert.ok(plan.eager.length + plan.idle.length + plan.lazy.length === 25, '只统计已开启功能点（collection / notes 默认关闭）');
   assert.deepEqual(plan.lazy.includes('sglv.ptw'), true);
   assert.ok(plan.eager.includes('tagfilter.library'));
   assert.ok(plan.idle.includes('sglv.marks'));
@@ -251,7 +251,7 @@ test('hudModel: counts + labels from flags/gate', () => {
   assert.equal(m.visible, true);
   assert.equal(m.pillText, '25 项增强');
   assert.equal(m.subText, '已加载 1');
-  assert.equal(m.rows.length, 25);
+  assert.equal(m.rows.length, 27);
   assert.equal(m.rows.find((r) => r.id === 'tagfilter.library').stateLabel, zh['ui.state.loaded']);
   flags.setPage('store.home', false);
   const m2 = hudModel({ registry, flags, gate, pageId: 'store.home', t });
@@ -311,7 +311,7 @@ test('relay: FLAGS_GET / LAZY_LOAD / HUD_COUNT / FLAGS_SYNC / unknown', async ()
   });
   const g = await relay.handle({ type: MSG.FLAGS_GET }, {});
   assert.equal(g.ok, true);
-  assert.equal(Object.keys(g.features).length, 100);
+  assert.equal(Object.keys(g.features).length, 106);
   const l = await relay.handle({ type: MSG.LAZY_LOAD, module: 'libview', feature: 'sglv.ptw' }, { tab: { id: 7 } });
   assert.equal(l.ok, true);
   assert.deepEqual(executed[0][0], 7);
