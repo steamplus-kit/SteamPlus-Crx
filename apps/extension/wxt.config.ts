@@ -1,11 +1,23 @@
 import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
+import { createDevBrowserRunner, type DevBrowserRunner } from '../../build/dev-browser-runner.mjs';
 import baseManifest from './manifest.base.json';
 
 export default defineConfig({
   browser: 'chrome',
   manifestVersion: 3,
+  hooks: {
+    'config:resolved'(wxt) {
+      if (wxt.config.command !== 'serve') return;
+      const current = wxt.runner as Partial<DevBrowserRunner>;
+      if (typeof current.setConfig === 'function') {
+        current.setConfig(wxt.config);
+      } else {
+        wxt.runner = createDevBrowserRunner(wxt.config);
+      }
+    },
+  },
   manifest: {
     name: baseManifest.name,
     short_name: baseManifest.short_name,

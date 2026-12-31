@@ -79,7 +79,9 @@ bun run debug
 
 `bun run debug` regenerates files, runs the checks and tests, builds the folder and ZIP in `dist/`, then tests them in Chrome and Edge. Use `bun run debug:no-browser` to skip the browsers or `bun run debug:offline` to stay offline.
 
-The browser test looks for Chrome and Edge in standard locations on Windows, macOS and Linux. Set `CHROME_PATH` to override the browser executable.
+`bun run dev` starts WXT and opens Chrome or Edge automatically with the dev extension loaded. Set `CHROME_PATH` (or `EDGE_PATH`) to override the browser executable, or `SP_DEV_NO_BROWSER=1` to skip auto-launching.
+
+The browser test also looks for Chrome and Edge in standard locations on Windows, macOS and Linux, and respects `CHROME_PATH`.
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing code and [AGENTS.md](AGENTS.md) for the working rules. Report bugs and ideas in [GitHub Issues](https://github.com/steamplus-kit/SteamPlus-Crx/issues).
 
