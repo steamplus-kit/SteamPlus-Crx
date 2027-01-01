@@ -48,5 +48,6 @@ jobs:
         with:
           name: steamplusextension-chrome-zip
           path: apps/extension/.output/*-chrome.zip
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
