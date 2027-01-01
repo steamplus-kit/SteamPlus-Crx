@@ -202,10 +202,10 @@
       ],
       "upstreamAuthor": "SmallRob",
       "license": "MIT",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "bundledFile": "points/steam-points-shop-enhancer.js",
-      "bundledBytes": 180497,
-      "sha256": "a1ce48bd4d3804bd3c1896943fb4a6fa1554bbaf797215ab3686fe3fe69cde53",
+      "bundledBytes": 181293,
+      "sha256": "15c5fc5506b408a207a7b2434d56dab0f819c5b339ece0f715ca17737bb61c3f",
       "upstreamPath": "../steam-scriptcat-scripts/steam-points-shop-enhancer/steam-points-shop-enhancer.user.js",
       "upstreamExists": true,
       "via": "upstream"
