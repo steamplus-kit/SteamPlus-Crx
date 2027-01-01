@@ -1,7 +1,7 @@
 // Single source of truth for version and storage keys (checked by build/verify.mjs).
 import type { UiState } from './types.ts';
 
-export const VERSION = '3.2.0';
+export const VERSION = '3.2.1';
 export const SCHEMA = 2;
 
 export const STORAGE_KEY = 'sk.v2';

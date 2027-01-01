@@ -11,7 +11,9 @@ Reference documents for publishing SteamPlus to the Chrome Web Store and Microso
 
 ## Build commands
 
-- `bun run pack:store` → builds WXT production shell, bundles upstream chains via `syncUpstream`, merges `gm-prime` / `steamloopback` content script rules (shared helper with `build/debug-pack.mjs`), removes `key`, asserts 5 permissions (no `offscreen`) and zips to:
+- `bun run pack:store` → builds Chrome and Edge production zips from SEPARATE per-target directories with target-localized `zh_CN`/`en_US` descriptions (`extDesc` contains no cross-browser terms; Edge mentions only Microsoft Edge), removes `key`, asserts 5 permissions (no `offscreen`) and no `local-update.json`:
   - `dist/store/steamplus-<version>-chrome-store.zip`
   - `dist/store/steamplus-<version>-edge-store.zip`
+- `bun run pack:store:edge` → builds only the Edge package (also `bun build/store-pack.mjs --only=edge`).
+
 - `bun scripts/build-store-assets.mjs` → renders exact-size store screenshots (1280×800 JPG), Chrome promo tiles (440×280, 920×680, 1400×560 JPG) and Edge 256×256 PNG logo from real extension screenshots and brand assets.

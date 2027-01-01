@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.2.1] - 2027-01-01
+
+SteamPlus 3.2.1 prepares store-specific packages with localized, store-appropriate descriptions and the latest upstream scripts.
+
+### Fixed
+
+- Remove cross-browser mentions from package locale descriptions so Microsoft Edge validation no longer flags references to Chrome.
+- Adapt zh_CN and en_US package descriptions separately for each target store in store packages.
+
 ## [3.2.0] - 2027-01-01
 
 SteamPlus 3.2.0 launches the local manual-install package with automatic update checks and community social hub controls.

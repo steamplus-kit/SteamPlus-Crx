@@ -148,7 +148,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    authors : SmallFork
    license : MIT
    source  : steamdb-freepackages-enhancer
-   upstream: steamdb v1.1.2 [upstream] ../steam-scriptcat-scripts/steamdb-freepackages-enhancer/steamdb-freepackages-sorter.user.js
+   upstream: steamdb v1.2.0 [upstream] ../steam-scriptcat-scripts/steamdb-freepackages-enhancer/steamdb-freepackages-sorter.user.js
 
 ## nexusmods — Nexus Mods 增强
    authors : SmallRob

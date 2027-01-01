@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "3.1.0",
+  "version": "3.2.1",
   "note": "上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；sha256 为纳入本次构建的源文件指纹。",
   "sources": [
     {
@@ -305,10 +305,10 @@
       ],
       "upstreamAuthor": "SmallFork",
       "license": "MIT",
-      "version": "1.1.2",
+      "version": "1.2.0",
       "bundledFile": "steamdb/steamdb-freepackages-sorter.js",
-      "bundledBytes": 90597,
-      "sha256": "28fdcc19bb802036973a4e1d1ad3638aaedb8ceabb1b7d42eef427ff59a1f952",
+      "bundledBytes": 300559,
+      "sha256": "03a71fc32dd3a3c28e1cc1b4a9ae0a4a002cc92a10d6023ff24ca10a1edd005e",
       "upstreamPath": "../steam-scriptcat-scripts/steamdb-freepackages-enhancer/steamdb-freepackages-sorter.user.js",
       "upstreamExists": true,
       "via": "upstream"

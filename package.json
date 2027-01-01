@@ -1,6 +1,6 @@
 {
   "name": "steamplus-crx",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "SteamPlus — feature-level Steam store & community enhancements for Chrome and Edge",
   "type": "module",
   "private": true,
@@ -35,6 +35,7 @@
     "smoke": "bun scripts/verify-browser-cdp.mjs",
     "debug": "bun build/debug.mjs",
     "debug:offline": "bun build/debug.mjs --offline",
-    "debug:no-browser": "bun build/debug.mjs --no-browser"
+    "debug:no-browser": "bun build/debug.mjs --no-browser",
+    "pack:store:edge": "bun build/store-pack.mjs --only=edge"
   }
 }

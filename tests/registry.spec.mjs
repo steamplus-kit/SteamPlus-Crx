@@ -89,7 +89,7 @@ test('i18n: zh-CN covers all generated keys; en-CN has ui keys', () => {
   assert.equal(r.report.enUiCovered, r.report.enUiTotal);
 });
 
-test('version is 3.2.0 across workspaces / registry / manifest / version.ts / changelog', () => {
+test('version is consistent across workspaces / registry / manifest / version.ts / changelog', () => {
   const pkg = readJson(P.pkg);
   const corePkg = readJson(P.corePkg);
   const extPkg = readJson(P.extPkg);
@@ -97,13 +97,13 @@ test('version is 3.2.0 across workspaces / registry / manifest / version.ts / ch
   const man = readJson(P.manifest);
   const verTs = fs.readFileSync(P.versionFile, 'utf8');
   const ch = fs.readFileSync(P.changelog, 'utf8');
-  assert.equal(pkg.version, '3.2.0');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(corePkg.version, pkg.version);
   assert.equal(extPkg.version, pkg.version);
   assert.equal(reg.version, pkg.version);
   assert.equal(man.version, pkg.version);
-  assert.match(verTs, /export const VERSION\s*=\s*['"]3\.2\.0['"]/);
-  assert.match(ch, /## \[3\.2\.0\]/);
+  assert.ok(verTs.includes(`export const VERSION = '${pkg.version}';`), 'version.ts matches package.json');
+  assert.ok(ch.includes(`## [${pkg.version}]`), 'CHANGELOG includes current package version');
 });
 test('activity: 社区动态与社交中心唯一正源为 steam-social-nexus 且功能点独立', () => {
   const root = path.resolve(import.meta.dir, '..');
