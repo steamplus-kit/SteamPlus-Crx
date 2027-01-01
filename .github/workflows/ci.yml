@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standalone:
+    name: Bun standalone CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Verify and build extension
+        run: bun run build
+
+      - name: Unit tests
+        run: bun run test
+
+      # Standalone WXT zip (unsigned). Upstream packaging (pack:local / pack:store)
+      # requires sibling checkouts and is intentionally not run in this job.
+      - name: Build extension zip
+        run: bun run zip
+
+      - name: Upload extension zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: steamplusextension-chrome-zip
+          path: apps/extension/.output/*-chrome.zip
+          if-no-files-found: error
+          retention-days: 7
