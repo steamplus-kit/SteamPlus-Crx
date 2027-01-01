@@ -1,6 +1,6 @@
 {
   "$schema": "./features.schema.json",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "note": "功能点注册表（单一数据源）。id 发布后不可改名。split: A=文件级裁剪 / B=包内门控 / L=懒加载优先；load: eager|idle|lazy；license 指上游来源许可证。 3.0.0：主脚本源切换到组织上游 steam-scriptcat-scripts，新增 Steam 域脚本模块（cloud / guide / showcase / collection / notes / inventory）。 3.1.0：新增杉果平台增强（sonkwo，默认开启）与三个独立仓库外部脚本模块（psplus / tidy / keyscan，默认关闭；tidy 与 keyscan 含账号写操作）。",
   "pageRules": [
     {

@@ -183,7 +183,7 @@ test('solid store: createExtensionApp 响应式信号与模块三态流转', () 
       dispose = d;
       const app = createExtensionApp({ needUrl: false });
       flush();
-      assert.equal(app.VERSION, '3.1.0');
+      assert.equal(app.VERSION, '3.2.0');
       assert.equal(app.isFeatureOn('sglv.ptw'), true);
       assert.equal(app.moduleState('libview'), 'on');
 

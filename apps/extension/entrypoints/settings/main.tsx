@@ -15,6 +15,7 @@ import { For, Show, createMemo, createSignal, onSettled, useContext } from 'soli
 import { AboutView } from '../../src/ui/components/AboutView.tsx';
 import { ModuleSection } from '../../src/ui/components/ModuleSection.tsx';
 import { ReloadBanner } from '../../src/ui/components/ReloadBanner.tsx';
+import { UpdateBanner, UpdateCard } from '../../src/ui/components/UpdateNotice.tsx';
 import {
   ByPagePanelContent,
   SettingsHeader,
@@ -415,6 +416,8 @@ function SettingsInner() {
           </TabsPanel>
 
           <TabsPanel value="about">
+            <div class="mb-3"><UpdateBanner /></div>
+            <UpdateCard />
             <AboutView />
             <p class="mt-4 text-center text-xs text-[var(--sp-text-dim)]">{app.t('ui.copyrightNote')}</p>
           </TabsPanel>

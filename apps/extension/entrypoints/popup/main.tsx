@@ -6,6 +6,7 @@ import { Input, InputClear, InputGroup } from '@ui-sdk/solid/input';
 import { For, Show, createMemo, createSignal, useContext } from 'solid-js';
 import { ModuleSection } from '../../src/ui/components/ModuleSection.tsx';
 import { ReloadBanner } from '../../src/ui/components/ReloadBanner.tsx';
+import { UpdateBanner } from '../../src/ui/components/UpdateNotice.tsx';
 import { PageIconBox, UiIcon } from '../../src/ui/icons.tsx';
 import { ExtensionContext, createExtensionApp } from '../../src/ui/store.ts';
 import '../../src/ui/styles.css';
@@ -125,6 +126,7 @@ function PopupInner() {
         </div>
 
         <ReloadBanner />
+        <UpdateBanner />
 
         <InputGroup class="w-full">
           <UiIcon name="search" size={14} class="text-[var(--sp-text-dim)]" />

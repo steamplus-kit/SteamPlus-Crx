@@ -11,3 +11,6 @@ build/recolor.report.json
 Thumbs.db
 ._*
 desktop.ini
+.env
+.env.local
+.trae-html-share-packages/

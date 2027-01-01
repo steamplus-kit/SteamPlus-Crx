@@ -30,11 +30,14 @@
 
 ## 安装
 
-GitHub 上还没有打包好的 SteamPlus 版本。请先[构建扩展](#开发)，再加载：
+从[官网](https://steamplus.cn/)下载本地包（`SteamPlus-local.zip`，安装教程见[帮助中心](https://steamplus.cn/help/)）或用 `bun run pack:local` 自行构建，再加载解压目录：
 
-1. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`。浏览器版本需为 111 或更高。
-2. 打开开发者模式，选择加载已解压的扩展程序。
-3. 选择完整包目录 `dist/steamplus-crx-<version>-debug`，或独立外壳目录 `apps/extension/.output/chrome-mv3`。
+1. 把压缩包解压到一个固定文件夹（后续更新重复解压覆盖同一目录即可）。
+2. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`。浏览器版本需为 111 或更高。
+3. 打开开发者模式，选择加载已解压的扩展程序。
+4. 选择解压目录（本地构建产物为 `dist/local/steamplus-<version>-local`）。
+
+本地包会自动检查自建更新源并提醒新版本；Chrome 和 Edge 应用商店版本另行上架，敬请期待。手动构建外壳可运行 `bun run build` 后加载 `apps/extension/.output/chrome-mv3`。
 
 不要同时在用户脚本管理器里运行相同的脚本，否则会重复注入。
 
@@ -76,7 +79,7 @@ bun run pack:debug
 bun run debug
 ```
 
-`bun run debug` 会重新生成文件、运行校验和测试、在 `dist/` 中生成文件夹与 ZIP，再用 Chrome 和 Edge 测试。用 `bun run debug:no-browser` 可跳过浏览器，用 `bun run debug:offline` 可禁止联网。
+通过环境变量 `SP_UPDATE_FEED_URL=<https 清单地址>`（以及可选的 `SP_UPDATE_DOWNLOAD_URL`、`SP_UPDATE_HELP_URL`、`SP_UPDATE_SITE_URL`）运行 `bun run pack:local`，生成带 `local-update.json` 自动更新配置的本地包 `dist/local/SteamPlus-local.zip`（源码不内置更新源地址，也可放在不提交的 `.env.local` 中由 Bun 自动读取）；`bun run pack:store` 生成不含自动更新检查的应用商店包。`bun run debug` 会重新生成文件、运行校验和测试、在 `dist/` 中生成文件夹与 ZIP，再用 Chrome 和 Edge 测试。用 `bun run debug:no-browser` 可跳过浏览器，用 `bun run debug:offline` 可禁止联网。
 
 `bun run dev` 会启动 WXT 并自动打开已加载开发版扩展的 Chrome 或 Edge。如需指定浏览器路径，可设置 `CHROME_PATH`（或 `EDGE_PATH`）；设置 `SP_DEV_NO_BROWSER=1` 可跳过自动启动。
 

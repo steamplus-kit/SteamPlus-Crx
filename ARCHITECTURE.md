@@ -39,11 +39,14 @@ SteamPlus packages existing userscripts as a Manifest V3 extension and puts a sw
 
 **Cross-origin requests.** Userscripts send requests through the service worker. It attaches cookies only for an explicit list of hosts, so adding a script that needs a signed-in site means extending that list.
 
+**Local updates.** `pack:local` embeds `local-update.json` (`steamplus-local` channel) into `SteamPlus-local.zip`; store packages omit the file and never run update checks. Local builds check on service worker start and popup/settings open, throttled to 6 hours, send a notification once per new version and offer the zip download in the UI. MV3 forbids replacing an unpacked extension's files, so applying an update means extracting over the same folder and reloading on the browser's extensions page. No feed address is hardcoded in source: `pack:local` requires `SP_UPDATE_FEED_URL` (https) from environment variables (or an untracked `.env.local` loaded by Bun) and optionally reads `SP_UPDATE_DOWNLOAD_URL`, `SP_UPDATE_HELP_URL` and `SP_UPDATE_SITE_URL`.
+
 ## Data and state
 
 | Data | Location | Writer |
 | --- | --- | --- |
 | Switches and interface settings | `sk.v2` in `chrome.storage.local` | Popup, settings and first-run migration |
+| Local update state | `sp.local.update` in `chrome.storage.local` | Service worker (local packages only) |
 | Synchronous switch mirror | Page `localStorage` | Bridge and kernel |
 | Tab counts | Service worker memory | Kernel reports |
 | Script data | Storage chosen by each userscript | The userscript |
@@ -57,7 +60,6 @@ Generated files are committed for the registry, translations, chain list, source
 ## Open questions
 
 - **Lazy loading.** Features declare a load strategy, but registration ignores it and injects each enabled chain at its script's own time. Decide whether to implement or remove the field.
-- **Updates.** `apps/extension/src/background/update.ts` contains an update check that nothing imports, and it points to the old SteamKit feed. Choose a release channel before connecting or deleting it.
 - **Extension packs.** The kernel can register extra pages, data providers and themes, but no loader discovers packs. Decide on a loading model before documenting these as public APIs.
 
 ## Verification

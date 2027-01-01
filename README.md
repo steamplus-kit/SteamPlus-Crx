@@ -30,11 +30,14 @@
 
 ## Install
 
-There is no packaged SteamPlus release on GitHub yet. [Build the extension](#development), then load it:
+Download the [local package](https://steamplus.cn/) (`SteamPlus-local.zip`, see the [install guide](https://steamplus.cn/help/)) or build it with `bun run pack:local`, then load the unpacked folder:
 
-1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Version 111 or later is required.
-2. Turn on developer mode and choose to load an unpacked extension.
-3. Select `dist/steamplus-crx-<version>-debug` for the full package, or `apps/extension/.output/chrome-mv3` for the standalone shell.
+1. Unzip the package into a folder you keep (unzipping again over the same folder applies later updates).
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Version 111 or later is required.
+3. Turn on developer mode and choose to load an unpacked extension.
+4. Select the unpacked folder (or `dist/local/steamplus-<version>-local` from a local build).
+
+Local packages check the self-hosted update feed automatically and remind you when a new version is available. Chrome and Edge Web Store builds remain separate and are coming soon. To build manually instead, run `bun run build` and load `apps/extension/.output/chrome-mv3`.
 
 Do not run the same scripts in a userscript manager at the same time, or they will be injected twice.
 
@@ -76,7 +79,7 @@ bun run pack:debug
 bun run debug
 ```
 
-`bun run debug` regenerates files, runs the checks and tests, builds the folder and ZIP in `dist/`, then tests them in Chrome and Edge. Use `bun run debug:no-browser` to skip the browsers or `bun run debug:offline` to stay offline.
+`SP_UPDATE_FEED_URL=<https feed>` (plus optional `SP_UPDATE_DOWNLOAD_URL`, `SP_UPDATE_HELP_URL`, `SP_UPDATE_SITE_URL`) `bun run pack:local` builds the local manual-install zip (`dist/local/SteamPlus-local.zip`) with `local-update.json` auto-update config injected from environment variables (no feed URL is hardcoded in source; Bun also loads an untracked `.env.local`); `bun run pack:store` builds store zips without update checks. `bun run debug` regenerates files, runs the checks and tests, builds the folder and ZIP in `dist/`, then tests them in Chrome and Edge. Use `bun run debug:no-browser` to skip the browsers or `bun run debug:offline` to stay offline.
 
 `bun run dev` starts WXT and opens Chrome or Edge automatically with the dev extension loaded. Set `CHROME_PATH` (or `EDGE_PATH`) to override the browser executable, or `SP_DEV_NO_BROWSER=1` to skip auto-launching.
 

@@ -270,7 +270,7 @@ test('engine: boot wires core, applies domain/theme/lang, define/ready, remote s
     url: 'https://store.steampowered.com/app/730/', navLang: 'zh-CN',
   });
   const SK = await engine.init();
-  assert.equal(SK.version, '3.1.0');
+  assert.equal(SK.version, '3.2.0');
   assert.equal(SK.page.id, 'store.app');
   assert.equal(SK.skin.domain, 'store');
   assert.equal(SK.skin.theme, 'dark');
@@ -333,7 +333,8 @@ test('relay: FLAGS_GET / LAZY_LOAD / HUD_COUNT / FLAGS_SYNC / unknown', async ()
 
   const up = await checkUpdate({
     current: '3.1.0',
-    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ version: '3.2.0', url: 'https://steamplus.cn' }) }),
+    feed: 'https://updates.example.com/steamplus/latest.json',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ version: '3.2.0', url: 'https://updates.example.com/steamplus/download/SteamPlus-local.zip' }) }),
   });
   assert.equal(up.hasUpdate, true);
   assert.equal(up.latest, '3.2.0');
