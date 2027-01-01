@@ -20,7 +20,7 @@ export function buildSources(dirs = requireDirs(DIRS)) {
   return {
     schema: 1,
     version: registry.version,
-    note: '上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。',
+    note: '上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；sha256 为纳入本次构建的源文件指纹。',
     sources,
     warnings,
   };

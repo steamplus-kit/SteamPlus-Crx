@@ -429,14 +429,15 @@ try {
   const s1 = await evalJs(bizSid, snapExpr);
   console.log('\n--- S1 初始快照 ---\n' + JSON.stringify(s1, null, 2));
   check('S1.好友动态上游链已注入', s1.chains && s1.chains.includes('activity'), s1.chains);
-  check('S1.上游 FAB 元素已生成', ['sf-social-btn','sf-waterfall-btn','sf-library-btn','sf-layout-btn','sf-bulk-like-btn'].every(k => s1.fabs[k].exists));
+  check('S1.上游 FAB 元素已生成', ['sf-social-btn','sf-waterfall-btn','sf-library-btn','sf-layout-btn'].every(k => s1.fabs[k].exists));
+  check('S1.批量点赞（写账户风险）默认关闭且按钮未创建', !s1.fabs['sf-bulk-like-btn'].exists, s1.fabs['sf-bulk-like-btn']);
   check('S1.HUD 已挂载且无任何开关(.sw/input/role=switch 均为 0)', s1.hudExists && s1.hudSwCount === 0 && s1.hudInputCount === 0 && s1.hudSwitchRole === 0, { sw: s1.hudSwCount, input: s1.hudInputCount, role: s1.hudSwitchRole });
   check('S1.初始页无刷新提示', !s1.toastVisible);
   check('S1.默认关闭的新模块（showcase/collection/notes/inventory）未注入', !/(^|,)(m-showcase|m-collection|m-notes|m-inventory)(,|$)/.test(s1.chains || ''), s1.chains);
   await shot(bizSid, 'v6-01-activity-initial.png');
 
-  // ================= 场景 2：设置页点击关闭 activity.filter（reload 型） =================
-  await toggleViaSettings('activity.filter', false);
+  // ================= 场景 2：设置页点击关闭 activity.waterfall（reload 型，FAB 实时隐藏） =================
+  await toggleViaSettings('activity.waterfall', false);
   await send('Target.activateTarget', { targetId: bizId });
   await sleep(1200);
   // 展开 HUD 面板查看待刷新行
@@ -445,7 +446,7 @@ try {
 
   const s2 = await evalJs(bizSid, `(() => {
     const sr = document.getElementById('sk-hud').shadowRoot;
-    const row = sr.querySelector('[data-id="activity.filter"]');
+    const row = sr.querySelector('[data-id="activity.waterfall"]');
     const pr = sr.querySelector('.pill, #sk-hud-pill').getBoundingClientRect();
     const sub = sr.querySelector('.sub, [class*="sub"]');
     const visFabs = [...document.querySelectorAll('#sf-social-btn,#sf-waterfall-btn,#sf-library-btn,#sf-layout-btn,#sf-bulk-like-btn,#sf-top-btn')]
@@ -455,10 +456,11 @@ try {
     const t = document.getElementById('sk-reload-toast');
     const toastTxt = t ? (t.shadowRoot ? t.shadowRoot.textContent : t.textContent).replace(/\\s+/g, ' ').trim() : '';
     return {
-      flagLs: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.filter'],
-      dispWf: getComputedStyle(document.getElementById('sf-waterfall-btn')).display,
-      dispLayout: getComputedStyle(document.getElementById('sf-layout-btn')).display,
-      dispBulk: getComputedStyle(document.getElementById('sf-bulk-like-btn')).display,
+      flagLs: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.waterfall'],
+      dispFilterBar: (() => { const fb = document.getElementById('sf-filter-bar'); return fb ? getComputedStyle(fb).display : 'none'; })(),
+      dispWf: (document.getElementById('sf-waterfall-btn') ? getComputedStyle(document.getElementById('sf-waterfall-btn')).display : 'none'),
+      dispLayout: (document.getElementById('sf-layout-btn') ? getComputedStyle(document.getElementById('sf-layout-btn')).display : 'none'),
+      dispBulk: (document.getElementById('sf-bulk-like-btn') ? getComputedStyle(document.getElementById('sf-bulk-like-btn')).display : 'none'),
       rowState: row ? row.dataset.state : null,
       rowText: row ? row.textContent.replace(/\\s+/g, ' ').trim() : null,
       rowHasSw: row ? row.querySelectorAll('.sw').length : -1,
@@ -469,7 +471,7 @@ try {
       pillBottom: Math.round(pr.bottom), pillTop: Math.round(pr.top),
     };
   })()`);
-  console.log('\n--- S2 关闭 activity.filter 快照 ---\n' + JSON.stringify(s2, null, 2));
+  console.log('\n--- S2 关闭 activity.waterfall 快照 ---\n' + JSON.stringify(s2, null, 2));
 
   // 查后台角标
   let badgeInfo = null;
@@ -479,7 +481,7 @@ try {
   console.log('  [action badge]', JSON.stringify(badgeInfo));
 
   check('S2.设置页开关真实写入存储 (__sk_flags=false)', s2.flagLs === false);
-  check('S2.实时隐藏关联 FAB（瀑布流/布局/批量点赞 display=none）', s2.dispWf === 'none' && s2.dispLayout === 'none' && s2.dispBulk === 'none', { wf: s2.dispWf, layout: s2.dispLayout, bulk: s2.dispBulk });
+  check('S2.瀑布流 FAB 实时隐藏且筛选条/布局独立保留', s2.dispWf === 'none' && s2.dispFilterBar !== 'none' && s2.dispLayout !== 'none', { filterBar: s2.dispFilterBar, wf: s2.dispWf, layout: s2.dispLayout });
   check('S2.剩余可见 FAB 紧凑重排（无重叠、贴 HUD 上方）', (() => {
     if (s2.visFabs.length < 2) return false;
     for (let i = 1; i < s2.visFabs.length; i++) {
@@ -526,7 +528,7 @@ try {
     const visFabs = [...document.querySelectorAll('#sf-social-btn,#sf-waterfall-btn,#sf-library-btn,#sf-layout-btn,#sf-bulk-like-btn')]
       .filter(el => getComputedStyle(el).display !== 'none').map(el => { const r = el.getBoundingClientRect(); return { id: el.id, top: Math.round(r.top), bottom: Math.round(r.bottom) }; }).sort((a, b) => a.top - b.top);
     return {
-      flagLs: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.filter'],
+      flagLs: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.waterfall'],
       inDom: {
         filterBar: !!document.getElementById('sf-filter-bar'),
         wf: !!document.getElementById('sf-waterfall-btn'),
@@ -544,10 +546,9 @@ try {
   })()`);
   console.log('\n--- S3 刷新后快照 ---\n' + JSON.stringify(s3Res, null, 2));
   check('S3.刷新后 pending 清零、页内提示消失', s3Res.toastHidden && !s3Res.subText.includes('待刷新'), s3Res.subText);
-  check('S3.刷新后从 DOM 源头不再创建 filter 相关 FAB 与筛选条（真按需加载）',
-    !s3Res.inDom.filterBar && !s3Res.inDom.wf && !s3Res.inDom.layout && !s3Res.inDom.bulk, s3Res.inDom);
-  check('S3.未关闭的 social / library 按钮保留且紧凑重排',
-    s3Res.inDom.social && s3Res.inDom.library && s3Res.visFabs.length >= 2 && Math.abs((s3Res.visFabs[1].top - s3Res.visFabs[0].bottom) - 10) <= 2, s3Res.visFabs);
+  check('S3.刷新后从 DOM 源头不再创建瀑布流按钮（真按需加载）', !s3Res.inDom.wf && s3Res.inDom.filterBar, s3Res.inDom);
+  check('S3.布局/社交/库按钮独立保留且紧凑重排',
+    s3Res.inDom.layout && s3Res.inDom.social && s3Res.inDom.library && !s3Res.inDom.wf && s3Res.visFabs.length >= 3 && s3Res.visFabs.slice(1).every((f, i) => Math.abs((f.top - s3Res.visFabs[i].bottom) - 10) <= 2), s3Res.visFabs);
   check('S3.刷新后无致命脚本异常', (s3Res.errs || []).length === 0, s3Res.errs);
   await shot(bizSid, 'v6-03-activity-after-reload-clean.png');
 
@@ -565,6 +566,28 @@ try {
   console.log('  [S4 live off]', JSON.stringify(s4Off));
   check('S4.live 功能点关闭即时生效且不弹刷新提示', s4Off.flag === false && s4Off.cssHidden && !s4Off.toastShown, s4Off);
   await toggleViaSettings('activity.hover', true); // 恢复开启
+
+  // S4b：社交中心仪表（activity.socialhub，live）关闭即时隐藏、重开即时恢复
+  await toggleViaSettings('activity.socialhub', false);
+  await sleep(600);
+  const s4bOff = await evalJs(bizSid, `(() => {
+    const el = document.getElementById('sf-social-btn');
+    const edge = document.getElementById('sf-ssc-edge');
+    const t = document.getElementById('sk-reload-toast');
+    const tw = t && t.shadowRoot ? t.shadowRoot.querySelector('.wrap') : null;
+    return {
+      flag: (JSON.parse(localStorage.getItem('__sk_flags') || '{}').features || {})['activity.socialhub'],
+      dispSocial: el ? getComputedStyle(el).display : 'none',
+      dispEdge: edge ? getComputedStyle(edge).display : 'none',
+      toastShown: !!(t && (tw ? !tw.hidden : false)),
+    };
+  })()`);
+  check('S4b.社交中心仪表（live）关闭即时隐藏入口与拉手且无刷新提示',
+    s4bOff.flag === false && s4bOff.dispSocial === 'none' && s4bOff.dispEdge === 'none' && !s4bOff.toastShown, s4bOff);
+  await toggleViaSettings('activity.socialhub', true);
+  await sleep(600);
+  const s4bOn = await evalJs(bizSid, "(() => { const el = document.getElementById('sf-social-btn'); return el ? getComputedStyle(el).display : 'missing'; })()");
+  check('S4b.社交中心仪表重新开启即时恢复入口显示（免刷新）', s4bOn !== 'none', { dispSocial: s4bOn });
 
   // ================= 场景 5：徽章页上游 v1.35.3 同步 + badges.price(live) / badges.grid(reload) =================
   await send('Target.activateTarget', { targetId: bizId });
@@ -656,15 +679,15 @@ try {
   await send('Target.activateTarget', { targetId: bizId });
   await send('Page.navigate', { url: 'https://steamcommunity.com/id/healer007/home' }, bizSid);
   await sleep(6000);
-  // 当前基线：activity.filter=false, badges.grid=false；开启两者 → 两者都进入 pending！
-  await toggleViaSettings('activity.filter', true);
+  // 当前基线：activity.waterfall=false, badges.grid=false；开启两者 → 两者都进入 pending！
+  await toggleViaSettings('activity.waterfall', true);
   await toggleViaSettings('badges.grid', true);
   // 设置页清空搜索框，切到「当前页面」或保留搜索 activity.filter 以拍到横幅+行
   await evalJs(stSid, `(() => {
     const inp = document.getElementById('searchMod');
     if (inp) {
       const setVal = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-      if (setVal) setVal.call(inp, 'activity.filter'); else inp.value = 'activity.filter';
+      if (setVal) setVal.call(inp, 'activity.waterfall'); else inp.value = 'activity.waterfall';
       inp.dispatchEvent(new InputEvent('input', { bubbles: true }));
     }
     window.scrollTo(0, 0);
@@ -673,7 +696,7 @@ try {
   await sleep(1200);
   const s6 = await evalJs(stSid, `(() => {
     const b = document.getElementById('reloadBanner');
-    const row = document.querySelector('[data-id="activity.filter"]');
+    const row = document.querySelector('[data-id="activity.waterfall"]');
     return {
       bannerExists: !!b,
       bannerText: b ? b.textContent.replace(/\\s+/g, ' ').trim() : '',
@@ -687,12 +710,12 @@ try {
   check('S6.功能点行显示「需刷新」标签与「待刷新」状态', s6.hasEffTag && s6.pendingStatus, s6);
   await shot(stSid, 'v6-07-settings-pending-banner.png');
   const nameSingleLine = await evalJs(stSid, `(() => {
-    const name = document.querySelector('.row.line[data-id="activity.filter"] .name');
+    const name = document.querySelector('.row.line[data-id="activity.waterfall"] .name');
     if (!name) return { ok: false };
     const b = name.getBoundingClientRect();
     return { ok: b.height > 0 && b.height < 24 && getComputedStyle(name).whiteSpace === 'nowrap', w: Math.round(b.width), h: Math.round(b.height), ws: getComputedStyle(name).whiteSpace };
   })()`);
-  check('S6.功能点名称「动态筛选」单行不折行', nameSingleLine.ok, nameSingleLine);
+  check('S6.功能点名称「瀑布流动态」单行不折行', nameSingleLine.ok, nameSingleLine);
 
   // 附加：Popup 冒烟检查（在模块内联显示 activity.filter 的「需刷新」与横幅）
   const pop = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/popup.html' });
@@ -853,7 +876,7 @@ try {
   console.log('\n--- S9 帮助页快照 ---\n' + JSON.stringify({ title: h1.title, cards: h1.cards, extRows: h1.extRows, text: h1.text.slice(0, 400) }, null, 2));
   check('S9.帮助页正常渲染（分区卡片 ≥ 6）', h1.cards >= 6, { cards: h1.cards, title: h1.title });
   check('S9.帮助页外部脚本库表格列出 3 个独立仓库脚本', h1.extRows === 3, { extRows: h1.extRows });
-  check('S9.帮助页含外部脚本作者署名与功能点规模', h1.text.includes('oXnMe') && h1.text.includes('110') && h1.text.includes('PS Plus'), h1.text.slice(0, 160));
+  check('S9.帮助页含外部脚本作者署名与功能点规模', h1.text.includes('oXnMe') && h1.text.includes('113') && h1.text.includes('PS Plus'), h1.text.slice(0, 160));
   await shot(hpSid, 'v6-14-help-page.png');
   await send('Target.closeTarget', { targetId: hp.targetId });
 

@@ -246,7 +246,7 @@ test('WXT content-scripts/{bridge,boot}.js bundle 冒烟：完整启动、无 Re
   // 3) 模拟外部设置页写入 sk.v2（关闭 activity.filter）→ 桥与内核立即同步
   const base = store['sk.v2'];
   assert.ok(base && base.features, 'sk.v2 状态已由 store.load 落盘');
-  const next = { ...base, features: { ...base.features, 'activity.filter': false } };
+  const next = { ...base, features: { ...base.features, 'activity.filter': false, 'activity.waterfall': false } };
   store['sk.v2'] = next;
   for (const fn of storageListeners) fn({ 'sk.v2': { newValue: next, oldValue: base } }, 'local');
   await new Promise((r) => setTimeout(r, 220));
@@ -255,7 +255,7 @@ test('WXT content-scripts/{bridge,boot}.js bundle 冒烟：完整启动、无 Re
   assert.equal(sandbox.__SK__.flags.isOn('activity.filter'), false, '外部修改 sk.v2 后 flags 内存应立即同步为 false');
   assert.equal(sandbox.__SK_ON__('activity.filter'), false, '开关桥实时状态应同步为 false');
   assert.equal(sandbox.__SK_BOOT_ON__('activity.filter'), true, 'reload 类功能启动基线在刷新前保持 true');
-  assert.match(byId.get('__sk_off_style').textContent, /#sf-waterfall-btn/, '关联 FAB 立即写入隐藏 CSS');
+  assert.match(byId.get('__sk_off_style').textContent, /body #sf-waterfall-btn/, '瀑布流 FAB 入口实时写入隐藏 CSS');
 
   // HUD 列表懒渲染：模拟点击胶囊展开面板后断言 pending 行
   const pillEl = all.find((el) => el.id === 'sk-hud-pill');

@@ -76,10 +76,9 @@ export function validate(reg) {
     if (featIds.has(f.id)) E(`feature ${f.id}: duplicate id`);
     featIds.add(f.id);
     // id 前缀规则：默认 <module>.；以下模块沿用历史前缀
-    // account → license./spending./refund.；wishlistpage → wle.；libview → sglv.；nexusmods → nexus.
+    // account → license./spending./refund.；libview → sglv.；nexusmods → nexus.
     const PREFIX = {
       account: /^(license|spending|refund)\./,
-      wishlistpage: /^wle\./,
       libview: /^sglv\./,
       nexusmods: /^nexus\./,
     };

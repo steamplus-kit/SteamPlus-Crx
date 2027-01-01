@@ -86,7 +86,7 @@ test('pages: URL match, prefixed extension page, domain', () => {
 
 test('storage: defaults / normalize / legacy migration / store load once', async () => {
   const fresh = defaultState(registry, 1);
-  assert.equal(Object.keys(fresh.features).length, 110);
+  assert.equal(Object.keys(fresh.features).length, 113);
   assert.ok(fresh.features['sglv.ptw']);
   const norm = normalizeState({ features: { 'sglv.ptw': false, bogus: false }, ui: { collapsed: ['ai', 'ai', 3], lang: 'en-US' } }, registry);
   assert.equal(norm.features['sglv.ptw'], false);
@@ -313,7 +313,7 @@ test('relay: FLAGS_GET / LAZY_LOAD / HUD_COUNT / FLAGS_SYNC / unknown', async ()
   });
   const g = await relay.handle({ type: MSG.FLAGS_GET }, {});
   assert.equal(g.ok, true);
-  assert.equal(Object.keys(g.features).length, 110);
+  assert.equal(Object.keys(g.features).length, 113);
   const l = await relay.handle({ type: MSG.LAZY_LOAD, module: 'libview', feature: 'sglv.ptw' }, { tab: { id: 7 } });
   assert.equal(l.ok, true);
   assert.deepEqual(executed[0][0], 7);

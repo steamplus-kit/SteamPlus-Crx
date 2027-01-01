@@ -36,9 +36,7 @@ export const HIDE: Record<string, string[]> = {
   'wishlist.region': ['.swe-rc', '.swe-rc-row'],
 
   // Wishlist page inline (3)
-  'wle.prices': ['.shc-price', '.shc-low-slot', '.shc-mobile-lowline', '#shc-country-controls'],
-  'wle.total': ['#shc-wishlist-summary'],
-  'wle.countdown': ['#shc-sale-countdown', '.shc-cart-countdown-host'],
+  'wishlisthelper.filter': ['#swh-filter-button', '#swh-root', '#swh-dialog'],
 
   // Tag filter & registerkey
   'tagfilter.library': ['.stf-top'],
@@ -90,6 +88,11 @@ export const HIDE: Record<string, string[]> = {
 
   // Activity / workshop / points / calendar / replay / review
   'activity.filter': ['#sf-filter-bar', '.sf-filter-bar', '#sf-sidebar-nav', '#sf-sidebar-overlay'],
+  'activity.waterfall': ['#sf-waterfall-btn', '#sf-wf-overlay'],
+  'activity.socialhub': ['#sf-social-btn', '#sf-ssc-edge', '#ssc-root'],
+  'activity.gamelib': ['#sf-library-btn'],
+  'activity.layout': ['#sf-layout-btn'],
+  'activity.bulklike': ['#sf-bulk-like-btn', '#sf-bulk-like-panel'],
   'activity.lightbox': ['#sf-activity-overlay'],
   'activity.hover': ['.sf-userinfo-popup'],
   'workshop.batch': ['.swe-sub', '.swe-batch-sub'],

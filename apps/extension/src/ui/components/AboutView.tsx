@@ -1,12 +1,14 @@
 import { aggregateAuthors } from '@steamplus/core';
 import { Button } from '@ui-sdk/solid/button';
 import { For, createMemo, createSignal, useContext } from 'solid-js';
+import { UiIcon } from '../icons.tsx';
 import { ExtensionContext } from '../store.ts';
 
 export function AboutView() {
   const app = useContext(ExtensionContext);
   const [copied, setCopied] = createSignal(false);
   const authors = createMemo(() => aggregateAuthors(app.registry));
+  const counts = createMemo(() => ({ m: app.registry.modules.length, f: app.registry.features.length }));
   const licenses = createMemo(() =>
     [...new Set((app.registry.modules || []).map((m) => m.license || 'MIT'))].join(' · '),
   );
@@ -33,7 +35,7 @@ export function AboutView() {
 
   return (
     <div id="about" class="flex flex-col gap-5">
-      <section class="about-card grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-card)] p-6 md:grid-cols-[1fr_240px]">
+      <section class="about-card about-hero grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-[var(--sp-border)] bg-[var(--sp-card)] p-6 md:grid-cols-[1fr_240px]">
         <div class="flex flex-col gap-3">
           <div class="text-[11px] font-bold tracking-widest text-[var(--sp-accent)] uppercase">
             STEAMPLUS CRX · v{app.VERSION}
@@ -42,18 +44,43 @@ export function AboutView() {
             SteamPlus <span class="font-normal text-[var(--sp-text-muted)]">CRX</span>
           </h2>
           <p class="m-0 text-[13px] leading-relaxed text-[var(--sp-text-muted)]">
-            {app.t('ui.brand.slogan')}
+            {app.t('ui.brand.slogan', counts())}
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
-            <span class="rounded-full border border-[var(--sp-border)] bg-[var(--sp-subtle)] px-2.5 py-1 text-xs font-medium">
+            <span class="rounded-full border border-[var(--sp-border)] bg-[var(--sp-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--sp-text-muted)]">
               {app.t('ui.brand.tag1')}
             </span>
-            <span class="rounded-full border border-[var(--sp-border)] bg-[var(--sp-subtle)] px-2.5 py-1 text-xs font-medium">
-              {app.t('ui.brand.tag2')}
+            <span class="rounded-full border border-[var(--sp-border)] bg-[var(--sp-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--sp-text-muted)]">
+              {app.t('ui.brand.tag2', counts())}
             </span>
-            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-1 text-xs font-medium text-emerald-400">
+            <span class="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 [[data-theme=dark]_&]:text-emerald-400">
               {app.t('ui.brand.tag3')}
             </span>
+          </div>
+          <div class="flex flex-col gap-2 pt-1">
+            <span class="text-xs font-medium text-[var(--sp-text-muted)]">{app.t('ui.about.officialSites')}</span>
+            <div class="flex flex-wrap gap-2.5">
+              <a
+                href="https://steamplus.cn"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-xl border border-[var(--sp-border-strong)] bg-[var(--sp-accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--sp-accent)] no-underline transition-colors hover:border-[var(--sp-accent)] hover:no-underline"
+              >
+                <span>{app.t('ui.about.siteSteamPlus')}</span>
+                <span class="font-mono text-[11px] font-normal text-[var(--sp-text-muted)]">steamplus.cn</span>
+                <UiIcon name="external" size={12} />
+              </a>
+              <a
+                href="https://steamkit.cn"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-xl border border-[var(--sp-border-strong)] bg-[var(--sp-accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--sp-accent)] no-underline transition-colors hover:border-[var(--sp-accent)] hover:no-underline"
+              >
+                <span>{app.t('ui.about.siteSteamKit')}</span>
+                <span class="font-mono text-[11px] font-normal text-[var(--sp-text-muted)]">steamkit.cn</span>
+                <UiIcon name="external" size={12} />
+              </a>
+            </div>
           </div>
           <div class="text-xs text-[var(--sp-text-dim)]">{app.t('ui.brand.credit')}</div>
         </div>
@@ -67,15 +94,15 @@ export function AboutView() {
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div class="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-subtle)] p-3.5">
             <div class="text-xs text-[var(--sp-text-muted)]">{app.t('ui.about.version')}</div>
-            <div class="mt-1 text-sm font-semibold">v{app.VERSION} · schema {app.registry.schema}</div>
+            <div class="mt-1 text-sm font-semibold text-[var(--sp-text)]">v{app.VERSION} · schema {app.registry.schema}</div>
           </div>
           <div class="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-subtle)] p-3.5">
             <div class="text-xs text-[var(--sp-text-muted)]">{app.t('ui.about.license')}</div>
-            <div class="mt-1 text-sm font-semibold text-emerald-400">{licenses()}</div>
+            <div class="mt-1 text-sm font-semibold text-emerald-700 [[data-theme=dark]_&]:text-emerald-400">{licenses()}</div>
           </div>
           <div class="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-subtle)] p-3.5">
             <div class="text-xs text-[var(--sp-text-muted)]">Registry</div>
-            <div class="mt-1 text-sm font-semibold">
+            <div class="mt-1 text-sm font-semibold text-[var(--sp-text)]">
               {app.registry.features.length} features · {app.registry.modules.length} modules · {app.registry.pages.length} pages
             </div>
           </div>
@@ -102,9 +129,9 @@ export function AboutView() {
                 {(row) => (
                   <tr class="hover:bg-[var(--sp-subtle)]">
                     <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-[var(--sp-text)]">{row.author}</td>
-                    <td class="px-3.5 py-2.5 font-mono">{row.features}</td>
+                    <td class="px-3.5 py-2.5 font-mono text-[var(--sp-text)]">{row.features}</td>
                     <td class="px-3.5 py-2.5 text-[var(--sp-text-muted)]">{formatModules(row.modules)}</td>
-                    <td class="px-3.5 py-2.5 text-emerald-400">{row.license || 'MIT'}</td>
+                    <td class="px-3.5 py-2.5 text-emerald-700 whitespace-nowrap [[data-theme=dark]_&]:text-emerald-400">{row.license || 'MIT'}</td>
                   </tr>
                 )}
               </For>
@@ -121,7 +148,7 @@ export function AboutView() {
             <span>{copied() ? '✓ Copied' : 'Copy JSON'}</span>
           </Button>
         </div>
-        <pre class="m-0 max-h-56 overflow-auto rounded-xl border border-[var(--sp-border)] bg-[var(--sp-bg)] p-3.5 font-mono text-[11px] leading-relaxed text-[var(--sp-text-muted)]">
+        <pre class="m-0 max-h-56 overflow-auto rounded-xl border border-[var(--sp-border)] bg-[var(--sp-subtle)] p-3.5 font-mono text-[11px] leading-relaxed text-[var(--sp-text-muted)]">
           {diagJson()}
         </pre>
       </section>

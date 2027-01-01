@@ -1,4 +1,4 @@
-// 110 项功能点英文描述（与 registry.features 的 id 一一对应，由 build/i18n.mjs 合并到 en-US.json）
+// 功能点英文描述（与 registry.features 的 id 对应，由 build/i18n.mjs 合并到 en-US.json）
 export const FEATURE_DESC_EN = {
   'sglv.panel': 'Top-bar "Library" entry plus central overlay panel',
   'sglv.marks': 'Mark owned status, playtime and achievements on store cards & app pages',
@@ -28,9 +28,7 @@ export const FEATURE_DESC_EN = {
   'wishlist.manage': 'Bulk remove games, unfollow games or curators',
   'wishlist.rank': 'Friends wishlist overlap ranking',
   'wishlist.region': 'Regional prices with lowest-price region highlight',
-  'wle.prices': 'Show regional prices and historical lows directly on wishlist cards',
-  'wle.total': 'Current total, discounted total and historical-low total',
-  'wle.countdown': 'Inline sale end countdown on the page',
+  'wishlisthelper.filter': 'Filter wishlist by keyword and added date, and batch remove selected items',
   'tagfilter.library': 'Filter personal game lists by community tags (any / all match modes)',
   'tagfilter.wishlist': 'Tag filter on the wishlist page',
   'license.classify': 'Classify account licenses by source and type',
@@ -70,6 +68,11 @@ export const FEATURE_DESC_EN = {
   'friend.monitor': 'Track friend list changes over time',
   'friend.dashboard': 'Friend distribution, online status and game stats',
   'activity.filter': 'Filter activity feed by item type',
+  'activity.waterfall': 'Masonry waterfall view for friend activity with original image export',
+  'activity.socialhub': 'Social hub dashboard with player profile, achievements, rankings and game compare',
+  'activity.gamelib': 'Personal games and friends library panel with search and tag filters',
+  'activity.layout': 'Switch activity feed between single and two-column layouts',
+  'activity.bulklike': 'Bulk like loaded activity items by type (writes likes to your account, off by default)',
   'activity.lightbox': 'Screenshot lightbox viewer for activity posts',
   'activity.hover': 'Hover profile cards for friends',
   'workshop.batch': 'Bulk subscribe and unsubscribe',

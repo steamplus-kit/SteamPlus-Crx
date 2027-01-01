@@ -65,12 +65,11 @@ Packaging and the full test suite also read these directories, placed next to th
 
 | Directory | Provides | Override |
 | --- | --- | --- |
-| [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | Main userscripts | `SP_UPSTREAM_DIR` |
+| [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | Main userscripts (wishlist: Sidebar and Helper only) | `SP_UPSTREAM_DIR` |
 | [`steam-namespace`](https://github.com/steamplus-kit/steam-namespace) | Shared libraries | `SP_NAMESPACE_DIR` |
-| `SteamKit-Crx/ext` | Bundled libraries, data and the GM shim | `SP_LEGACY_EXT_DIR` |
-| `steam-userscripts` | Wishlist page script | `SP_LEGACY_US_DIR` |
+| [`SteamKit-Crx/ext`](https://github.com/steamplus-kit/SteamKit-Crx) | Bundled libraries, data and the GM shim | `SP_LEGACY_EXT_DIR` |
 
-The last two are not public, so only maintainers who have them can build the full package.
+All three repositories are public, so any developer can clone them next to this repository and build the full package.
 
 ```sh
 bun run pack:debug

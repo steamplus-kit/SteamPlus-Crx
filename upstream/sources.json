@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "3.1.0",
-  "note": "上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；via=legacy-userscripts 为新上游未收录的旧脚本；sha256 为纳入本次构建的源文件指纹。",
+  "note": "上游来源清单（由 build/sources.mjs 生成，勿手改）。via=upstream 取组织上游 steam-scriptcat-scripts；via=external-repo 取独立仓库维护的外部脚本（缓存于 upstream/vendor/，仓库见条目 repo）；sha256 为纳入本次构建的源文件指纹。",
   "sources": [
     {
       "id": "libview",
@@ -42,7 +42,7 @@
       "module": "wishlist",
       "name": "愿望单侧栏",
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "upstreamAuthor": "",
       "license": "MIT",
@@ -59,7 +59,7 @@
       "module": "cart",
       "name": "购物车增强",
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "upstreamAuthor": "SmallRob",
       "license": "MIT",
@@ -161,16 +161,16 @@
     {
       "id": "activity",
       "module": "activity",
-      "name": "社区动态美化",
+      "name": "社区动态与社交中心",
       "authors": [
-        "SmallFork",
-        "SmallRob"
+        "SmallRob",
+        "SmallFork"
       ],
       "upstreamAuthor": "SmallFork & SmallRob",
       "license": "MIT",
       "version": "4.44.0",
       "bundledFile": "activity/steam-activity-modern.js",
-      "bundledBytes": 677305,
+      "bundledBytes": 678289,
       "sha256": "a322703f404e5cb288eca9d7590d2fe4005ea7ed3a4f55049eacce31e0e290cb",
       "upstreamPath": "../steam-scriptcat-scripts/steam-social-nexus/steam-social-nexus.user.js",
       "upstreamExists": true,
@@ -215,7 +215,7 @@
       "module": "calendar",
       "name": "个人日历",
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "upstreamAuthor": "",
       "license": "MIT",
@@ -436,23 +436,6 @@
       "via": "upstream"
     },
     {
-      "id": "wishlistpage",
-      "module": "wishlistpage",
-      "name": "愿望单页内增强",
-      "authors": [
-        "beerlee"
-      ],
-      "upstreamAuthor": "beerlee",
-      "license": "MIT",
-      "version": "2.10",
-      "bundledFile": "modules/vendor/Steam-Wishlist-Enhancer.js",
-      "bundledBytes": 324205,
-      "sha256": "7848a824368b9fb816036d67d2c083bf9f01d2badb325f10b744bbc04e13e260",
-      "upstreamPath": "../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Enhancer.js",
-      "upstreamExists": true,
-      "via": "legacy-userscripts"
-    },
-    {
       "id": "registerkey",
       "module": "registerkey",
       "name": "激活增强",
@@ -466,6 +449,23 @@
       "bundledBytes": 46263,
       "sha256": "1ce77f5e46a1ac7dd1629af55886bffd841a53f4151e0016cabf95a2fe6e6809",
       "upstreamPath": "../steam-scriptcat-scripts/third-party/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js",
+      "upstreamExists": true,
+      "via": "upstream"
+    },
+    {
+      "id": "wishlisthelper",
+      "module": "wishlisthelper",
+      "name": "愿望单筛选助手",
+      "authors": [
+        "RayRoad"
+      ],
+      "upstreamAuthor": "RayRoad",
+      "license": "MIT",
+      "version": "1.0.1",
+      "bundledFile": "modules/vendor/steam-wishlist-helper.js",
+      "bundledBytes": 50024,
+      "sha256": "e5c4751be672ef920333631e46a8db3a1a80a5330c65e89607ab7a91d445c6ca",
+      "upstreamPath": "../steam-scriptcat-scripts/steam-wishlist-helper/steam-wishlist-helper.user.js",
       "upstreamExists": true,
       "via": "upstream"
     },

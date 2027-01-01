@@ -6,6 +6,7 @@ export const EFFECT_RELOAD: FeatureEffect = 'reload';
 
 export const RELOAD_FEATURES = Object.freeze([
   'activity.filter',
+  'activity.waterfall',
   'activity.lightbox',
   'badges.grid',
 ] as const);

@@ -7,7 +7,7 @@ export const MODULE_THEME: Record<string, { c1: string; c2: string; en: string }
   libview:      { c1: '#38bdf8', c2: '#0ea5e9', en: 'Library Analytics' },
   family:       { c1: '#f472b6', c2: '#ec4899', en: 'Family Library' },
   wishlist:     { c1: '#a78bfa', c2: '#8b5cf6', en: 'Wishlist Sidebar' },
-  wishlistpage: { c1: '#818cf8', c2: '#6366f1', en: 'Wishlist Enhancer' },
+  wishlisthelper: { c1: '#818cf8', c2: '#6366f1', en: 'Wishlist Helper' },
   tagfilter:    { c1: '#2dd4bf', c2: '#14b8a6', en: 'Tag Filter' },
   account:      { c1: '#34d399', c2: '#10b981', en: 'Licenses & Spending' },
   registerkey:  { c1: '#fbbf24', c2: '#f59e0b', en: 'Key Activation' },
@@ -17,7 +17,7 @@ export const MODULE_THEME: Record<string, { c1: string; c2: string; en: string }
   badges:       { c1: '#fcd34d', c2: '#f59e0b', en: 'Badge Card View' },
   profile:      { c1: '#60a5fa', c2: '#3b82f6', en: 'Profile Beautifier' },
   friend:       { c1: '#4ade80', c2: '#16a34a', en: 'Friend Manager' },
-  activity:     { c1: '#fb7185', c2: '#e11d48', en: 'Activity Feed' },
+  activity:     { c1: '#fb7185', c2: '#e11d48', en: 'Activity & Social Hub' },
   workshop:     { c1: '#fb923c', c2: '#ea580c', en: 'Workshop Enhanced' },
   points:       { c1: '#c084fc', c2: '#a855f7', en: 'Points Shop' },
   calendar:     { c1: '#7dd3fc', c2: '#0284c7', en: 'Personal Calendar' },
@@ -110,6 +110,11 @@ export function filterSettingsGroups(
   return out;
 }
 
+/** Joint author badge label: single -> "@Name", multi -> "@A · @B" (never drops co-authors). */
+export function formatAuthors(authors: readonly string[] = []): string {
+  return (authors || []).filter(Boolean).map((a) => '@' + a).join(' · ');
+}
+
 export function aggregateAuthors(registry: Registry): AuthorSummary[] {
   const map = new Map<string, { author: string; features: number; modules: Set<string>; licenses: Set<string> }>();
   for (const f of registry.features) {
@@ -125,3 +130,4 @@ export function aggregateAuthors(registry: Registry): AuthorSummary[] {
     .map((r) => ({ author: r.author, features: r.features, modules: [...r.modules], license: [...r.licenses].join(' / ') }))
     .sort((a, b) => b.features - a.features);
 }
+

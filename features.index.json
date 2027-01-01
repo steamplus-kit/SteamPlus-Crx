@@ -384,26 +384,26 @@
       "runAt": "document_idle",
       "source": "steam-wishlist-exporter/Steam-Wishlist-Sidebar",
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "sourceFile": "Steam-Wishlist-Sidebar",
-      "sourceUrl": "",
-      "namespace": "https://github.com/steam-card-view"
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-wishlist-exporter",
+      "namespace": "https://github.com/steamplus-kit/steam-badge-atlas"
     },
     {
-      "id": "wishlistpage",
-      "name": "愿望单页内增强",
+      "id": "wishlisthelper",
+      "name": "愿望单筛选助手",
       "group": "市场与商店",
-      "runAt": "document_start",
-      "source": "steam-wishlist-exporter/Steam-Wishlist-Enhancer",
+      "runAt": "document_idle",
+      "source": "steam-wishlist-helper/steam-wishlist-helper",
       "authors": [
-        "beerlee"
+        "RayRoad"
       ],
       "license": "MIT",
-      "sourceFile": "Steam-Wishlist-Enhancer",
-      "sourceUrl": "https://github.com/beerleexc/Steam-Wishlist-Enhancer",
-      "namespace": "https://github.com/beerleexc/Steam-Wishlist-Enhancer"
+      "sourceFile": "steam-wishlist-helper.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-wishlist-helper",
+      "namespace": "https://store.steampowered.com/wishlist/"
     },
     {
       "id": "tagfilter",
@@ -455,12 +455,12 @@
       "runAt": "document_idle",
       "source": "steam-cart-enhanced",
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "sourceFile": "steam-cart-enhanced",
-      "sourceUrl": "",
-      "namespace": "https://github.com/steam-card-view"
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-cart-enhanced",
+      "namespace": "https://github.com/steamplus-kit/steam-badge-atlas"
     },
     {
       "id": "market",
@@ -537,18 +537,18 @@
     },
     {
       "id": "activity",
-      "name": "社区动态美化",
+      "name": "社区动态与社交中心",
       "group": "社区与社交",
       "runAt": "document_start",
-      "source": "steam-activity",
+      "source": "steam-social-nexus/steam-social-nexus",
       "authors": [
-        "SmallFork",
-        "SmallRob"
+        "SmallRob",
+        "SmallFork"
       ],
       "license": "MIT",
-      "sourceFile": "steam-activity-modern + steam-activity-style",
-      "sourceUrl": "",
-      "namespace": ""
+      "sourceFile": "steam-social-nexus.user.js",
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/blob/main/steam-social-nexus/steam-social-nexus.user.js",
+      "namespace": "https://github.com/steamplus-kit/steam-social-nexus"
     },
     {
       "id": "workshop",
@@ -585,12 +585,12 @@
       "runAt": "document_idle",
       "source": "steam-personal-calendar",
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "sourceFile": "Steam-Personal-Calendar",
-      "sourceUrl": "",
-      "namespace": "https://github.com/steam-card-view"
+      "sourceUrl": "https://github.com/steamplus-kit/steam-scriptcat-scripts/tree/main/steam-personal-calendar",
+      "namespace": "https://github.com/steamplus-kit/steam-badge-atlas"
     },
     {
       "id": "replay",
@@ -1371,7 +1371,7 @@
         "write:storage"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1396,7 +1396,7 @@
         "read:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1421,7 +1421,7 @@
         "read:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1446,7 +1446,7 @@
         "write:clipboard"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1471,7 +1471,7 @@
         "write:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1497,7 +1497,7 @@
         "share:cross-script"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1522,7 +1522,7 @@
         "write:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1547,7 +1547,7 @@
         "read:thirdparty"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1572,7 +1572,7 @@
         "read:thirdparty"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -1580,78 +1580,26 @@
       ]
     },
     {
-      "id": "wle.prices",
-      "name": "页面内多区价格",
-      "module": "wishlistpage",
+      "id": "wishlisthelper.filter",
+      "name": "愿望单筛选与批量移除",
+      "module": "wishlisthelper",
       "group": "市场与商店",
-      "desc": "愿望单卡片直接显示多区价格与历史最低",
+      "desc": "按关键词与添加日期筛选愿望单并批量移除选中项（批量移除会修改账户愿望单，默认关闭）",
       "pages": [
-        "store.wishlist",
-        "store.cart"
+        "store.wishlist"
       ],
-      "default": true,
-      "phase": 2,
-      "split": "A",
-      "load": "eager",
-      "effects": [
-        "read:thirdparty",
-        "read:page",
-        "write:page"
-      ],
-      "authors": [
-        "beerlee"
-      ],
-      "license": "MIT",
-      "domains": [
-        "store"
-      ]
-    },
-    {
-      "id": "wle.total",
-      "name": "金额合计",
-      "module": "wishlistpage",
-      "group": "市场与商店",
-      "desc": "当前合计 / 打折合计 / 史低合计",
-      "pages": [
-        "store.wishlist",
-        "store.cart"
-      ],
-      "default": true,
+      "default": false,
       "phase": 2,
       "split": "A",
       "load": "eager",
       "effects": [
         "read:page",
-        "write:page"
+        "write:page",
+        "action:account"
       ],
+      "risk": "account-write",
       "authors": [
-        "beerlee"
-      ],
-      "license": "MIT",
-      "domains": [
-        "store"
-      ]
-    },
-    {
-      "id": "wle.countdown",
-      "name": "页面级促销倒计时",
-      "module": "wishlistpage",
-      "group": "市场与商店",
-      "desc": "促销截止倒计时（页面内）",
-      "pages": [
-        "store.wishlist",
-        "store.cart"
-      ],
-      "default": true,
-      "phase": 3,
-      "split": "A",
-      "load": "eager",
-      "effects": [
-        "read:page",
-        "write:page"
-      ],
-      "authors": [
-        "beerlee"
+        "RayRoad"
       ],
       "license": "MIT",
       "domains": [
@@ -2019,7 +1967,7 @@
         "write:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -2045,7 +1993,7 @@
         "write:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -2070,7 +2018,7 @@
         "read:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -2097,7 +2045,7 @@
         "share:cross-script"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -2665,13 +2613,139 @@
         "write:page"
       ],
       "authors": [
-        "SmallFork",
+        "SmallFork"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.waterfall",
+      "name": "瀑布流动态",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "瀑布流模式浏览好友动态，支持纯图视图与原图导出",
+      "pages": [
+        "activity"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
         "SmallRob"
       ],
       "license": "MIT",
       "domains": [
         "community"
       ]
+    },
+    {
+      "id": "activity.socialhub",
+      "name": "社交中心仪表",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "社交中心深度大盘入口与侧边窗口：玩家画像、成就墙、好友与成就排行、游戏比对",
+      "pages": [
+        "activity"
+      ],
+      "default": true,
+      "phase": 2,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.gamelib",
+      "name": "游戏库速览",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "我的游戏与好友面板：好友与游戏库两列浏览、搜索排序与核心标签筛选",
+      "pages": [
+        "activity"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.layout",
+      "name": "布局切换",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "动态流单双列布局快速切换",
+      "pages": [
+        "activity"
+      ],
+      "default": true,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "write:page",
+        "write:storage"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ]
+    },
+    {
+      "id": "activity.bulklike",
+      "name": "批量点赞",
+      "module": "activity",
+      "group": "社区与社交",
+      "desc": "按类型批量点赞已加载动态（会写入 Steam 账户点赞，默认关闭）",
+      "pages": [
+        "activity"
+      ],
+      "default": false,
+      "phase": 3,
+      "split": "B",
+      "load": "eager",
+      "effects": [
+        "read:page",
+        "write:page",
+        "action:account"
+      ],
+      "authors": [
+        "SmallRob"
+      ],
+      "license": "MIT",
+      "domains": [
+        "community"
+      ],
+      "risk": "account-write"
     },
     {
       "id": "activity.lightbox",
@@ -2691,8 +2765,7 @@
         "write:page"
       ],
       "authors": [
-        "SmallFork",
-        "SmallRob"
+        "SmallFork"
       ],
       "license": "MIT",
       "domains": [
@@ -2718,8 +2791,7 @@
         "read:page"
       ],
       "authors": [
-        "SmallFork",
-        "SmallRob"
+        "SmallFork"
       ],
       "license": "MIT",
       "domains": [
@@ -2870,7 +2942,7 @@
         "write:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [
@@ -2895,7 +2967,7 @@
         "write:page"
       ],
       "authors": [
-        "steam-card-view"
+        "SmallRob"
       ],
       "license": "MIT",
       "domains": [

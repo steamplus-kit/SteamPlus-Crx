@@ -36,5 +36,5 @@ export { createBridgeMeta } from './bridge-meta.ts';
 export {
   EXTERNAL_MODULES, MODULE_THEME, GROUP_LABEL_KEY,
   hexToRgb, iconBoxStyle, heroGlowStyle, groupLabel,
-  moduleGroupBuckets, moduleEnText, filterSettingsGroups, aggregateAuthors,
+  moduleGroupBuckets, moduleEnText, filterSettingsGroups, aggregateAuthors, formatAuthors,
 } from './module-meta.ts';

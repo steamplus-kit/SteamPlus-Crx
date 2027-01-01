@@ -41,7 +41,7 @@ export function SettingsHeader(props: {
               MIT
             </span>
           </div>
-          <p class="mt-0.5 mb-0 text-xs text-[var(--sp-text-muted)]">{app.t('ui.settings.heroSub')}</p>
+          <p class="mt-0.5 mb-0 text-xs text-[var(--sp-text-muted)]">{app.t('ui.settings.heroSub', { m: app.registry.modules.length, f: app.registry.features.length })}</p>
         </div>
       </div>
 

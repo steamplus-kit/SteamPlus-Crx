@@ -1,4 +1,4 @@
-import { MODULE_THEME, hexToRgb, moduleEnText, moduleStateKey, type FeatureRowView, type ModuleGroupView } from '@steamplus/core';
+import { MODULE_THEME, formatAuthors, hexToRgb, moduleEnText, moduleStateKey, type FeatureRowView, type ModuleGroupView } from '@steamplus/core';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/solid/collapsible';
 import { Switch, SwitchThumb } from '@ui-sdk/solid/switch';
 import { For, Show, useContext } from 'solid-js';
@@ -39,15 +39,18 @@ export function FeatureRow(props: {
         fallback={
           <>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="name truncate text-[13px] font-medium whitespace-nowrap text-[var(--sp-text)]">
                   {props.feature.name}
                 </span>
                 <ReloadPolicyTag reload={props.feature.reload} />
                 <RiskTag risk={props.feature.risk} />
                 <Show when={!isCompact() && props.feature.authors.length > 0}>
-                  <span class="by hidden truncate rounded bg-[var(--sp-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--sp-text-muted)] sm:inline-block">
-                    @{props.feature.authors[0]}
+                  <span
+                    class="by inline-block whitespace-nowrap rounded bg-[var(--sp-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--sp-text-muted)]"
+                    title={props.feature.authors.join(' · ')}
+                  >
+                    {formatAuthors(props.feature.authors)}
                   </span>
                 </Show>
               </div>
@@ -93,7 +96,7 @@ export function FeatureRow(props: {
         </p>
         <div class="flex items-center justify-between gap-2 pt-0.5 text-[10.5px] text-[var(--sp-text-dim)]">
           <span class="truncate">
-            {props.feature.authors.join(', ')} · {app.t('ui.ov.mit').includes('MIT') ? 'MIT' : props.feature.license}
+            {props.feature.authors.join(' · ')} · {app.t('ui.ov.mit').includes('MIT') ? 'MIT' : props.feature.license}
           </span>
           <FeatureStatusBadge state={props.feature.state} on={props.feature.on} />
         </div>

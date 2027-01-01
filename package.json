@@ -30,6 +30,7 @@
     "verify": "bun build/verify.mjs",
     "test": "bun test --timeout 60000 ./tests/*.spec.mjs",
     "pack:debug": "bun build/debug-pack.mjs",
+    "pack:store": "bun build/store-pack.mjs",
     "smoke": "bun scripts/verify-browser-cdp.mjs",
     "debug": "bun build/debug.mjs",
     "debug:offline": "bun build/debug.mjs --offline",

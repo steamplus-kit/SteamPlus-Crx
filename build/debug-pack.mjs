@@ -13,6 +13,43 @@ const OUT = path.join(ROOT, 'dist', OUT_NAME);
 const ZIP_PATH = path.join(ROOT, 'dist', `${OUT_NAME}.zip`);
 const WXT_OUT = path.join(ROOT, 'apps', 'extension', '.output', 'chrome-mv3');
 
+export function applyUpstreamManifestScripts(man, syncInfo) {
+  const hostPatternOfLocal = (pattern) => {
+    const m = /^(\*|https?):\/\/([^/]+)(\/.*)?$/.exec(String(pattern || ''));
+    return m ? `${m[1]}://${m[2]}/*` : null;
+  };
+  const hostPatterns = (syncInfo.chainMatches || []).map(hostPatternOfLocal).filter(Boolean);
+  const uniq = (arr) => [...new Set(arr)];
+  const primeMatches = uniq([
+    'https://store.steampowered.com/*',
+    'https://steamcommunity.com/*',
+    'https://steamdb.info/*',
+    'https://www.nexusmods.com/*',
+    'https://nexusmods.com/*',
+    'https://keylol.com/*',
+    'https://steamdb.keylol.com/*',
+    ...hostPatterns,
+  ]);
+  const existingCs = Array.isArray(man.content_scripts) ? man.content_scripts : [];
+  man.content_scripts = [
+    {
+      matches: primeMatches,
+      js: ['gm-prime.js'],
+      run_at: 'document_start',
+      all_frames: false,
+    },
+    {
+      matches: ['https://steamloopback.host/*'],
+      js: ['scripts-meta.js', 'steamloopback.js'],
+      run_at: 'document_start',
+      all_frames: true,
+      match_about_blank: true,
+    },
+    ...existingCs,
+  ];
+  return man;
+}
+
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
@@ -22,12 +59,6 @@ function copyDir(from, to) {
     if (e.isDirectory()) copyDir(s, d);
     else fs.copyFileSync(s, d);
   }
-}
-
-function hostPatternOf(pattern) {
-  const m = /^(\*|https?):\/\/([^/]+)(\/.*)?$/.exec(String(pattern || ''));
-  if (!m) return null;
-  return `${m[1]}://${m[2]}/*`;
 }
 
 export function ensureWxtBuild() {
@@ -57,37 +88,7 @@ export function buildDebugPack({ skipWxtBuild = false } = {}) {
 
   // 3. Extend WXT manifest.json with upstream gm-prime and steamloopback document_start scripts
   const manPath = path.join(OUT, 'manifest.json');
-  const man = JSON.parse(fs.readFileSync(manPath, 'utf8'));
-  const hostPatterns = (syncInfo.chainMatches || []).map(hostPatternOf).filter(Boolean);
-  const uniq = (arr) => [...new Set(arr)];
-  const primeMatches = uniq([
-    'https://store.steampowered.com/*',
-    'https://steamcommunity.com/*',
-    'https://steamdb.info/*',
-    'https://www.nexusmods.com/*',
-    'https://nexusmods.com/*',
-    'https://keylol.com/*',
-    'https://steamdb.keylol.com/*',
-    ...hostPatterns,
-  ]);
-
-  const existingCs = Array.isArray(man.content_scripts) ? man.content_scripts : [];
-  man.content_scripts = [
-    {
-      matches: primeMatches,
-      js: ['gm-prime.js'],
-      run_at: 'document_start',
-      all_frames: false,
-    },
-    {
-      matches: ['https://steamloopback.host/*'],
-      js: ['scripts-meta.js', 'steamloopback.js'],
-      run_at: 'document_start',
-      all_frames: true,
-      match_about_blank: true,
-    },
-    ...existingCs,
-  ];
+  const man = applyUpstreamManifestScripts(JSON.parse(fs.readFileSync(manPath, 'utf8')), syncInfo);
   fs.writeFileSync(manPath, JSON.stringify(man, null, 2) + '\n', 'utf8');
 
   // 4. Create ZIP archive

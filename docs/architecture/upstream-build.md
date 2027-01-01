@@ -8,8 +8,7 @@ Userscripts are developed in other repositories. This repository records where e
 | --- | --- | --- |
 | `steam-scriptcat-scripts` | Main scripts | Fingerprints in `upstream/sources.json` |
 | `steam-namespace` | Shared libraries maintained by the organization | Current checkout |
-| `SteamKit-Crx/ext` | Older bundled libraries, data and the GM shim | Current checkout |
-| `steam-userscripts` | One script missing from the main repository | Fingerprints in `upstream/sources.json` |
+| [`SteamKit-Crx/ext`](https://github.com/steamplus-kit/SteamKit-Crx) | Bundled libraries, data and the GM shim | Current checkout |
 | `upstream/vendor/` | CDN libraries and independently maintained scripts | Committed and locked by SHA-256 |
 
 The build reads sibling checkouts as they are and does not fetch or pin them. Regenerating the source manifest records whatever revision is checked out, so review its diff before committing.

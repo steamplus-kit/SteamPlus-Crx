@@ -2,7 +2,6 @@
 // 输入：
 //  - 组织上游 steam-scriptcat-scripts（主脚本源，按目录领域组织）
 //  - 旧扩展产物树 SteamKit-Crx/ext（只读：已 vendored 的依赖库 / 资源包 / gm-shim / scripts-meta / loopback）
-//  - 旧用户脚本仓 steam-userscripts（只读：新上游未收录的 wishlistpage）
 //  - 组织命名空间仓 steam-namespace（只读：steamplus-kit 自家 libs）
 //  - upstream/vendor（第三方 CDN 依赖本地缓存）
 // 输出：
@@ -83,7 +82,7 @@ const MAIN_GM_STUB = `/* SteamPlus vendor safety shim (MIT, generated) */
 /**
  * 解析每个包的「主脚本源 + 依赖清单」。
  * 返回 Map(packId → spec)；spec 字段：
- *   pack, mainOut, srcPath, sourceKind('upstream'|'legacy-userscripts'|'legacy-ext'), header,
+ *   pack, mainOut, srcPath, sourceKind('upstream'|'legacy-ext'), header,
  *   deps:[{outRel, srcPath, kind, key}], matches, runAt, world, guard(是否加启停守卫), badgesGridBase,
  *   warnings:[...]
  */
@@ -151,10 +150,10 @@ export function buildPackSpecs(dirs, metaScripts, sharedMeta = []) {
     specs.set(packId, spec);
   }
 
-  // ---- 自定义链（tagfilter / wishlistpage / registerkey） ----
+  // ---- 自定义链（tagfilter / registerkey） ----
   for (const [packId, cfg] of Object.entries(CUSTOM_PACK_SOURCES)) {
     const spec = {
-      pack: packId, mainOut: cfg.out || '', sourceKind: 'legacy-userscripts', srcPath: '', header: null,
+      pack: packId, mainOut: cfg.out || '', sourceKind: 'upstream', srcPath: '', header: null,
       deps: [], matches: [], excludeMatches: [], runAt: 'document_idle', world: 'ISOLATED',
       guard: true, badgesGridBase: false, warnings: [],
     };
@@ -166,11 +165,6 @@ export function buildPackSpecs(dirs, metaScripts, sharedMeta = []) {
       if (src.header.matches.length) spec.matches = src.header.matches;
       if (src.header.runAt) spec.runAt = src.header.runAt;
       spec.deps = resolveDeps(src.header, [], spec);
-    } else if (cfg.legacyUserscripts) {
-      const abs = path.join(dirs.legacyUserscripts, cfg.legacyUserscripts);
-      if (!fs.existsSync(abs)) throw new Error(`旧用户脚本不存在：${abs}`);
-      spec.srcPath = abs;
-      spec.header = parseUserscriptHeader(fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n'));
     }
     specs.set(packId, spec);
   }
@@ -243,15 +237,6 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures, specs 
     mark: 'modules/bridge/mark-m-tagfilter-wishlist.js',
     mainOut: 'modules/vendor/tag-filter-wishlist.js', spec: specs.get('tagfilter'),
   });
-  chains.push({
-    key: 'm-wishlistpage', regId: 'sk-dyn-wishlistpage', module: 'wishlistpage', pack: 'wishlistpage',
-    features: modFeatures('wishlistpage'),
-    matches: ['*://store.steampowered.com/wishlist/*', '*://store.steampowered.com/cart*'], excludeMatches: [],
-    runAt: 'document_idle', world: 'ISOLATED',
-    js: ['gm-shim.js', 'modules/vendor/Steam-Wishlist-Enhancer.js', 'modules/bridge/mark-m-wishlistpage.js'],
-    mark: 'modules/bridge/mark-m-wishlistpage.js',
-    mainOut: 'modules/vendor/Steam-Wishlist-Enhancer.js', spec: specs.get('wishlistpage'),
-  });
   const rk = specs.get('registerkey');
   chains.push({
     key: 'm-registerkey', regId: 'sk-dyn-registerkey', module: 'registerkey', pack: 'registerkey',
@@ -283,7 +268,7 @@ export function buildChainPlan(metaScripts, sharedMeta, registryFeatures, specs 
   // 旧包 id → 链 key 列表（共享大资源按开启链并集注册）
   const packChains = new Map();
   for (const c of chains) {
-    if (c.pack === 'tagfilter' || c.pack === 'wishlistpage' || c.pack === 'registerkey') continue;
+    if (c.pack === 'tagfilter' || c.pack === 'registerkey') continue;
     if (!packChains.has(c.pack)) packChains.set(c.pack, []);
     packChains.get(c.pack).push(c.key);
   }
@@ -376,7 +361,6 @@ export function collectSourceEntries(dirs, registry, specs) {
   for (const m of SIMPLE_MODULES) add(m, m);
   for (const a of ACCOUNT_SPLIT) add('account', a.pack);
   add('tagfilter', 'tagfilter');
-  add('wishlistpage', 'wishlistpage');
   add('registerkey', 'registerkey');
   for (const np of ALL_NEW_PACKS) add(np.module, np.pack);
   return out;
@@ -395,7 +379,6 @@ function writeTextEnsured(dst, text) {
 export function syncUpstream(outDir, opts = {}) {
   const dirs = requireDirs({ ...DIRS, ...(opts.dirs || {}) });
   const extDir = dirs.legacyExt;
-  const usDir = dirs.legacyUserscripts;
   const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'features.index.json'), 'utf8'));
 
   const { scripts: metaScripts, shared: sharedMeta } = loadLegacyMeta(extDir);

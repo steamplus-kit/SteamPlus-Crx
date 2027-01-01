@@ -25,8 +25,6 @@ export const DIRS = {
   upstream: resolveDir('SP_UPSTREAM_DIR', ['../steam-scriptcat-scripts']),
   /** 旧扩展产物树（依赖库 / 资源包 / gm-shim / scripts-meta / loopback） */
   legacyExt: resolveDir('SP_LEGACY_EXT_DIR', ['../SteamKit-Crx/ext']),
-  /** 旧用户脚本仓（新上游未收录的 wishlistpage 脚本源） */
-  legacyUserscripts: resolveDir('SP_LEGACY_US_DIR', ['../steam-userscripts']),
   /** 组织命名空间仓库（steamplus-kit 自家 libs 与 data） */
   namespace: resolveDir('SP_NAMESPACE_DIR', ['../steam-namespace']),
 };
@@ -39,7 +37,7 @@ export function requireDirs(dirs = DIRS) {
   if (missing.length) {
     throw new Error(
       `上游目录缺失：${missing.join(', ')}\n` +
-      `请设置环境变量 SP_UPSTREAM_DIR / SP_LEGACY_EXT_DIR / SP_LEGACY_US_DIR / SP_NAMESPACE_DIR，或把仓库放到 workspace 兄弟目录。`
+      `请设置环境变量 SP_UPSTREAM_DIR / SP_LEGACY_EXT_DIR / SP_NAMESPACE_DIR，或把仓库放到 workspace 兄弟目录。`
     );
   }
   return dirs;
@@ -77,11 +75,11 @@ export const LEGACY_PACK_SOURCES = {
 export const CUSTOM_PACK_SOURCES = {
   registerkey: { upstream: 'third-party/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js', out: 'vendor/Steam-Registerkey-Enhancer.js' },
   tagfilter: { upstream: 'third-party/steam-tag-filter/steam-tag-filter.js' },
-  wishlistpage: { legacyUserscripts: 'steam-wishlist-exporter/Steam-Wishlist-Enhancer.js', out: 'modules/vendor/Steam-Wishlist-Enhancer.js' },
 };
 
 /** 本次纳入的 Steam 域新增脚本（新上游有、旧注册表没有）。world 由 @grant 推导：@grant none → MAIN。 */
 export const NEW_PACKS = [
+  { pack: 'wishlisthelper', module: 'wishlisthelper', upstream: 'steam-wishlist-helper/steam-wishlist-helper.user.js', out: 'modules/vendor/steam-wishlist-helper.js' },
   { pack: 'cloud', module: 'cloud', upstream: 'steam-account-cloud/steam-account-cloud-save.user.js', out: 'modules/vendor/steam-account-cloud-save.js' },
   { pack: 'guide', module: 'guide', upstream: 'steam-guide-editor/steam-guide-editor.user.js', out: 'modules/vendor/steam-guide-editor.js' },
   { pack: 'showcase', module: 'showcase', upstream: 'steam-showcase-uploader/steam-showcase-uploader.user.js', out: 'modules/vendor/steam-showcase-uploader.js' },

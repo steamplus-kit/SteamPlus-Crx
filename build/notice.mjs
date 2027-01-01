@@ -33,7 +33,7 @@ export function renderNotice(root = ROOT) {
   L.push('distributed extension, the complete redistributed package is offered under the');
   L.push('GNU General Public License v3.0 as well. See LICENSE-GPL-3.0 for the full text.');
   L.push('Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;');
-  L.push('the wishlistpage module still comes from the legacy userscripts repository.');
+  L.push('wishlist features depend only on Steam-Wishlist-Sidebar.user.js and steam-wishlist-helper.user.js there.');
   L.push('The psplus, tidy and keyscan modules are bundled from their own repositories,');
   L.push('independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.json.');
   L.push('');

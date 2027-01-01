@@ -12,7 +12,7 @@ and is redistributed here under GPL-3.0; because that module ships as part of th
 distributed extension, the complete redistributed package is offered under the
 GNU General Public License v3.0 as well. See LICENSE-GPL-3.0 for the full text.
 Upstream scripts are sourced from https://github.com/steamplus-kit/steam-scriptcat-scripts;
-the wishlistpage module still comes from the legacy userscripts repository.
+wishlist features depend only on Steam-Wishlist-Sidebar.user.js and steam-wishlist-helper.user.js there.
 The psplus, tidy and keyscan modules are bundled from their own repositories,
 independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.json.
 
@@ -29,16 +29,16 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    upstream: family v2.44.0 [upstream] ../steam-scriptcat-scripts/steam-family-analysis/steam-family-game-analysis.user.js
 
 ## wishlist — 愿望单侧栏
-   authors : steam-card-view
+   authors : SmallRob
    license : MIT
    source  : steam-wishlist-exporter/Steam-Wishlist-Sidebar
    upstream: wishlist v1.19.1 [upstream] ../steam-scriptcat-scripts/steam-wishlist-exporter/Steam-Wishlist-Sidebar.user.js
 
-## wishlistpage — 愿望单页内增强
-   authors : beerlee
+## wishlisthelper — 愿望单筛选助手
+   authors : RayRoad
    license : MIT
-   source  : steam-wishlist-exporter/Steam-Wishlist-Enhancer
-   upstream: wishlistpage v2.10 [legacy-userscripts] ../steam-userscripts/steam-wishlist-exporter/Steam-Wishlist-Enhancer.js
+   source  : steam-wishlist-helper/steam-wishlist-helper
+   upstream: wishlisthelper v1.0.1 [upstream] ../steam-scriptcat-scripts/steam-wishlist-helper/steam-wishlist-helper.user.js
 
 ## tagfilter — 标签筛选
    authors : Jerre Jiang
@@ -61,7 +61,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    upstream: registerkey v1.1.3 [upstream] ../steam-scriptcat-scripts/third-party/Steam-Registerkey-Enhancer/Steam-Registerkey-Enhancer.js
 
 ## cart — 购物车增强
-   authors : steam-card-view
+   authors : SmallRob
    license : MIT
    source  : steam-cart-enhanced
    upstream: cart v1.10.0 [upstream] ../steam-scriptcat-scripts/steam-cart-enhanced/steam-cart-enhanced.user.js
@@ -96,10 +96,10 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    source  : steam-friend-manager
    upstream: friend v1.6.7 [upstream] ../steam-scriptcat-scripts/steam-friend-manager/steam-friend-manager.user.js
 
-## activity — 社区动态美化
-   authors : SmallFork, SmallRob
+## activity — 社区动态与社交中心
+   authors : SmallRob, SmallFork
    license : MIT
-   source  : steam-activity
+   source  : steam-social-nexus/steam-social-nexus
    upstream: activity v4.44.0 [upstream] ../steam-scriptcat-scripts/steam-social-nexus/steam-social-nexus.user.js
 
 ## workshop — 创意工坊增强
@@ -115,7 +115,7 @@ independently maintained by oXnMe (MIT); see the repo URL in upstream/sources.js
    upstream: points v2.8.0 [upstream] ../steam-scriptcat-scripts/steam-points-shop-enhancer/steam-points-shop-enhancer.user.js
 
 ## calendar — 个人日历
-   authors : steam-card-view
+   authors : SmallRob
    license : MIT
    source  : steam-personal-calendar
    upstream: calendar v1.17.0 [upstream] ../steam-scriptcat-scripts/steam-personal-calendar/Steam-Personal-Calendar.user.js

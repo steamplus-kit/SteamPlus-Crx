@@ -65,12 +65,11 @@ bun test
 
 | 目录 | 提供的内容 | 覆盖变量 |
 | --- | --- | --- |
-| [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | 主要用户脚本 | `SP_UPSTREAM_DIR` |
+| [`steam-scriptcat-scripts`](https://github.com/steamplus-kit/steam-scriptcat-scripts) | 主要用户脚本（愿望单仅用 Sidebar 和 Helper 两个正源） | `SP_UPSTREAM_DIR` |
 | [`steam-namespace`](https://github.com/steamplus-kit/steam-namespace) | 共享库 | `SP_NAMESPACE_DIR` |
-| `SteamKit-Crx/ext` | 内置依赖库、数据和 GM 垫片 | `SP_LEGACY_EXT_DIR` |
-| `steam-userscripts` | 愿望单页内增强脚本 | `SP_LEGACY_US_DIR` |
+| [`SteamKit-Crx/ext`](https://github.com/steamplus-kit/SteamKit-Crx) | 内置依赖库、数据和 GM 垫片 | `SP_LEGACY_EXT_DIR` |
 
-后两个目录没有公开，因此只有持有它们的维护者才能构建完整的扩展包。
+三个依赖仓库均已公开，任何开发者克隆到本存储库旁即可构建完整的扩展包。
 
 ```sh
 bun run pack:debug
